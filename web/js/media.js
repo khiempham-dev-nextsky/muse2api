@@ -4,7 +4,16 @@ let _selectedMedia = new Set();
 let _mediaKind = '';
 let _mediaPage = 1;
 let _mediaPageSize = 24;
-const mediaRatios = new Map();    // 文件名 -> 宽高比，翻页回来时不再跳动
+// 文件名 -> 宽高比。记在浏览器里，下次打开时图片还没读完也能按原比例排好
+const MEDIA_RATIOS = 'muse2api_ratios', mediaRatios = new Map(JSON.parse(localStorage.getItem(MEDIA_RATIOS) || '[]'));
+let mediaRatioTimer = 0;
+function setMediaRatio(name, ratio){
+  if (mediaRatios.get(name) === ratio) return;
+  mediaRatios.set(name, ratio);
+  clearTimeout(mediaRatioTimer);
+  mediaRatioTimer = setTimeout(() =>
+    localStorage.setItem(MEDIA_RATIOS, JSON.stringify(_allMedia.filter(m => mediaRatios.has(m.name)).map(m => [m.name, mediaRatios.get(m.name)]))), 500);
+}
 
 function releaseMediaPlayer(){
   const video = $('mediaPlayer').querySelector('video');
@@ -17,12 +26,15 @@ function releaseMediaPlayer(){
 }
 
 function closeMediaPreview(){
-  releaseMediaPlayer();
   if ($('mediaDialog').open) $('mediaDialog').close();
 }
 
-// The close event arrives late; skip it if another preview has already been opened.
-$('mediaDialog').addEventListener('close', () => { if (!$('mediaDialog').open) releaseMediaPlayer(); });
+// Stop the sound at once, but keep the picture until the window has faded out.
+$('mediaDialog').addEventListener('close', () => {
+  if ($('mediaDialog').open) return;    // a late event: another preview is already open
+  $('mediaPlayer').querySelector('video')?.pause();
+  afterClose($('mediaDialog'), releaseMediaPlayer);
+});
 $('mediaDialog').addEventListener('click', e => {
   if (e.target === $('mediaDialog')) closeMediaPreview();
 });
@@ -98,9 +110,15 @@ function setMediaKind(kind){
   _mediaKind = kind;
   _mediaPage = 1;
   renderMedia();
+  swapIn($('mediaGrid'));
 }
 
-function goMediaPage(p){ _mediaPage = Math.max(1, p); renderMedia(); }
+function goMediaPage(p){
+  _mediaPage = Math.max(1, p);
+  renderMedia();
+  swapIn($('mediaGrid'));
+  scrollTo(0, 0);
+}
 function onMediaPageSizeChange(){
   _mediaPageSize = Number($('mediaPageSize')?.value) || 24;
   _mediaPage = 1;
@@ -150,7 +168,7 @@ function mediaTile(m){
         <button type="button" class="tile-ic-btn" data-media-act="delete" title="删除" aria-label="删除">${stIcon('del')}</button></div></div>`;
   const img = el.querySelector('img');
   img.addEventListener('load', () => {
-    mediaRatios.set(m.name, img.naturalWidth / img.naturalHeight);
+    setMediaRatio(m.name, img.naturalWidth / img.naturalHeight);
     el.style.setProperty('--r', mediaRatios.get(m.name));
   });
   return el;
@@ -169,13 +187,14 @@ $('mediaKinds').addEventListener('click', e => {
   if (btn) setMediaKind(btn.dataset.mediaKind);
 });
 
+const mediaTiles = names => [...$('mediaGrid').children].filter(el => names.includes(el.dataset.stTask));
 async function delSingleMedia(name){
-  if (!confirm(`确定要删除媒体文件「${name}」？此操作无法撤销。`)) return;
+  if (!await ask({title: '删除这个文件？', text: `「${name}」会被永久删除，无法恢复。`, ok: '删除', danger: true})) return;
   try{
-    const r = await api('/admin/media/delete', {
+    const r = await leaveWhile(mediaTiles([name]), api('/admin/media/delete', {
       method: 'POST',
       body: JSON.stringify({ names: [name] })
-    });
+    }));
     if (r.removed > 0) {
       toast('删除成功', 'ok');
       _selectedMedia.delete(name);
@@ -192,17 +211,17 @@ async function delSingleMedia(name){
 async function delSelectedMedia(){
   const count = _selectedMedia.size;
   if (!count) return toast('请先选择要删除的媒体文件', 'warn');
-  if (!confirm(`确定要永久删除选中的 ${count} 个媒体文件？此操作无法撤销。`)) return;
+  if (!await ask({title: `删除选中的 ${count} 个文件？`, text: '文件会被永久删除，无法恢复。', ok: '删除', danger: true})) return;
 
   const names = Array.from(_selectedMedia);
   const btn = $('btnDelSelectedMedia');
   if (btn) btn.disabled = true;
 
   try{
-    const r = await api('/admin/media/delete', {
+    const r = await leaveWhile(mediaTiles(names), api('/admin/media/delete', {
       method: 'POST',
       body: JSON.stringify({ names })
-    });
+    }));
     toast(`已成功删除 ${r.removed || 0} 个文件`, 'ok');
     _selectedMedia.clear();
     loadMedia();
@@ -223,6 +242,6 @@ async function loadMedia(){
     for (const name of Array.from(_selectedMedia)) {
       if (!validNames.has(name)) _selectedMedia.delete(name);
     }
-    renderMedia();
+    glide(renderMedia, $('mediaGrid'));
   }catch(e){ $('mediaGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
 }

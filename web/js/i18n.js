@@ -526,7 +526,8 @@ const I18N_EN = {
   "读取中…": "Loading…",
   "（扩展目录为空，请检查部署）": "(Extension folder is empty; please check the deployment)",
   "、": ", ",
-  "重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。": "Regenerate the API Key?\n\nThe old key stops working immediately; downstream projects already using it must be updated, or they will get 401 errors.",
+  "重新生成 API Key？": "Create a new API key?",
+  "旧 Key 会立即失效，已经接入的项目必须同步更新，否则会报 401。": "The old key stops working at once. Connected projects must switch to the new one or they will get 401 errors.",
   "已生成新 Key 并立即生效，本页已自动更新": "New key generated and active immediately; this page has been updated",
   "查询中…": "Checking…",
   "设置面板里没有读到额度数据（可能是页面结构变了）": "No quota data found in the settings panel (the page structure may have changed)",
@@ -550,14 +551,18 @@ const I18N_EN = {
   "未知错误": "unknown error",
   "保活任务正在后台运行中，请稍候查看": "A keep-alive job is already running in the background; check back shortly",
   "已启用": "Enabled",
-  "新的账号标签：": "New account label:",
+  "账号改名": "Rename account",
   "标签已更新": "Label updated",
   "已删除": "Deleted",
   "暂无任务记录": "No tasks yet",
   "视频": "Video",
   "图片": "Image",
   "删": "Del",
-  "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Clear all task records? (Generated media files will not be deleted)",
+  "清空全部任务记录？": "Clear all task records?",
+  "已生成的图片和视频会保留在媒体库里。": "Generated images and videos stay in the library.",
+  "删除这个文件？": "Delete this file?",
+  "文件会被永久删除，无法恢复。": "The files are deleted for good and cannot be restored.",
+  "账号的 Cookie 会一起删除，以后要用需要重新添加。": "Its cookies are deleted too. To use it again, you have to add it again.",
   "取消全选": "Deselect all",
   "删除选中": "Delete selected",
   "取消选择": "Clear selection",
@@ -701,10 +706,10 @@ const I18N_EN_PATTERNS = ([
   ["✗ 保活失败: (.*)", "✗ Keep-alive failed: $1"],
   ["✓ 成功保活 (\\d+) 个账号，跳过 (\\d+) 个", "✓ Kept $1 account(s) alive, skipped $2"],
   ["Cookie 已更新（(\\d+) 条）", "Cookies updated ($1)"],
-  ["确定删除账号「(.*)」？此操作不可撤销。", "Delete account \"$1\"? This cannot be undone."],
+  ["删除账号「(.*)」？", "Delete account \"$1\"?"],
   ["已清空 (\\d+) 条记录", "Cleared $1 record(s)"],
-  ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Delete media file \"$1\"? This cannot be undone."],
-  ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Permanently delete the $1 selected media file(s)? This cannot be undone."],
+  ["「(.*)」会被永久删除，无法恢复。", "\"$1\" is deleted for good and cannot be restored."],
+  ["删除选中的 (\\d+) 个文件？", "Delete the $1 selected file(s)?"],
   ["已成功删除 (\\d+) 个文件", "Deleted $1 file(s)"],
   ["已选 (\\d+) 个文件", "$1 selected"],
   ["读取失败：(.*)", "Failed to load: $1"],
@@ -889,9 +894,5 @@ if (LANG !== 'zh') {
       else m.addedNodes.forEach(translateTree);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
-  for (const fn of ['alert', 'confirm', 'prompt']) {
-    const orig = window[fn].bind(window);
-    window[fn] = (msg, ...rest) => orig(t(msg), ...rest);
-  }
 }
 

@@ -22,7 +22,7 @@
     nav.tabs button{width:auto;flex:none;padding:9px 12px;font-size:13px}
     nav.tabs button:last-child{margin-right:24px}
     .conn{width:auto;flex:none;max-width:200px;padding:10px 12px}
-    .conn-panel{inset:calc(var(--header-h) + 6px) 8px auto auto;width:min(320px,calc(100% - 16px))}
+    .conn-panel{inset:calc(var(--header-h) + 6px) 8px auto auto;width:min(320px,calc(100% - 16px));transform-origin:100% 0}
   }
   @media (max-width:600px){
     .brand-name,.conn-text,.conn svg{display:none}
@@ -42,7 +42,4 @@
     .copyline input{min-width:0}
     #toasts{left:12px;right:12px;bottom:12px;align-items:stretch}
     .toast{max-width:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }

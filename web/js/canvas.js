@@ -505,11 +505,22 @@ const cvHasPrompt = node => !!(node.prompt.trim() || cvDoc.edges.some(e => e.to 
 const cvCanMake = node => node.type !== 'asset' && !cvRuns[node.id]?.busy && !cvQueue.has(node.id) && (node.type === 'text' || !cvMediaOf(node))
   && cvHasPrompt(node);
 const cvAskAll = node => node.type === 'asset' && cvPending(node.id).length > 1;
+/* 成品没变时沿用已经读好的图片或视频，避免闪一下 */
+function cvFillNode(el, node){
+  const shown = () => el.querySelector('.cv-body>:is(img,video)'), old = shown();
+  el.innerHTML = cvNodeHtml(node);
+  if (old && shown()?.src === old.src) shown().replaceWith(old);
+}
 const cvResize = new ResizeObserver(() => { cvDrawEdges(); cvPlacePanel(); });
 function cvRender(){
   if (!$('tab-canvas').classList.contains('active')) return;
   const ids = new Set(cvDoc.nodes.map(n => n.id));
-  for (const [id, c] of cvEls) if (!ids.has(id)){ cvResize.unobserve(c.el); c.el.remove(); cvEls.delete(id); }
+  for (const [id, c] of cvEls) if (!ids.has(id)){
+    cvResize.unobserve(c.el);
+    cvEls.delete(id);
+    c.el.classList.add('is-leaving');
+    setTimeout(() => c.el.remove(), 140);
+  }
   for (const node of cvDoc.nodes){
     const run = cvRuns[node.id];
     const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node), cvCanMake(node)]);
@@ -523,7 +534,7 @@ function cvRender(){
       cvEls.set(node.id, c = {el});
       cvResize.observe(el);
     }
-    if (c.sig !== sig){ c.sig = sig; c.el.innerHTML = cvNodeHtml(node); }
+    if (c.sig !== sig){ c.sig = sig; cvFillNode(c.el, node); }
     const box = c.el.querySelector('[data-cv-text]');
     if (box && box.value !== node.text) box.value = node.text;
     c.el.classList.toggle('is-tall', ['9:16', '3:4'].includes(node.ratio));
@@ -541,8 +552,21 @@ function cvRender(){
   cvMove();
   cvTick();
 }
+/* 点按钮缩放、定位时，数据立即更新，画面平滑地移过去；之后的平移或滚轮会直接接管 */
+let cvFlying = [];
+function cvFly(change){
+  const parts = [$('cvWorld'), $('cvStage')];
+  const look = () => parts.map(el => { const s = getComputedStyle(el); return {transform: s.transform, backgroundSize: s.backgroundSize, backgroundPosition: s.backgroundPosition}; });
+  const from = look();
+  change();
+  if (calm.matches) return;
+  const to = look();
+  cvFlying = parts.map((el, i) => el.animate([from[i], to[i]], {duration: 240, easing: EASE_OUT}));
+}
 /* 只更新位置，不重建内容：平移、缩放、拖动时调用 */
 function cvMove(){
+  cvFlying.forEach(a => a.cancel());
+  cvFlying = [];
   const {x, y, z} = cvView, dot = 24 * z;
   $('cvWorld').style.transform = `translate(${x}px,${y}px) scale(${z})`;
   $('cvStage').style.backgroundSize = `${dot}px ${dot}px`;
@@ -661,13 +685,18 @@ function cvPlacePanel(){
 }
 
 /* ---------- 菜单 ---------- */
-function cvOpenMenu(x, y, items){
+/* before：菜单放在 x 的左边，用于贴着右侧的工具栏 */
+function cvOpenMenu(x, y, items, before){
   const menu = $('cvMenu'), b = $('tab-canvas').getBoundingClientRect();
   cvMenuDo = items.map(i => i[2]);
-  menu.innerHTML = items.map(([icon, label], i) => !icon ? `<div class="cv-menu-head" role="presentation">${label}</div>` : `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${label}</span></button>`).join('');
+  // 先翻译再测量宽度，菜单才不会超出边缘
+  menu.innerHTML = items.map(([icon, label], i) => !icon ? `<div class="cv-menu-head" role="presentation">${t(label)}</div>` : `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${t(label)}</span></button>`).join('');
   menu.hidden = false;
-  menu.style.left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)) + 'px';
-  menu.style.top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8)) + 'px';
+  if (before) x -= menu.offsetWidth;
+  const left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)), top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8));
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+  menu.style.transformOrigin = before ? '100% 0' : `${x - b.left - left}px ${y - b.top - top}px`;
   menu.querySelector('button').focus({preventScroll: true});
 }
 function cvCloseMenu(){
@@ -677,7 +706,7 @@ function cvCloseMenu(){
   cvDrawEdges();
 }
 /* link 为空是普通新建；{from} 从节点往后接；{to} 给节点添加参考 */
-function cvAddMenu(x, y, at, link = {}){
+function cvAddMenu(x, y, at, link = {}, before = false){
   const make = type => [type, link.to ? CV_NAMES[type] : CV_MAKE[type], () => cvAddNode(type, at, link)];
   const src = link.from && cvKindOf(cvNode(link.from));
   const types = ['text', 'image', 'video'].filter(type =>
@@ -685,11 +714,11 @@ function cvAddMenu(x, y, at, link = {}){
   cvOpenMenu(x, y, [...(link.from || link.to ? [] : [['plan', '描述想法，自动搭好节点', planOpen]]), ...(link.from ? [] : [
     ['asset', '上传文件', () => cvPickFiles(at, link)],
     ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make),
-    ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y)]])]);
+    ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y, before)]])], before);
 }
-function cvTemplateMenu(x, y){
+function cvTemplateMenu(x, y, before){
   cvOpenMenu(x, y, cvTemplateGroups().flatMap(([group, list]) =>
-    [['', group], ...list.map(([tpl, i]) => ['tpl' + i, tpl.name, () => cvUseTemplate(i)])]));
+    [['', group], ...list.map(([tpl, i]) => ['tpl' + i, tpl.name, () => cvUseTemplate(i)])]), before);
 }
 const cvBeside = (id, side) => { const n = cvNode(id); return {x: n.x + (side === 'out' ? 1 : -1) * (CV_W + CV_GAP), y: n.y}; };
 function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side), side === 'out' ? {from: id} : {to: id}); }
@@ -860,12 +889,13 @@ $('cvMenu').addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
 $('cvAllRun').addEventListener('click', () => cvRunMany(cvAllIds));
-$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 214, b.top, cvCenter()); });
+$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 13, b.top - 5, cvCenter(), {}, true); });
 $('cvEmptyAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left, b.bottom + 8, cvCenter()); });
 $('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
 const CV_CMDS = {
   undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
-  in: () => cvZoom(cvView.z * 1.25), out: () => cvZoom(cvView.z / 1.25), reset: () => cvZoom(1), fit: cvFit,
+  in: () => cvFly(() => cvZoom(cvView.z * 1.25)), out: () => cvFly(() => cvZoom(cvView.z / 1.25)),
+  reset: () => cvFly(() => cvZoom(1)), fit: () => cvFly(() => cvFit()),
   library: () => cvPickLibrary(cvCenter()), plan: planOpen,
   map: () => { cvMapOn = !cvMapOn; document.querySelector('[data-cv-cmd=map]').setAttribute('aria-pressed', cvMapOn); cvDrawMap(); },
   clear: () => { cvMark(); cvDoc = {nodes: [], edges: []}; cvSel = null; cvChanged(); toast('画布已清空，可以撤销', 'ok'); },
@@ -874,7 +904,7 @@ $('tab-canvas').addEventListener('click', e => { const cmd = e.target.closest('[
 $('cvMap').addEventListener('click', e => {
   const m = $('cvMap').getScreenCTM().inverse(), s = cvStageBox(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
   cvView = {...cvView, x: s.width / 2 - p.x * cvView.z, y: s.height / 2 - p.y * cvView.z};
-  cvMove();
+  cvFly(cvMove);
   cvSave();
 });
 $('cvTemplates').innerHTML = cvTemplateGroups().map(([group, list]) => `<div class="cv-tpl-group"><h2>${group}</h2>${

@@ -1,0 +1,48 @@
+  /* ---------- 动效 ---------- */
+  /* 弹窗从中间出现，菜单从打开它的按钮处展开；离开比出现快 */
+  dialog,dialog::backdrop,.conn-panel,.more-menu,.cv-menu,.sel-bar{
+    transition:opacity .13s var(--ease-out),scale .13s var(--ease-out),translate .13s var(--ease-out),display .13s allow-discrete,overlay .13s allow-discrete
+  }
+  dialog:not([open]),.conn-panel:not(:popover-open),.more-menu:not(.open),.cv-menu[hidden],.sel-bar[hidden]{opacity:0;pointer-events:none}
+  dialog:not([open]){scale:var(--pop);translate:0 var(--rise)}
+  dialog:not([open])::backdrop{opacity:0}
+  dialog[open],dialog[open]::backdrop{transition-duration:.22s}
+  .conn-panel:not(:popover-open),.more-menu:not(.open),.cv-menu[hidden]{scale:var(--pop)}
+  .conn-panel:popover-open,.more-menu.open,.cv-menu:not([hidden]),.sel-bar:not([hidden]){transition-duration:.18s}
+  .conn-panel{transform-origin:0 100%}
+  .sel-bar[hidden]{translate:0 var(--rise)}
+  @starting-style{
+    dialog[open]{opacity:0;scale:var(--pop);translate:0 var(--rise)}
+    dialog[open]::backdrop{opacity:0}
+    .conn-panel:popover-open,.more-menu.open,.cv-menu:not([hidden]){opacity:0;scale:var(--pop)}
+    .sel-bar:not([hidden]){opacity:0;translate:0 var(--rise)}
+  }
+
+  /* 画布：新节点、参数面板和底部操作条 */
+  .cv-node,.cv-panel,.cv-all-bar,.cv-empty{transition:opacity .16s var(--ease-out),scale .16s var(--ease-out)}
+  @starting-style{
+    .cv-node,.cv-panel:not([hidden]){opacity:0;scale:var(--pop)}
+    .cv-all-bar:not([hidden]),.cv-empty:not([hidden]){opacity:0}
+  }
+
+  .is-leaving{opacity:0!important;scale:var(--pop);pointer-events:none;transition:opacity .14s var(--ease-out),scale .14s var(--ease-out)!important}
+
+  .toast{transition:opacity .2s var(--ease-out),translate .24s var(--ease-out),scale .14s var(--ease-out)}
+  @starting-style{.toast{opacity:0;translate:0 var(--rise)}}
+
+  :is(.tile .thumb,.task-thumb,.cv-body)>img{transition:opacity .2s var(--ease-out),scale .25s var(--ease-out)}
+  :is(.tile .thumb,.task-thumb,.cv-body)>img:not(.is-in){opacity:0}
+
+  .copt-panel.active,#proxyFields:not([hidden]){animation:fade .16s var(--ease-out)}
+  :root{interpolate-size:allow-keywords}
+  details::details-content{height:0;overflow:clip;opacity:0;transition:height .2s var(--ease-out),opacity .2s var(--ease-out),content-visibility .2s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+
+  /* 减少动态效果：保留颜色和透明度的过渡，不再移动、缩放和循环播放 */
+  @media (prefers-reduced-motion:reduce){
+    :root{--pop:1;--rise:0px;--press:1}
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-property:opacity,color,background-color,border-color,box-shadow!important
+    }
+  }

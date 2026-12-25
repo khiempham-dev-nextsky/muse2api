@@ -14,6 +14,7 @@
 <!-- @style styles/accounts.css -->
 <!-- @style styles/guide.css -->
 <!-- @style styles/responsive.css -->
+<!-- @style styles/motion.css -->
 </head>
 <body>
 
@@ -163,10 +164,23 @@
   </form>
 </dialog>
 
+<dialog id="askDialog" class="proxy-dialog ask" aria-labelledby="askTitle" aria-describedby="askText">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <input id="askInput" type="text" aria-labelledby="askTitle" autocomplete="off" spellcheck="false">
+    <div class="proxy-actions">
+      <button type="button" class="ghost" onclick="$('askDialog').close()">取消</button>
+      <button type="submit" id="askOk" value="ok"></button>
+    </div>
+  </form>
+</dialog>
+
 <!-- @script js/i18n-vi.js -->
 <!-- @script js/i18n-vi-ui.js -->
 <!-- @script js/i18n.js -->
 <!-- @script js/core.js -->
+<!-- @script js/motion.js -->
 <!-- @script js/pool.js -->
 <!-- @script js/tasks.js -->
 <!-- @script js/media.js -->

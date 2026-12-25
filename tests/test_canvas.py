@@ -114,6 +114,11 @@ try:
             time.sleep(.1)
         raise AssertionError("Condition failed: " + expr)
 
+    def clear():
+        """Empty the canvas; the removed nodes fade out before they are gone."""
+        js("CV_CMDS.clear()")
+        wait("!document.querySelector('.cv-node')")
+
     def shot(name):
         if shots:
             shots.mkdir(parents=True, exist_ok=True)
@@ -301,7 +306,7 @@ try:
     assert js(count) == before
 
     # Text written by Muse feeds the next node; a template lays out a whole chain.
-    js("CV_CMDS.clear()")
+    clear()
     assert js(count) == [0, 0]
     # Character views: every step refers to the original photo first, and no nodes overlap.
     shot("templates")
@@ -334,7 +339,7 @@ try:
     assert abs(js("(()=>{const b=$('stLibDialog').getBoundingClientRect();return b.left+b.width/2-document.documentElement.clientWidth/2})()")) < 2
     js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
     wait("cvDoc.nodes.at(-4).media?.kind==='image'")
-    js("CV_CMDS.clear()")
+    clear()
     use("角色多视角")
     assert js(count) == [6, 9]
     assert js("cvDoc.nodes.slice(1).every(n=>cvInputs(n).refs[0].src===cvDoc.nodes[0]"
@@ -354,7 +359,7 @@ try:
     assert js("cvDoc.nodes.slice(6).every(n=>{const b=cvEls.get(n.id).el.getBoundingClientRect(),s=$('cvStage').getBoundingClientRect();"
               "return b.left>=s.left&&b.right<=s.right&&b.top>=s.top&&b.bottom<=s.bottom})")
     shot("character-template-added")
-    js("CV_CMDS.clear()")
+    clear()
     use("故事短片")
     assert js(count) == [3, 3]
     shot("template")
@@ -434,7 +439,7 @@ try:
         wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
         js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
         wait("cvDoc.nodes[0].media")
-    js("CV_CMDS.clear()")
+    clear()
     use("商品图集")
     fill_photo()
     before, asked = len(calls), len(chats)
@@ -448,7 +453,7 @@ try:
     assert all("A keeper climbs the stairs." in c["prompt"] and c["mimes"] == ["image/png"] for c in calls[before:])
     assert js("[...document.querySelectorAll('.cv-all')].every(b=>!b.offsetParent)") and js("cvQueue.size") == 0
     shot("gallery-done")
-    js("CV_CMDS.clear()")
+    clear()
     use("角色多视角")
     fill_photo()
     js("cvDoc.nodes[1].prompt+=' FAIL';document.querySelector('.cv-all').click()")
@@ -457,7 +462,7 @@ try:
     assert len(calls) == before + 7 and js("cvQueue.size") == 0
 
     # Every unfinished node has its own button; it does not open the panel, and earlier steps run first when needed.
-    js("CV_CMDS.clear()")
+    clear()
     use("商品图集")
     fill_photo()
     js("cvFit()")
@@ -482,11 +487,13 @@ try:
     js("CV_CMDS.clear();cvAddNode('image',cvCenter());cvDuplicate(cvSel.id);cvDuplicate(cvDoc.nodes[0].id)")
     assert js("cvDoc.nodes.every((a,i)=>cvDoc.nodes.slice(i+1).every(b=>{const p=cvBox(a),q=cvBox(b);"
               "return p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.h<q.y||q.y+q.h<p.y}))"), "copies never cover each other"
-    js("CV_CMDS.clear();cvAddNode('image',cvCenter())")
+    clear()
+    js("cvAddNode('image',cvCenter())")
     assert js(make + ".length") == 0, "nothing to generate without a prompt"
     field("prompt", "A red door")
     assert js(make + ".length") == 1
-    js("CV_CMDS.clear();cvAddNode('text',cvCenter())")
+    clear()
+    js("cvAddNode('text',cvCenter())")
     field("prompt", "Write a line")
     assert js(make + ".length") == 1
     js("(()=>{const e=document.querySelector('[data-cv-text]');e.focus();e.value='My own line';e.dispatchEvent(new Event('input',{bubbles:true}));cvRender()})()")

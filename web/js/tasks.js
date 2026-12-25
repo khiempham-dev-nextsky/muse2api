@@ -98,11 +98,12 @@ function renderTasks(){
   });
 }
 
+const taskDate = new Intl.DateTimeFormat(LANG, {day: 'numeric', month: 'long', year: 'numeric'});
 function taskDay(ts){
   const day = fmtTime(ts).slice(0, 10), now = Date.now() / 1000;
   if (day === fmtTime(now).slice(0, 10)) return '今天';
   if (day === fmtTime(now - 86400).slice(0, 10)) return '昨天';
-  return new Date(ts * 1000).toLocaleDateString(LANG, {day: 'numeric', month: 'long', year: 'numeric'});
+  return taskDate.format((ts || 0) * 1000);
 }
 function taskDayHead(label){
   const el = document.createElement('h2');
@@ -174,13 +175,14 @@ $('taskBody').addEventListener('click', e => {
   // 点整行也能展开；选中文字、点链接时不收起
   if (!act && (e.target.closest('a,.task-detail') || !getSelection().isCollapsed)) return;
   if (!taskOpen.delete(task.id)) taskOpen.add(task.id);
-  taskShow(el, taskOpen.has(task.id));
+  glide(() => taskShow(el, taskOpen.has(task.id)), $('taskBody'));
 });
 $('taskStates').addEventListener('click', e => {
   const btn = e.target.closest('[data-task-status]');
   if (!btn) return;
   taskStatus = btn.dataset.taskStatus;
   onTaskFilterChange();
+  swapIn($('taskBody'));
 });
 
 function onTaskFilterChange(){ taskPage = 1; renderTasks(); }
@@ -189,7 +191,12 @@ function resetTaskFilters(){
   taskStatus = '';
   onTaskFilterChange();
 }
-function goTaskPage(p){ taskPage = Math.max(1, p); renderTasks(); }
+function goTaskPage(p){
+  taskPage = Math.max(1, p);
+  renderTasks();
+  swapIn($('taskBody'));
+  scrollTo(0, 0);                 // 翻页按钮在列表底部，新的一页从头看起
+}
 function onTaskPageSizeChange(){
   taskPageSize = Number($('taskPageSize')?.value) || 20;
   taskPage = 1;
@@ -202,19 +209,21 @@ async function loadTasks(){
     allTasks = d.tasks || [];
     updateTaskStats(allTasks);
     setRunning(allTasks);
-    renderTasks();
+    glide(renderTasks, $('taskBody'));
   }catch(e){
     $('taskBody').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
   }
 }
 async function delTask(id){
-  try{ await api('/admin/tasks/' + id, {method:'DELETE'}); loadTasks(); }
-  catch(e){ toast('删除失败：' + e.message, 'bad'); }
+  try{
+    await leaveWhile([$('taskBody').querySelector(`[data-st-task="${CSS.escape(id)}"]`)], api('/admin/tasks/' + id, {method:'DELETE'}));
+    loadTasks();
+  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
 }
 async function clearTasks(){
-  if (!confirm('确定清空全部任务记录？（已生成的媒体文件不会被删除）')) return;
+  if (!await ask({title: '清空全部任务记录？', text: '已生成的图片和视频会保留在媒体库里。', ok: '清空', danger: true})) return;
   try{
-    const r = await api('/admin/tasks/clear', {method:'POST', body: JSON.stringify({keep: 0})});
+    const r = await leaveWhile($('taskBody').children, api('/admin/tasks/clear', {method:'POST', body: JSON.stringify({keep: 0})}));
     toast(`已清空 ${r.removed} 条记录`, 'ok'); loadTasks();
   }catch(e){ toast('清空失败：' + e.message, 'bad'); }
 }

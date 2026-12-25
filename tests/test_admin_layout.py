@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
    except (requests.RequestException,StopIteration):time.sleep(.1)
   assert page
   page.send('Page.enable');page.send('Runtime.enable')
-  page.send('Page.addScriptToEvaluateOnNewDocument',{'source':"localStorage.setItem('muse2api_lang',localStorage.getItem('muse2api_lang')||'zh');window.__confirms=[];window.confirm=(m)=>{window.__confirms.push(m);return false};window.__errors=[];window.addEventListener('error',e=>__errors.push(e.message));"})
+  page.send('Page.addScriptToEvaluateOnNewDocument',{'source':"localStorage.setItem('muse2api_lang',localStorage.getItem('muse2api_lang')||'zh');window.__errors=[];window.addEventListener('error',e=>__errors.push(e.message));"})
   page.send('Page.navigate',{'url':f'http://127.0.0.1:{server.server_port}/?key=fixture-only'})
   def wait(expr):
    end=time.monotonic()+15
@@ -92,7 +92,8 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
    check(any(x['path']=='/v1/media/clip-one.mp4' for x in network),lang+': selected video was not requested')
    check(not any(x['path']=='/v1/media/clip-two.mp4' for x in network),lang+': unselected video was requested')
    page.js("closeMediaPreview()")
-   check(page.js("document.querySelectorAll('#mediaPlayer video').length===0"),lang+': preview player not released')
+   wait("document.querySelector('#mediaPlayer video')?.paused!==false")
+   wait("document.querySelectorAll('#mediaPlayer video').length===0")
    page.js("goTab('tasks')")
    wait("document.querySelector('#taskBody').textContent.includes('fixture-task')")
    page.js("document.querySelector('#taskBody [data-task-act=toggle]').click()")

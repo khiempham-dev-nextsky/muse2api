@@ -15,6 +15,10 @@
     --ring:rgba(242,236,230,.14);
     --radius:16px; --shadow:0 12px 36px rgba(0,0,0,.34);
     --header-h:0px;
+    /* 动效：按下时缩小、弹出时的起始大小和位移；--touch 是可点击元素的过渡 */
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --press:.97; --pop:.96; --rise:10px;
+    --touch:background-color .15s,border-color .15s,color .15s,opacity .15s,box-shadow .15s,scale .16s var(--ease-out);
   }
   *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
   *::-webkit-scrollbar{width:8px;height:8px}
@@ -81,12 +85,12 @@
   nav.tabs button{
     display:flex;align-items:center;gap:11px;width:100%;text-align:left;
     background:transparent;color:var(--muted);
-    padding:9px 12px;font-size:13.5px;font-weight:500;border-radius:12px;transition:color .15s,background .15s
+    padding:9px 12px;font-size:13.5px;font-weight:500;border-radius:12px
   }
   nav.tabs button svg{width:16px;height:16px;flex:0 0 16px}
   nav.tabs button:hover{color:var(--text);background:rgba(255,240,228,.045)}
-  nav.tabs button:active{transform:none}
   nav.tabs button.active{color:var(--text);background:rgba(255,240,228,.1)}
+  nav.tabs button:active{scale:.985}
   .nav-count{
     margin-left:auto;min-width:20px;padding:0 6px;border-radius:999px;line-height:20px;text-align:center;
     font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--on-fill);background:var(--live)
@@ -101,12 +105,12 @@
   .conn-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .conn svg{flex:none;width:15px;height:15px;color:var(--muted)}
   .conn-panel{
-    position:fixed;inset:auto auto 76px 12px;margin:0;width:300px;padding:16px;
+    position:fixed;inset:auto auto 76px 12px;margin:0;width:300px;padding:16px;flex-direction:column;gap:14px;
     background:#1d1613;color:var(--text);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.6)
   }
-  .conn-panel:popover-open{display:flex;flex-direction:column;gap:14px}
+  .conn-panel:popover-open{display:flex}
 
-  .tab{display:none}.tab.active{display:block;animation:fade .18s ease}
+  .tab{display:none}.tab.active{display:block;animation:fade .14s var(--ease-out)}
   @keyframes fade{from{opacity:0}to{opacity:1}}
 
   /* ---------- 页头与页面栅格 ---------- */
@@ -149,8 +153,14 @@
     background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:var(--radius);
     padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.65)
   }
-  dialog.proxy-dialog::backdrop{background:rgba(6,3,2,.72);backdrop-filter:blur(4px)}
+  dialog.proxy-dialog::backdrop{background:rgba(6,3,2,.8)}
   .proxy-dialog h2{margin:0 0 8px;font-size:18px}
+  /* 边距放在表单上，点到窗口本身就是点到了外面 */
+  dialog.ask{width:min(420px,calc(100% - 32px));padding:0;border-radius:22px}
+  .ask form{padding:24px}
+  .ask h2{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+  .ask p{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .ask input{margin-top:6px;padding:11px 14px;font-size:14px;border-radius:12px}
   .proxy-dialog label{margin-top:16px}
   .proxy-dialog .proxy-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:24px}
   .proxy-auth{margin-top:14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
@@ -161,12 +171,12 @@
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
   button{
     background:var(--fill);color:var(--on-fill);border:0;border-radius:12px;
-    padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap;
+    padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:var(--touch);font-family:inherit;white-space:nowrap;
     box-shadow:none
   }
   button:hover{background:#fff}
-  button:active{transform:translateY(1px)}
-  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button:where(:not(:disabled)):active{scale:var(--press)}
+  button:disabled{opacity:.45;cursor:not-allowed}
   button.ghost{background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--text);box-shadow:none}
   button.ghost:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
   button.danger{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.38);color:var(--bad);box-shadow:none}
@@ -211,18 +221,24 @@
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:13px}
 
   /* ---------- 媒体库 ---------- */
-  .media-seg{display:inline-flex;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
-  .media-seg .seg-btn{
-    background:transparent;border:0;box-shadow:none;color:var(--muted);
-    padding:4px 10px;font-size:12px;font-weight:500;border-radius:6px;transition:.15s
+  /* 选中的底色是一块滑块，在两个选项之间移动 */
+  .media-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
+  .media-seg::before{
+    content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:inherit;background:var(--fill);transition:translate .2s var(--ease-out)
   }
-  .media-seg .seg-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
-  .media-seg .seg-btn:active{transform:none}
-  .media-seg .seg-btn.active{background:var(--fill);color:var(--on-fill);font-weight:600}
+  .media-seg:has(.seg-btn:last-child.active)::before{translate:100% 0}
+  .media-seg .seg-btn{
+    position:relative;background:transparent;border:0;box-shadow:none;color:var(--muted);
+    padding:4px 10px;font-size:12px;font-weight:500;border-radius:6px
+  }
+  .media-seg .seg-btn:hover{color:var(--text)}
+  .media-seg .seg-btn:active{scale:none}
+  .media-seg .seg-btn.active{color:var(--on-fill)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
   .grid>.empty{grid-column:1 / -1}
-  .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,transform .18s,box-shadow .18s}
-  .tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .15s,box-shadow .15s,scale .16s var(--ease-out)}
+  .tile:hover{border-color:var(--line2)}
+  .tile:has(>button.thumb:active){scale:.985}
   .tile-kind{
     position:absolute;top:8px;right:8px;z-index:3;padding:2px 7px;border-radius:999px;
     font-size:10.5px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;border:1px solid
@@ -232,21 +248,22 @@
   .tile .thumb img,.tile .thumb video{width:100%;height:100%;object-fit:contain;display:block}
   .tile button.thumb{width:100%;padding:0;border:0;border-radius:0;cursor:pointer;color:#fff;box-shadow:none;background:#080504}
   .tile button.thumb:hover{background:#0f0a08}
-  .tile button.thumb:active{transform:none}
+  .tile button.thumb:active{scale:none}
   .tile .thumb img[hidden]{display:none}
   .tile .play-icon{
     position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
     background:rgba(11,7,6,.72);border:1px solid rgba(255,255,255,.22);font-size:20px;padding-left:2px;
-    pointer-events:none;transition:transform .18s,background .18s,border-color .18s
+    pointer-events:none;transition:scale .18s var(--ease-out),background-color .18s,border-color .18s
   }
-  .tile button.thumb:hover .play-icon{transform:scale(1.08);background:rgba(11,7,6,.9);border-color:rgba(255,244,236,.6)}
+  .tile button.thumb:hover .play-icon{background:rgba(11,7,6,.9);border-color:rgba(255,244,236,.6)}
+  @media (hover:hover) and (pointer:fine){.tile button.thumb:hover .play-icon{scale:1.08}}
   .tile button.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   dialog.media-dialog{
     width:min(960px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:16px 18px;
     border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);color:var(--text);
     box-shadow:0 24px 64px rgba(0,0,0,.7)
   }
-  dialog.media-dialog::backdrop{background:rgba(6,3,2,.8);backdrop-filter:blur(5px)}
+  dialog.media-dialog::backdrop{background:rgba(6,3,2,.86)}
   .media-dialog header{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
   .media-dialog h2{margin:0;flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
   .media-dialog small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -258,8 +275,9 @@
   .tile-ic-btn{
     display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;
     border-radius:7px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);
-    box-shadow:none;cursor:pointer;transition:.15s
+    box-shadow:none;cursor:pointer;transition:var(--touch)
   }
+  .tile-ic-btn:active{scale:.94}
   .tile-ic-btn svg{width:14px;height:14px}
   .tile-ic-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);color:var(--text)}
 
@@ -272,10 +290,9 @@
     background:rgba(30,23,20,.92);backdrop-filter:blur(12px);
     border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:10px;
     padding:11px 15px;font-size:13px;max-width:380px;
-    box-shadow:0 12px 34px rgba(0,0,0,.55);animation:slide .2s ease
+    box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer
   }
   .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
-  @keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 
   .spin{display:inline-block;width:13px;height:13px;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -354,10 +371,11 @@
     color:var(--text);font-size:11px;font-weight:600;cursor:pointer
   }
   .studio-ref .ref-tag:hover{background:rgba(255,240,228,.12)}
-  .studio-ref .ref-tag:active{transform:none}
+  .studio-ref .ref-tag:active{scale:none}
   .studio-ref .ref-tag:focus-visible{outline-offset:-2px}
   .studio-ref .ref-view{height:64px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:20px}
   .studio-ref .ref-view img,.studio-ref .ref-view video{width:100%;height:64px;object-fit:cover;display:block}
+  .studio-ref .ref-view svg{width:20px;height:20px}
   .studio-ref .ref-name{display:block;padding:4px 6px}
   .studio-ref .ref-del{
     position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border-radius:8px;line-height:1;
@@ -400,7 +418,6 @@
   .works::after{content:"";flex:100000 0 0}
   .works .empty{flex:1 0 100%}
   .works .tile{flex:var(--r,1) 1 calc(var(--r,1)*var(--h));min-width:112px;border:0;border-radius:14px;background:var(--panel)}
-  .works .tile:hover{transform:none;box-shadow:none}
   .works .tile .thumb{height:auto;aspect-ratio:var(--r,1);background:transparent}
   .works .tile .thumb img{object-fit:cover}
   .works .meta{
@@ -416,6 +433,8 @@
     .works .meta :is(.when,.ac){display:none}
     .works .tile:is(:hover,:focus-within) .meta :is(.when,.ac){display:flex}
     .works .tile:is(:hover,:focus-within) .studio-prompt{-webkit-line-clamp:3}
+    .works .meta :is(.when,.ac){transition:opacity .16s var(--ease-out)}
+    @starting-style{.works .tile:is(:hover,:focus-within) .meta :is(.when,.ac){opacity:0}}
   }
   .studio-lib{max-height:70dvh;overflow-y:auto}
   .media-dialog img{max-width:100%}
@@ -516,7 +535,6 @@
     position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:9px 18px;border-radius:999px;
     font-size:13.5px;font-weight:600;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)
   }
-  .cv-all:active{transform:translate(-50%,1px)}
   .cv-body textarea:not(:placeholder-shown)~.cv-make{display:none}
   .cv-vers{
     position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
@@ -528,11 +546,11 @@
     display:grid;place-items:center;cursor:crosshair;touch-action:none
   }
   .cv-dot:hover{background:transparent}
-  .cv-dot:active{transform:none}
-  .cv-dot::after{content:"";width:13px;height:13px;border-radius:50%;background:#a08877;border:3px solid #1a1311;outline:1px solid var(--line2);transition:transform .12s,background .12s}
+  .cv-dot:active{scale:none}
+  .cv-dot::after{content:"";width:13px;height:13px;border-radius:50%;background:#a08877;border:3px solid #1a1311;outline:1px solid var(--line2);transition:scale .14s var(--ease-out),background-color .12s}
   .cv-dot:hover::after,.cv-node.on .cv-dot::after{background:var(--fill)}
   .cv-node.is-busy .cv-dot::after{background:var(--live)}
-  .cv-dot:hover::after{transform:scale(1.4)}
+  .cv-dot:hover::after{scale:1.4}
   .cv-dot.in{left:-24px}.cv-dot.out{right:-24px}
 
   .cv-panel{
@@ -565,6 +583,7 @@
   .cv-menu{position:absolute;z-index:5;min-width:200px;padding:7px;background:#1d1613;border:1px solid var(--line2);border-radius:18px;box-shadow:0 18px 54px rgba(0,0,0,.6)}
   .cv-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;font-size:13.5px;font-weight:500;background:transparent;border:0;border-radius:12px;color:var(--text)}
   .cv-menu button:is(:hover,:focus-visible){background:rgba(255,240,228,.1)}
+  .cv-menu button:active{scale:none}
   .cv-menu{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
   .cv-menu-head{padding:8px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
   .cv-menu svg{width:16px;height:16px;flex:none;color:var(--muted)}
@@ -645,7 +664,7 @@
   .task-day{margin:26px 0 6px 10px;font-size:14px;font-weight:500;color:var(--muted)}
   .task{
     display:grid;grid-template-columns:72px minmax(0,1fr) 172px auto;gap:0 18px;align-items:center;
-    padding:10px;border-radius:20px;cursor:pointer;transition:background .15s
+    padding:10px;border-radius:20px;cursor:pointer;transition:background-color .15s
   }
   .task:hover{background:rgba(255,240,228,.035)}
   .task.is-open{align-items:start;margin:6px 0;background:rgba(255,240,228,.055)}
@@ -657,8 +676,8 @@
   button.task-thumb:hover{background:rgba(255,240,228,.1)}
   .task-thumb svg{width:20px;height:20px}
   .task-thumb:has(.play-icon) svg{display:none}
-  .task-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
-  button.task-thumb:hover img{transform:scale(1.05)}
+  .task-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  @media (hover:hover) and (pointer:fine){button.task-thumb:hover img{scale:1.05}}
   .task-thumb .play-icon{
     position:absolute;display:grid;place-items:center;width:26px;height:26px;padding-left:2px;border-radius:50%;
     background:rgba(11,7,6,.72);color:#fff;font-size:10px
@@ -684,7 +703,7 @@
   .task-acts{gap:4px}
   .task-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
   .task-acts .tile-ic-btn:hover{background:rgba(255,240,228,.1)}
-  .task-acts svg{width:16px;height:16px;transition:transform .15s}
+  .task-acts svg{width:16px;height:16px;transition:transform .2s var(--ease-out)}
   .task.is-open [data-task-act=toggle] svg{transform:rotate(180deg)}
   .task-acts [data-task-act=delete]:hover{color:var(--bad)}
   @media (hover:hover){
@@ -720,10 +739,12 @@
   }
   .library .check-tag:hover{background:rgba(11,7,6,.85)}
   .library .check-tag input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--fill)}
-  .library .tile.selected{box-shadow:0 0 0 3px var(--fill)}
+  .library .tile.selected{box-shadow:0 0 0 3px var(--fill);scale:.985}
   .library [data-media-act=delete]:hover{color:#fff;background:#b4402f;border-color:#b4402f}
   @media (hover:hover){
-    .library .tile:not(:hover,:focus-within) .meta{visibility:hidden}
+    .library .meta{transition:opacity .16s var(--ease-out),visibility .16s}
+    .library .check-tag{transition:opacity .16s var(--ease-out),background-color .15s}
+    .library .tile:not(:hover,:focus-within) .meta{opacity:0;visibility:hidden}
     .library:not(.is-picking) .tile:not(:hover,:focus-within) .check-tag{opacity:0}
   }
   @media (hover:none){.library .nm,.library .when{display:none}}
@@ -750,7 +771,7 @@
   .acc-list{display:grid;gap:8px}
   .acc{
     display:grid;grid-template-columns:12px minmax(0,1fr) 148px 168px auto;gap:0 24px;align-items:center;
-    padding:16px 14px 16px 20px;border-radius:20px;background:rgba(255,240,228,.035);cursor:pointer;transition:background .15s
+    padding:16px 14px 16px 20px;border-radius:20px;background:rgba(255,240,228,.035);cursor:pointer;transition:background-color .15s
   }
   .acc:hover{background:rgba(255,240,228,.055)}
   .acc.is-open{background:rgba(255,240,228,.07)}
@@ -787,16 +808,17 @@
   .acc.is-busy [data-acc-act=test]{opacity:.45;cursor:default}
   .acc-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
   .acc-acts :is(.tile-ic-btn:hover,.more-trigger[aria-expanded=true]){background:rgba(255,240,228,.1);color:var(--text)}
-  .acc-acts .tile-ic-btn svg{width:16px;height:16px;transition:transform .15s}
+  .acc-acts .tile-ic-btn svg{width:16px;height:16px;transition:transform .2s var(--ease-out)}
   .acc.is-open [data-acc-act=toggle] svg{transform:rotate(180deg)}
 
   .more-wrap{display:inline-flex}
   .more-menu{
-    display:none;position:fixed;z-index:80;min-width:190px;padding:6px;cursor:auto;
+    display:none;flex-direction:column;gap:2px;position:fixed;z-index:80;min-width:190px;padding:6px;cursor:auto;
     background:#211916;border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.6)
   }
-  .more-menu.open{display:flex;flex-direction:column;gap:2px}
+  .more-menu.open{display:flex}
   .more-menu button{width:100%;text-align:left;background:transparent;color:var(--text);padding:8px 11px;font-weight:400;border-radius:9px}
+  .more-menu button:active{scale:none}
   .more-menu button:hover{background:rgba(255,240,228,.1)}
   .more-menu .menu-sep{height:1px;background:var(--line2);margin:4px 6px}
   .more-menu .danger-item{color:var(--bad)}
@@ -840,7 +862,8 @@
   .step-main label{margin-top:12px}
   .step-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .step-btns :is(button,a),.acc-add .copyline button{border-radius:999px}
-  .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:.15s}
+  .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:var(--touch)}
+  .btnlike:active{scale:var(--press)}
   .btnlike:hover{background:#fff;color:var(--on-fill)}
   .btnlike.ghostlike{background:transparent;border:1px solid var(--line);color:var(--text)}
   .btnlike.ghostlike:hover{background:rgba(255,255,255,.06);border-color:var(--line2)}
@@ -1045,7 +1068,7 @@
     nav.tabs button{width:auto;flex:none;padding:9px 12px;font-size:13px}
     nav.tabs button:last-child{margin-right:24px}
     .conn{width:auto;flex:none;max-width:200px;padding:10px 12px}
-    .conn-panel{inset:calc(var(--header-h) + 6px) 8px auto auto;width:min(320px,calc(100% - 16px))}
+    .conn-panel{inset:calc(var(--header-h) + 6px) 8px auto auto;width:min(320px,calc(100% - 16px));transform-origin:100% 0}
   }
   @media (max-width:600px){
     .brand-name,.conn-text,.conn svg{display:none}
@@ -1066,8 +1089,54 @@
     #toasts{left:12px;right:12px;bottom:12px;align-items:stretch}
     .toast{max-width:none}
   }
+
+  /* ---------- 动效 ---------- */
+  /* 弹窗从中间出现，菜单从打开它的按钮处展开；离开比出现快 */
+  dialog,dialog::backdrop,.conn-panel,.more-menu,.cv-menu,.sel-bar{
+    transition:opacity .13s var(--ease-out),scale .13s var(--ease-out),translate .13s var(--ease-out),display .13s allow-discrete,overlay .13s allow-discrete
+  }
+  dialog:not([open]),.conn-panel:not(:popover-open),.more-menu:not(.open),.cv-menu[hidden],.sel-bar[hidden]{opacity:0;pointer-events:none}
+  dialog:not([open]){scale:var(--pop);translate:0 var(--rise)}
+  dialog:not([open])::backdrop{opacity:0}
+  dialog[open],dialog[open]::backdrop{transition-duration:.22s}
+  .conn-panel:not(:popover-open),.more-menu:not(.open),.cv-menu[hidden]{scale:var(--pop)}
+  .conn-panel:popover-open,.more-menu.open,.cv-menu:not([hidden]),.sel-bar:not([hidden]){transition-duration:.18s}
+  .conn-panel{transform-origin:0 100%}
+  .sel-bar[hidden]{translate:0 var(--rise)}
+  @starting-style{
+    dialog[open]{opacity:0;scale:var(--pop);translate:0 var(--rise)}
+    dialog[open]::backdrop{opacity:0}
+    .conn-panel:popover-open,.more-menu.open,.cv-menu:not([hidden]){opacity:0;scale:var(--pop)}
+    .sel-bar:not([hidden]){opacity:0;translate:0 var(--rise)}
+  }
+
+  /* 画布：新节点、参数面板和底部操作条 */
+  .cv-node,.cv-panel,.cv-all-bar,.cv-empty{transition:opacity .16s var(--ease-out),scale .16s var(--ease-out)}
+  @starting-style{
+    .cv-node,.cv-panel:not([hidden]){opacity:0;scale:var(--pop)}
+    .cv-all-bar:not([hidden]),.cv-empty:not([hidden]){opacity:0}
+  }
+
+  .is-leaving{opacity:0!important;scale:var(--pop);pointer-events:none;transition:opacity .14s var(--ease-out),scale .14s var(--ease-out)!important}
+
+  .toast{transition:opacity .2s var(--ease-out),translate .24s var(--ease-out),scale .14s var(--ease-out)}
+  @starting-style{.toast{opacity:0;translate:0 var(--rise)}}
+
+  :is(.tile .thumb,.task-thumb,.cv-body)>img{transition:opacity .2s var(--ease-out),scale .25s var(--ease-out)}
+  :is(.tile .thumb,.task-thumb,.cv-body)>img:not(.is-in){opacity:0}
+
+  .copt-panel.active,#proxyFields:not([hidden]){animation:fade .16s var(--ease-out)}
+  :root{interpolate-size:allow-keywords}
+  details::details-content{height:0;overflow:clip;opacity:0;transition:height .2s var(--ease-out),opacity .2s var(--ease-out),content-visibility .2s allow-discrete}
+  details[open]::details-content{height:auto;opacity:1}
+
+  /* 减少动态效果：保留颜色和透明度的过渡，不再移动、缩放和循环播放 */
   @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    :root{--pop:1;--rise:0px;--press:1}
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-property:opacity,color,background-color,border-color,box-shadow!important
+    }
   }
 </style>
 </head>
@@ -1958,6 +2027,18 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
   </form>
 </dialog>
 
+<dialog id="askDialog" class="proxy-dialog ask" aria-labelledby="askTitle" aria-describedby="askText">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <input id="askInput" type="text" aria-labelledby="askTitle" autocomplete="off" spellcheck="false">
+    <div class="proxy-actions">
+      <button type="button" class="ghost" onclick="$('askDialog').close()">取消</button>
+      <button type="submit" id="askOk" value="ok"></button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 /* ================= 错误信息的越南语翻译 =================
  * 界面文案的译文在 i18n-vi-ui.js。
@@ -2406,7 +2487,7 @@ const I18N_VI_UI = {
   "去重新登录": "Đăng nhập lại",
   "✓ 账号保活成功，新到期时间已更新": "✓ Đã gia hạn, thời hạn mới đã cập nhật",
   "会话充足且近期已保活": "Phiên còn dài và vừa được gia hạn",
-  "新的账号标签：": "Tên mới của tài khoản:",
+  "账号改名": "Đổi tên tài khoản",
   "标签已更新": "Đã đổi tên",
   "免费计划": "Miễn phí",
   "免費計劃": "Miễn phí",
@@ -2653,7 +2734,11 @@ const I18N_VI_UI = {
   "最早在前": "Cũ nhất trước",
   "暂无任务记录": "Chưa có tác vụ nào",
   "查看结果 ↗": "Xem kết quả ↗",
-  "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Xóa toàn bộ lịch sử tác vụ? (File đã tạo không bị xóa)",
+  "清空全部任务记录？": "Xóa toàn bộ lịch sử tác vụ?",
+  "已生成的图片和视频会保留在媒体库里。": "Ảnh và video đã tạo vẫn còn trong Thư viện.",
+  "删除这个文件？": "Xóa file này?",
+  "文件会被永久删除，无法恢复。": "Các file sẽ bị xóa vĩnh viễn, không khôi phục được.",
+  "账号的 Cookie 会一起删除，以后要用需要重新添加。": "Cookie của tài khoản cũng bị xóa. Muốn dùng lại thì phải thêm lại từ đầu.",
   "每页条数": "Số dòng mỗi trang",
   "每页数量": "Số file mỗi trang",
   "上一页": "Trang trước",
@@ -2694,7 +2779,8 @@ const I18N_VI_UI = {
   "BASE URL（接口地址）": "BASE URL (địa chỉ API)",
   "API Key（访问密钥）": "API Key (khóa truy cập)",
   "重新生成": "Tạo key mới",
-  "重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。": "Tạo API Key mới?\n\nKey cũ hết hiệu lực ngay. Các dự án đang dùng phải đổi sang key mới, nếu không sẽ báo lỗi 401.",
+  "重新生成 API Key？": "Tạo API Key mới?",
+  "旧 Key 会立即失效，已经接入的项目必须同步更新，否则会报 401。": "Key cũ ngừng dùng được ngay. Các dự án đang kết nối phải đổi sang key mới, nếu không sẽ báo lỗi 401.",
   "已生成新 Key 并立即生效，本页已自动更新": "Đã tạo key mới và dùng được ngay, trang này đã tự cập nhật",
   "排队与生成时限": "Thời gian chờ và thời gian tạo",
   "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Lúc xếp hàng không tính vào thời gian tạo. App chỉ bắt đầu tính khi tác vụ đã có tài khoản; thời gian chờ tài khoản khi thử lại cũng không tính.",
@@ -2807,10 +2893,10 @@ const I18N_VI_UI_PATTERNS = ([
   ["([✓✗] .*?)；额度已刷新：(.*?)%", "$1; tuần này đã dùng $2%"],
   ["✓ 成功保活 (\\d+) 个账号，跳过 (\\d+) 个", "✓ Đã gia hạn $1 tài khoản, bỏ qua $2"],
   ["Cookie 已更新（(\\d+) 条）", "Đã cập nhật cookie ($1)"],
-  ["确定删除账号「(.*)」？此操作不可撤销。", "Xóa tài khoản \"$1\"? Không thể hoàn tác."],
+  ["删除账号「(.*)」？", "Xóa tài khoản \"$1\"?"],
   ["已清空 (\\d+) 条记录", "Đã xóa $1 tác vụ"],
-  ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Xóa file \"$1\"? Không thể hoàn tác."],
-  ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Xóa vĩnh viễn $1 file đã chọn? Không thể hoàn tác."],
+  ["「(.*)」会被永久删除，无法恢复。", "\"$1\" sẽ bị xóa vĩnh viễn, không khôi phục được."],
+  ["删除选中的 (\\d+) 个文件？", "Xóa $1 file đã chọn?"],
   ["已成功删除 (\\d+) 个文件", "Đã xóa $1 file"],
   ["已选 (\\d+) 个文件", "Đã chọn $1 file"],
   ["筛选出 (\\d+) / (\\d+) 个文件", "Hiện $1 / $2 file"],
@@ -3355,7 +3441,8 @@ const I18N_EN = {
   "读取中…": "Loading…",
   "（扩展目录为空，请检查部署）": "(Extension folder is empty; please check the deployment)",
   "、": ", ",
-  "重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。": "Regenerate the API Key?\n\nThe old key stops working immediately; downstream projects already using it must be updated, or they will get 401 errors.",
+  "重新生成 API Key？": "Create a new API key?",
+  "旧 Key 会立即失效，已经接入的项目必须同步更新，否则会报 401。": "The old key stops working at once. Connected projects must switch to the new one or they will get 401 errors.",
   "已生成新 Key 并立即生效，本页已自动更新": "New key generated and active immediately; this page has been updated",
   "查询中…": "Checking…",
   "设置面板里没有读到额度数据（可能是页面结构变了）": "No quota data found in the settings panel (the page structure may have changed)",
@@ -3379,14 +3466,18 @@ const I18N_EN = {
   "未知错误": "unknown error",
   "保活任务正在后台运行中，请稍候查看": "A keep-alive job is already running in the background; check back shortly",
   "已启用": "Enabled",
-  "新的账号标签：": "New account label:",
+  "账号改名": "Rename account",
   "标签已更新": "Label updated",
   "已删除": "Deleted",
   "暂无任务记录": "No tasks yet",
   "视频": "Video",
   "图片": "Image",
   "删": "Del",
-  "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Clear all task records? (Generated media files will not be deleted)",
+  "清空全部任务记录？": "Clear all task records?",
+  "已生成的图片和视频会保留在媒体库里。": "Generated images and videos stay in the library.",
+  "删除这个文件？": "Delete this file?",
+  "文件会被永久删除，无法恢复。": "The files are deleted for good and cannot be restored.",
+  "账号的 Cookie 会一起删除，以后要用需要重新添加。": "Its cookies are deleted too. To use it again, you have to add it again.",
   "取消全选": "Deselect all",
   "删除选中": "Delete selected",
   "取消选择": "Clear selection",
@@ -3530,10 +3621,10 @@ const I18N_EN_PATTERNS = ([
   ["✗ 保活失败: (.*)", "✗ Keep-alive failed: $1"],
   ["✓ 成功保活 (\\d+) 个账号，跳过 (\\d+) 个", "✓ Kept $1 account(s) alive, skipped $2"],
   ["Cookie 已更新（(\\d+) 条）", "Cookies updated ($1)"],
-  ["确定删除账号「(.*)」？此操作不可撤销。", "Delete account \"$1\"? This cannot be undone."],
+  ["删除账号「(.*)」？", "Delete account \"$1\"?"],
   ["已清空 (\\d+) 条记录", "Cleared $1 record(s)"],
-  ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Delete media file \"$1\"? This cannot be undone."],
-  ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Permanently delete the $1 selected media file(s)? This cannot be undone."],
+  ["「(.*)」会被永久删除，无法恢复。", "\"$1\" is deleted for good and cannot be restored."],
+  ["删除选中的 (\\d+) 个文件？", "Delete the $1 selected file(s)?"],
   ["已成功删除 (\\d+) 个文件", "Deleted $1 file(s)"],
   ["已选 (\\d+) 个文件", "$1 selected"],
   ["读取失败：(.*)", "Failed to load: $1"],
@@ -3718,10 +3809,6 @@ if (LANG !== 'zh') {
       else m.addedNodes.forEach(translateTree);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
-  for (const fn of ['alert', 'confirm', 'prompt']) {
-    const orig = window[fn].bind(window);
-    window[fn] = (msg, ...rest) => orig(t(msg), ...rest);
-  }
 }
 
 /* ================= 基础 ================= */
@@ -3813,16 +3900,32 @@ async function saveKey(remember = true){
   refreshAll();
 }
 
-function toast(msg, kind){
+/* 出错的提示停留更久；指针停在上面时不消失，点一下关闭；连续相同的提示只留一条 */
+function toast(msg, kind = ''){
+  const box = $('toasts'), same = [...box.children].find(el => el.toastKey === kind + msg);
+  if (same) return same.toastStay();
   const d = document.createElement('div');
-  d.className = 'toast ' + (kind || '');
+  d.className = 'toast ' + kind;
   d.dataset.mt = '';
   d.textContent = msg;
-  $('toasts').appendChild(d);
-  $('toasts').togglePopover(false);           // 重新打开才会排在弹窗上面
-  $('toasts').togglePopover(true);
-  setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
-  setTimeout(() => d.remove(), 4000);
+  d.toastKey = kind + msg;
+  let timer = 0;
+  const close = () => {
+    clearTimeout(timer);
+    d.toastKey = '';
+    d.classList.add('is-leaving');
+    setTimeout(() => glide(() => d.remove(), box), 140);
+  };
+  d.toastStay = (ms = kind === 'bad' ? 7000 : 3600) => { clearTimeout(timer); timer = setTimeout(close, ms); };
+  d.toastStay();
+  d.addEventListener('pointerenter', () => clearTimeout(timer));
+  d.addEventListener('pointerleave', () => { if (d.toastKey) d.toastStay(1500); });
+  d.addEventListener('click', close);
+  glide(() => {
+    box.append(d);
+    box.togglePopover(false);           // 重新打开才会排在弹窗上面
+    box.togglePopover(true);
+  }, box);
 }
 
 async function api(path, opts){
@@ -4051,7 +4154,7 @@ async function loadExtFiles(){
 }
 
 async function rotateKey(){
-  if (!confirm('重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。')) return;
+  if (!await ask({title: '重新生成 API Key？', text: '旧 Key 会立即失效，已经接入的项目必须同步更新，否则会报 401。', ok: '重新生成', danger: true})) return;
   try{
     const d = await api('/admin/apikey/rotate', {method:'POST'});
     realKey = d.api_key;
@@ -4064,6 +4167,86 @@ async function rotateKey(){
     toast('已生成新 Key 并立即生效，本页已自动更新', 'ok');
   }catch(e){ toast('生成失败：' + e.message, 'bad'); }
 }
+
+/* ================= 动效 ================= */
+/* 只移动位置和透明度；曲线在 base.css 里。系统设置了「减少动态效果」时不移动。 */
+const EASE_OUT = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+
+/* 列表增减、行展开时，留下的元素从原来的位置滑到新位置，新元素淡入，变高的元素向下展开。
+   boxes 是内容会变化的容器；排在它们后面的元素也跟着移动。连续触发时从当前画面继续。 */
+function glide(change, ...boxes){
+  if (calm.matches || document.hidden || !boxes.some(box => box.checkVisibility())) return change();
+  const elements = () => {
+    const found = new Set(boxes.flatMap(box => [...box.children]));
+    for (const box of boxes)
+      for (let el = box; !el.matches('.tab,dialog,body'); el = el.parentElement)
+        for (let next = el.nextElementSibling; next; next = next.nextElementSibling) found.add(next);
+    return [...found].filter(el => !boxes.some(box => el.contains(box)));
+  };
+  const key = el => el.dataset?.stTask ? el.parentElement.id + ':' + el.dataset.stTask : el;   // 状态变化时元素会重建
+  const before = new Map(elements().map(el => [key(el), el.getBoundingClientRect()]));
+  const filled = new Set(boxes.filter(box => box.childElementCount));   // 第一次载入的整个列表不逐个淡入
+  change();
+  const list = elements();
+  list.forEach(el => el.getAnimations().forEach(a => a.id === 'glide' && a.cancel()));
+  const seen = r => r?.height && r.bottom > 0 && r.top < innerHeight;
+  for (const [el, a, b] of list.map(el => [el, before.get(key(el)), el.getBoundingClientRect()])){
+    if (!b.height || !seen(a) && !seen(b)) continue;
+    let from, to = {};
+    if (a?.height){
+      const x = a.left - b.left, y = a.top - b.top, grow = b.height - a.height;
+      if (Math.abs(x) + Math.abs(y) < 1 && grow < 1) continue;
+      from = {transform: `translate(${x}px,${y}px)`};
+      if (grow >= 1){
+        const round = getComputedStyle(el).borderRadius;
+        from.clipPath = `inset(0 0 ${grow}px round ${round})`;
+        to = {clipPath: `inset(0 0 0px round ${round})`};
+      }
+    } else if (filled.has(el.parentElement)) from = {opacity: 0, transform: 'scale(.97)'};
+    else continue;
+    el.animate([from, to], {id: 'glide', duration: 220, easing: EASE_OUT});
+  }
+}
+
+/* 翻页、筛选后整个列表换了内容 */
+function swapIn(box){ box.animate([{opacity: .3}, {opacity: 1}], {duration: 140, easing: EASE_OUT}); }
+
+/* 删除：元素立即淡出，完成后重新读取列表时其余元素补位；失败时恢复 */
+async function leaveWhile(els, work){
+  els = [...els].filter(Boolean);
+  els.forEach(el => el.classList.add('is-leaving'));
+  try{ return (await Promise.all([work, new Promise(done => setTimeout(done, 140))]))[0]; }
+  catch(e){ els.forEach(el => el.classList.remove('is-leaving')); throw e; }
+}
+
+/* 等窗口的离场动画结束；期间又打开了就不执行 */
+function afterClose(dialog, run){
+  Promise.allSettled(dialog.getAnimations().map(a => a.finished)).then(() => { if (!dialog.open) run(); });
+}
+
+/* 图片读完再淡入，不让它一截一截地出现 */
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('is-in'); }, true);
+
+/* ---------- 确认和改名窗口 ---------- */
+/* 确认返回 true，带输入框（给了 value）时返回文字；取消返回 null */
+function ask({title, text = '', ok, danger = false, value}){
+  const dialog = $('askDialog'), input = $('askInput'), typing = value !== undefined;
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askText').hidden = !text;
+  input.hidden = !typing;
+  input.required = typing;
+  input.value = value ?? '';
+  $('askOk').textContent = ok;
+  $('askOk').className = danger ? 'danger' : '';
+  dialog.returnValue = '';
+  dialog.showModal();
+  if (typing) input.select(); else $('askOk').focus();
+  return new Promise(resolve => dialog.addEventListener('close', () =>
+    resolve(dialog.returnValue !== 'ok' ? null : typing ? input.value.trim() : true), {once: true}));
+}
+$('askDialog').addEventListener('pointerdown', e => { if (e.target === $('askDialog')) $('askDialog').close(); });
 
 /* ================= 账号池 ================= */
 let accounts = [];
@@ -4092,7 +4275,7 @@ async function loadPool(){
     $('pAcc').className = 'pill ' + (accounts.length ? 'on' : 'off');
     $('pAcc').innerHTML = `<span class="led"></span>账号 <b>${accounts.length}</b>`;
     renderExpiryWarning();
-    renderPool();
+    glide(renderPool, $('poolBody'));
   }catch(e){
     $('poolBody').innerHTML = `<div class="empty">${authOK === false ? '请先填入 API Key 并点「保存」' : '加载失败：' + esc(e.message)}</div>`;
   }
@@ -4128,25 +4311,29 @@ function renderPool(){
   for (const b of $('accStates').children) b.setAttribute('aria-pressed', b.dataset.accState === accFilter);
   if ($('poolBody').querySelector('.more-menu.open')) return;   // 菜单打开时不换掉它所在的行
 
-  const focus = document.activeElement?.closest('[data-acc-act]');
-  const focusRow = focus?.closest('.acc')?.dataset.stTask;
   const rows = accounts.filter(a => !accFilter || accState(a) === accFilter)
-    .map(a => ({id: a.id, status: accRow(a)}));                 // 内容没变的行会被复用
-  stSync($('poolBody'), rows, row => {
-    const el = document.createElement('article');
-    el.innerHTML = row.status;
+    .map(a => ({id: a.id, status: accRow(a)}));
+  // 只换掉内容变了的那几段，开关才能滑完，焦点也留在原处
+  stSync($('poolBody'), rows, (row, el = document.createElement('article')) => {
+    row.status.forEach((html, i) => {
+      if (el.accParts?.[i] === html) return;
+      const part = document.createRange().createContextualFragment(html);
+      if (el.children[i]) el.children[i].replaceWith(part); else el.append(part);
+    });
+    el.accParts = row.status;
     accShow(el, row.id);
     return el;
   }, accounts.length ? '没有符合条件的账号'
     : '<p>还没有账号。添加一个 muse.ai 账号后就能开始生成。</p><button type="button" onclick="openAddAccount()">添加账号</button>');
-  if (focusRow && !focus.isConnected)
-    $('poolBody').querySelector(`[data-st-task="${CSS.escape(focusRow)}"] [data-acc-act="${focus.dataset.accAct}"]`)?.focus();
 }
 
 function accShow(el, id){
   const a = accounts.find(x => x.id === id), open = accOpen.has(id);
   el.className = `acc is-${accState(a)}${accBusy.has(id) ? ' is-busy' : ''}${open ? ' is-open' : ''}`;
   el.querySelector('[data-acc-act=toggle]').setAttribute('aria-expanded', open);
+  const on = el.querySelector('[data-acc-act=enable]');
+  on.checked = a.enabled;
+  on.parentElement.title = a.enabled ? '点击禁用' : '点击启用';
 }
 
 const accLeft = sec => sec >= 86400 ? `剩 ${Math.floor(sec / 86400)} 天` : `剩 ${Math.max(1, Math.floor(sec / 3600))} 小时`;
@@ -4193,24 +4380,24 @@ function accDetail(a){
     + item('备注', a.note ? `<span data-mt>${esc(a.note)}</span>` : '');
 }
 
+/* 一行里从左到右的每一段 */
 function accRow(a){
   const state = accState(a), busy = accBusy.get(a.id);
   const problem = !a.enabled ? '' : !a.essential_ok ? '缺少核心 cookie，无法生成' : a.ok === false ? a.note : '';
   const menu = (act, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" data-acc-act="${act}">${label}</button>`;
-  return `
-    <span class="acc-lamp" aria-hidden="true"></span>
-    <div class="acc-main">
+  return [`<span class="acc-lamp" aria-hidden="true"></span>`,
+    `<div class="acc-main">
       <div class="acc-name" data-no-i18n>${esc(a.label)}</div>
       <div class="acc-meta"><span class="acc-state">${busy ? `<span class="spin"></span>${busy}` : ACC_STATES[state]}</span>
         · ${a.last_used ? `<span title="${fmtTime(a.last_used)}"><span>最后使用</span> <span>${ago(a.last_used)}</span></span>` : '<span>还没用过</span>'}
         ${a.proxy ? `· <span data-no-i18n>${esc(a.proxy.server)}</span>` : ''}</div>
       ${problem ? `<div class="acc-note bad" data-mt>${esc(problem)}</div>` : ''}
       ${a.enabled && a.video_cooldown_left > 0 ? `<div class="acc-note warn">视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）</div>` : ''}
-    </div>
-    <div class="acc-login">${accLogin(a)}</div>
-    <div class="acc-quota">${accQuota(a)}</div>
-    <div class="acc-acts">
-      <label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" aria-label="启用" data-acc-act="enable" ${a.enabled ? 'checked' : ''}><span class="slider"></span></label>
+    </div>`,
+    `<div class="acc-login">${accLogin(a)}</div>`,
+    `<div class="acc-quota">${accQuota(a)}</div>`,
+    `<div class="acc-acts">
+      <label class="switch"><input type="checkbox" aria-label="启用" data-acc-act="enable"><span class="slider"></span></label>
       <button type="button" class="ghost mini" data-acc-act="test">测试</button>
       <div class="more-wrap">
         <button type="button" class="tile-ic-btn more-trigger" data-acc-act="menu" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
@@ -4222,8 +4409,8 @@ function accRow(a){
         </div>
       </div>
       <button type="button" class="tile-ic-btn" data-acc-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
-    </div>
-    <dl class="task-detail">${accDetail(a)}</dl>`;
+    </div>`,
+    `<dl class="task-detail">${accDetail(a)}</dl>`];
 }
 
 $('accStates').addEventListener('click', e => {
@@ -4231,6 +4418,7 @@ $('accStates').addEventListener('click', e => {
   if (!b) return;
   accFilter = b.dataset.accState;
   renderPool();
+  swapIn($('poolBody'));
 });
 $('poolBody').addEventListener('change', e => {
   if (e.target.dataset.accAct === 'enable') toggleAcc(e.target.closest('.acc').dataset.stTask, e.target.checked);
@@ -4249,7 +4437,7 @@ $('poolBody').addEventListener('click', e => {
   // 点整行也能展开；开关、选中文字、点详情里的内容时不收起
   if (act !== 'toggle' && (e.target.closest('.switch,.more-menu,.task-detail') || !getSelection().isCollapsed)) return;
   if (!accOpen.delete(a.id)) accOpen.add(a.id);
-  accShow(el, a.id);
+  glide(() => accShow(el, a.id), $('poolBody'));
 });
 
 function closeRowMenus(){
@@ -4261,14 +4449,15 @@ function toggleRowMenu(btn){
   const wasOpen = menu.classList.contains('open');
   closeRowMenus();
   if (wasOpen) return;
+  btn.closest('.acc').getAnimations().forEach(a => a.finish());   // 行还在移动时，菜单会跟着错位
   menu.classList.add('open');
   btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect();
   const left = Math.max(8, r.right - menu.offsetWidth);
-  let top = r.bottom + 6;
-  if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 6);
+  const up = r.bottom + 6 + menu.offsetHeight > window.innerHeight - 8;
   menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
+  menu.style.top = (up ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
+  menu.style.transformOrigin = up ? '100% 100%' : '100% 0';
 }
 document.addEventListener('click', closeRowMenus);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenus(); });
@@ -4386,7 +4575,10 @@ async function clearCooldown(id){
   loadPool();
 }
 
+/* 开关立即生效；失败时重新读取，恢复原状 */
 async function toggleAcc(id, enabled){
+  accounts.find(a => a.id === id).enabled = enabled;
+  glide(renderPool, $('poolBody'));      // 正在筛选时，这一行可能会离开列表
   try{
     await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
     toast(enabled ? '已启用' : '已禁用', 'ok');
@@ -4395,19 +4587,20 @@ async function toggleAcc(id, enabled){
 }
 
 async function renameAcc(id){
-  const label = prompt('新的账号标签：', accounts.find(a => a.id === id).label);
-  if (!label?.trim()) return;
+  const label = await ask({title: '账号改名', ok: '保存', value: accounts.find(a => a.id === id).label});
+  if (!label) return;
   try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label})});
     toast('标签已更新', 'ok');
   }catch(e){ toast('改名失败：' + e.message, 'bad'); }
   loadPool();
 }
 
 async function delAcc(id){
-  if (!confirm(`确定删除账号「${accounts.find(a => a.id === id).label}」？此操作不可撤销。`)) return;
+  const {label} = accounts.find(a => a.id === id);
+  if (!await ask({title: `删除账号「${label}」？`, text: '账号的 Cookie 会一起删除，以后要用需要重新添加。', ok: '删除', danger: true})) return;
   try{
-    await api(`/admin/accounts/${id}`, {method:'DELETE'});
+    await leaveWhile([$('poolBody').querySelector(`[data-st-task="${CSS.escape(id)}"]`)], api(`/admin/accounts/${id}`, {method:'DELETE'}));
     toast('已删除', 'ok');
   }catch(e){ toast('删除失败：' + e.message, 'bad'); }
   loadPool();
@@ -4622,11 +4815,12 @@ function renderTasks(){
   });
 }
 
+const taskDate = new Intl.DateTimeFormat(LANG, {day: 'numeric', month: 'long', year: 'numeric'});
 function taskDay(ts){
   const day = fmtTime(ts).slice(0, 10), now = Date.now() / 1000;
   if (day === fmtTime(now).slice(0, 10)) return '今天';
   if (day === fmtTime(now - 86400).slice(0, 10)) return '昨天';
-  return new Date(ts * 1000).toLocaleDateString(LANG, {day: 'numeric', month: 'long', year: 'numeric'});
+  return taskDate.format((ts || 0) * 1000);
 }
 function taskDayHead(label){
   const el = document.createElement('h2');
@@ -4698,13 +4892,14 @@ $('taskBody').addEventListener('click', e => {
   // 点整行也能展开；选中文字、点链接时不收起
   if (!act && (e.target.closest('a,.task-detail') || !getSelection().isCollapsed)) return;
   if (!taskOpen.delete(task.id)) taskOpen.add(task.id);
-  taskShow(el, taskOpen.has(task.id));
+  glide(() => taskShow(el, taskOpen.has(task.id)), $('taskBody'));
 });
 $('taskStates').addEventListener('click', e => {
   const btn = e.target.closest('[data-task-status]');
   if (!btn) return;
   taskStatus = btn.dataset.taskStatus;
   onTaskFilterChange();
+  swapIn($('taskBody'));
 });
 
 function onTaskFilterChange(){ taskPage = 1; renderTasks(); }
@@ -4713,7 +4908,12 @@ function resetTaskFilters(){
   taskStatus = '';
   onTaskFilterChange();
 }
-function goTaskPage(p){ taskPage = Math.max(1, p); renderTasks(); }
+function goTaskPage(p){
+  taskPage = Math.max(1, p);
+  renderTasks();
+  swapIn($('taskBody'));
+  scrollTo(0, 0);                 // 翻页按钮在列表底部，新的一页从头看起
+}
 function onTaskPageSizeChange(){
   taskPageSize = Number($('taskPageSize')?.value) || 20;
   taskPage = 1;
@@ -4726,19 +4926,21 @@ async function loadTasks(){
     allTasks = d.tasks || [];
     updateTaskStats(allTasks);
     setRunning(allTasks);
-    renderTasks();
+    glide(renderTasks, $('taskBody'));
   }catch(e){
     $('taskBody').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
   }
 }
 async function delTask(id){
-  try{ await api('/admin/tasks/' + id, {method:'DELETE'}); loadTasks(); }
-  catch(e){ toast('删除失败：' + e.message, 'bad'); }
+  try{
+    await leaveWhile([$('taskBody').querySelector(`[data-st-task="${CSS.escape(id)}"]`)], api('/admin/tasks/' + id, {method:'DELETE'}));
+    loadTasks();
+  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
 }
 async function clearTasks(){
-  if (!confirm('确定清空全部任务记录？（已生成的媒体文件不会被删除）')) return;
+  if (!await ask({title: '清空全部任务记录？', text: '已生成的图片和视频会保留在媒体库里。', ok: '清空', danger: true})) return;
   try{
-    const r = await api('/admin/tasks/clear', {method:'POST', body: JSON.stringify({keep: 0})});
+    const r = await leaveWhile($('taskBody').children, api('/admin/tasks/clear', {method:'POST', body: JSON.stringify({keep: 0})}));
     toast(`已清空 ${r.removed} 条记录`, 'ok'); loadTasks();
   }catch(e){ toast('清空失败：' + e.message, 'bad'); }
 }
@@ -4753,7 +4955,16 @@ let _selectedMedia = new Set();
 let _mediaKind = '';
 let _mediaPage = 1;
 let _mediaPageSize = 24;
-const mediaRatios = new Map();    // 文件名 -> 宽高比，翻页回来时不再跳动
+// 文件名 -> 宽高比。记在浏览器里，下次打开时图片还没读完也能按原比例排好
+const MEDIA_RATIOS = 'muse2api_ratios', mediaRatios = new Map(JSON.parse(localStorage.getItem(MEDIA_RATIOS) || '[]'));
+let mediaRatioTimer = 0;
+function setMediaRatio(name, ratio){
+  if (mediaRatios.get(name) === ratio) return;
+  mediaRatios.set(name, ratio);
+  clearTimeout(mediaRatioTimer);
+  mediaRatioTimer = setTimeout(() =>
+    localStorage.setItem(MEDIA_RATIOS, JSON.stringify(_allMedia.filter(m => mediaRatios.has(m.name)).map(m => [m.name, mediaRatios.get(m.name)]))), 500);
+}
 
 function releaseMediaPlayer(){
   const video = $('mediaPlayer').querySelector('video');
@@ -4766,12 +4977,15 @@ function releaseMediaPlayer(){
 }
 
 function closeMediaPreview(){
-  releaseMediaPlayer();
   if ($('mediaDialog').open) $('mediaDialog').close();
 }
 
-// The close event arrives late; skip it if another preview has already been opened.
-$('mediaDialog').addEventListener('close', () => { if (!$('mediaDialog').open) releaseMediaPlayer(); });
+// Stop the sound at once, but keep the picture until the window has faded out.
+$('mediaDialog').addEventListener('close', () => {
+  if ($('mediaDialog').open) return;    // a late event: another preview is already open
+  $('mediaPlayer').querySelector('video')?.pause();
+  afterClose($('mediaDialog'), releaseMediaPlayer);
+});
 $('mediaDialog').addEventListener('click', e => {
   if (e.target === $('mediaDialog')) closeMediaPreview();
 });
@@ -4847,9 +5061,15 @@ function setMediaKind(kind){
   _mediaKind = kind;
   _mediaPage = 1;
   renderMedia();
+  swapIn($('mediaGrid'));
 }
 
-function goMediaPage(p){ _mediaPage = Math.max(1, p); renderMedia(); }
+function goMediaPage(p){
+  _mediaPage = Math.max(1, p);
+  renderMedia();
+  swapIn($('mediaGrid'));
+  scrollTo(0, 0);
+}
 function onMediaPageSizeChange(){
   _mediaPageSize = Number($('mediaPageSize')?.value) || 24;
   _mediaPage = 1;
@@ -4899,7 +5119,7 @@ function mediaTile(m){
         <button type="button" class="tile-ic-btn" data-media-act="delete" title="删除" aria-label="删除">${stIcon('del')}</button></div></div>`;
   const img = el.querySelector('img');
   img.addEventListener('load', () => {
-    mediaRatios.set(m.name, img.naturalWidth / img.naturalHeight);
+    setMediaRatio(m.name, img.naturalWidth / img.naturalHeight);
     el.style.setProperty('--r', mediaRatios.get(m.name));
   });
   return el;
@@ -4918,13 +5138,14 @@ $('mediaKinds').addEventListener('click', e => {
   if (btn) setMediaKind(btn.dataset.mediaKind);
 });
 
+const mediaTiles = names => [...$('mediaGrid').children].filter(el => names.includes(el.dataset.stTask));
 async function delSingleMedia(name){
-  if (!confirm(`确定要删除媒体文件「${name}」？此操作无法撤销。`)) return;
+  if (!await ask({title: '删除这个文件？', text: `「${name}」会被永久删除，无法恢复。`, ok: '删除', danger: true})) return;
   try{
-    const r = await api('/admin/media/delete', {
+    const r = await leaveWhile(mediaTiles([name]), api('/admin/media/delete', {
       method: 'POST',
       body: JSON.stringify({ names: [name] })
-    });
+    }));
     if (r.removed > 0) {
       toast('删除成功', 'ok');
       _selectedMedia.delete(name);
@@ -4941,17 +5162,17 @@ async function delSingleMedia(name){
 async function delSelectedMedia(){
   const count = _selectedMedia.size;
   if (!count) return toast('请先选择要删除的媒体文件', 'warn');
-  if (!confirm(`确定要永久删除选中的 ${count} 个媒体文件？此操作无法撤销。`)) return;
+  if (!await ask({title: `删除选中的 ${count} 个文件？`, text: '文件会被永久删除，无法恢复。', ok: '删除', danger: true})) return;
 
   const names = Array.from(_selectedMedia);
   const btn = $('btnDelSelectedMedia');
   if (btn) btn.disabled = true;
 
   try{
-    const r = await api('/admin/media/delete', {
+    const r = await leaveWhile(mediaTiles(names), api('/admin/media/delete', {
       method: 'POST',
       body: JSON.stringify({ names })
-    });
+    }));
     toast(`已成功删除 ${r.removed || 0} 个文件`, 'ok');
     _selectedMedia.clear();
     loadMedia();
@@ -4972,7 +5193,7 @@ async function loadMedia(){
     for (const name of Array.from(_selectedMedia)) {
       if (!validNames.has(name)) _selectedMedia.delete(name);
     }
-    renderMedia();
+    glide(renderMedia, $('mediaGrid'));
   }catch(e){ $('mediaGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
 }
 
@@ -5077,7 +5298,9 @@ function stShowRatio(select){
   icon.classList.toggle('is-wide', ratio > 1);
 }
 
-function stRenderForm(){
+/* 素材、时长等增减时，其余内容滑到新位置 */
+function stRenderForm(){ glide(stDrawForm, $('stRefs'), $('stForm').querySelector('.composer-bar'), $('stForm').querySelector('.composer')); }
+function stDrawForm(){
   document.querySelectorAll('[data-st-kind]').forEach(b => {
     const on = b.dataset.stKind === stKind;
     b.classList.toggle('active', on);
@@ -5099,15 +5322,23 @@ function stRenderForm(){
     : isVideo && stRefs.length === 1 && stRefs[0].kind === 'image'
       ? '只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。'
       : '点击素材，把它的标记插入提示词。';
-  $('stRefs').innerHTML = stRefs.map((r, i) => {
+  stSync($('stRefs'), stRefs.map((r, i) => ({...r, id: r.url, index: i, status: i + stTagOf(i)})), stRefChip, '');
+}
+/* 已有素材只改编号，缩略图不重新读取 */
+function stRefChip(r, el){
+  if (!el){
     const view = r.kind === 'image' ? `<img src="${esc(r.url)}" alt="">`
       : r.kind === 'video' ? `<video src="${esc(r.url)}" muted playsinline preload="metadata"></video>` : '♪';
-    return `<div class="studio-ref">
-      <button type="button" class="ref-tag" data-st-tag="${i}" title="${esc(r.name)}">
-        <span class="ref-view">${view}</span><span class="ref-name">${stTagOf(i)}</span></button>
-      <button type="button" class="ref-del" data-st-del="${i}" title="移除素材" aria-label="移除素材">×</button>
-    </div>`;
-  }).join('');
+    el = document.createElement('div');
+    el.className = 'studio-ref';
+    el.innerHTML = `<button type="button" class="ref-tag" title="${esc(r.name)}">
+        <span class="ref-view">${view}</span><span class="ref-name"></span></button>
+      <button type="button" class="ref-del" title="移除素材" aria-label="移除素材">×</button>`;
+  }
+  el.querySelector('.ref-tag').dataset.stTag = r.index;
+  el.querySelector('.ref-del').dataset.stDel = r.index;
+  el.querySelector('.ref-name').textContent = stTagOf(r.index);
+  return el;
 }
 
 function stDataUrl(blob){
@@ -5189,24 +5420,24 @@ function stJob(task){
   return el;
 }
 
-/* 按任务 id 复用已有卡片，状态没变就不重建 */
+/* 按任务 id 复用已有卡片，状态没变就不重建；make 也可以直接更新旧卡片并返回它 */
 function stSync(box, tasks, make, empty){
   if (!tasks.length){ box.innerHTML = `<div class="empty">${empty}</div>`; return; }
-  const old = new Map([...box.children].map(el => [el.dataset.stTask, el]));
+  const old = new Map([...box.children].map(el => [el.dataset.stTask, el])), ids = new Set(tasks.map(task => task.id));
+  old.forEach((el, id) => { if (!ids.has(id)) el.remove(); });   // 先移除，留下的卡片就不用在页面里挪动
   tasks.forEach((task, i) => {
-    const sig = JSON.stringify([task.status, task.url, task.error, task.account]);
-    let el = old.get(task.id);
-    if (el && el.stSig === sig) old.delete(task.id);
-    else {
-      el = make(task);
+    const sig = JSON.stringify([task.status, task.url, task.error, task.account]), prev = old.get(task.id);
+    let el = prev;
+    if (prev?.stSig !== sig){
+      el = make(task, prev);
       el.stSig = sig;
       el.dataset.stTask = task.id;
+      if (prev && prev !== el) prev.replaceWith(el);
     }
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
     const elapsed = el.querySelector('[data-st-elapsed]');
     if (elapsed) elapsed.textContent = fmtSpan(Date.now() / 1000 - task.created_at);
   });
-  old.forEach(el => el.remove());
 }
 
 function stRenderTasks(){
@@ -5226,7 +5457,7 @@ async function loadStudio(){
   try{
     const d = await api('/admin/tasks');
     stTasks = (d.tasks || []).filter(task => task.kind === 'image' || task.kind === 'video');
-    stRenderTasks();
+    glide(stRenderTasks, $('stQueue'), $('stGrid'));
   }catch(e){
     if (!stTasks.length) $('stGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
   }finally{ stLoading = false; }
@@ -5915,11 +6146,22 @@ const cvHasPrompt = node => !!(node.prompt.trim() || cvDoc.edges.some(e => e.to 
 const cvCanMake = node => node.type !== 'asset' && !cvRuns[node.id]?.busy && !cvQueue.has(node.id) && (node.type === 'text' || !cvMediaOf(node))
   && cvHasPrompt(node);
 const cvAskAll = node => node.type === 'asset' && cvPending(node.id).length > 1;
+/* 成品没变时沿用已经读好的图片或视频，避免闪一下 */
+function cvFillNode(el, node){
+  const shown = () => el.querySelector('.cv-body>:is(img,video)'), old = shown();
+  el.innerHTML = cvNodeHtml(node);
+  if (old && shown()?.src === old.src) shown().replaceWith(old);
+}
 const cvResize = new ResizeObserver(() => { cvDrawEdges(); cvPlacePanel(); });
 function cvRender(){
   if (!$('tab-canvas').classList.contains('active')) return;
   const ids = new Set(cvDoc.nodes.map(n => n.id));
-  for (const [id, c] of cvEls) if (!ids.has(id)){ cvResize.unobserve(c.el); c.el.remove(); cvEls.delete(id); }
+  for (const [id, c] of cvEls) if (!ids.has(id)){
+    cvResize.unobserve(c.el);
+    cvEls.delete(id);
+    c.el.classList.add('is-leaving');
+    setTimeout(() => c.el.remove(), 140);
+  }
   for (const node of cvDoc.nodes){
     const run = cvRuns[node.id];
     const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node), cvCanMake(node)]);
@@ -5933,7 +6175,7 @@ function cvRender(){
       cvEls.set(node.id, c = {el});
       cvResize.observe(el);
     }
-    if (c.sig !== sig){ c.sig = sig; c.el.innerHTML = cvNodeHtml(node); }
+    if (c.sig !== sig){ c.sig = sig; cvFillNode(c.el, node); }
     const box = c.el.querySelector('[data-cv-text]');
     if (box && box.value !== node.text) box.value = node.text;
     c.el.classList.toggle('is-tall', ['9:16', '3:4'].includes(node.ratio));
@@ -5951,8 +6193,21 @@ function cvRender(){
   cvMove();
   cvTick();
 }
+/* 点按钮缩放、定位时，数据立即更新，画面平滑地移过去；之后的平移或滚轮会直接接管 */
+let cvFlying = [];
+function cvFly(change){
+  const parts = [$('cvWorld'), $('cvStage')];
+  const look = () => parts.map(el => { const s = getComputedStyle(el); return {transform: s.transform, backgroundSize: s.backgroundSize, backgroundPosition: s.backgroundPosition}; });
+  const from = look();
+  change();
+  if (calm.matches) return;
+  const to = look();
+  cvFlying = parts.map((el, i) => el.animate([from[i], to[i]], {duration: 240, easing: EASE_OUT}));
+}
 /* 只更新位置，不重建内容：平移、缩放、拖动时调用 */
 function cvMove(){
+  cvFlying.forEach(a => a.cancel());
+  cvFlying = [];
   const {x, y, z} = cvView, dot = 24 * z;
   $('cvWorld').style.transform = `translate(${x}px,${y}px) scale(${z})`;
   $('cvStage').style.backgroundSize = `${dot}px ${dot}px`;
@@ -6071,13 +6326,18 @@ function cvPlacePanel(){
 }
 
 /* ---------- 菜单 ---------- */
-function cvOpenMenu(x, y, items){
+/* before：菜单放在 x 的左边，用于贴着右侧的工具栏 */
+function cvOpenMenu(x, y, items, before){
   const menu = $('cvMenu'), b = $('tab-canvas').getBoundingClientRect();
   cvMenuDo = items.map(i => i[2]);
-  menu.innerHTML = items.map(([icon, label], i) => !icon ? `<div class="cv-menu-head" role="presentation">${label}</div>` : `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${label}</span></button>`).join('');
+  // 先翻译再测量宽度，菜单才不会超出边缘
+  menu.innerHTML = items.map(([icon, label], i) => !icon ? `<div class="cv-menu-head" role="presentation">${t(label)}</div>` : `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${t(label)}</span></button>`).join('');
   menu.hidden = false;
-  menu.style.left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)) + 'px';
-  menu.style.top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8)) + 'px';
+  if (before) x -= menu.offsetWidth;
+  const left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)), top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8));
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+  menu.style.transformOrigin = before ? '100% 0' : `${x - b.left - left}px ${y - b.top - top}px`;
   menu.querySelector('button').focus({preventScroll: true});
 }
 function cvCloseMenu(){
@@ -6087,7 +6347,7 @@ function cvCloseMenu(){
   cvDrawEdges();
 }
 /* link 为空是普通新建；{from} 从节点往后接；{to} 给节点添加参考 */
-function cvAddMenu(x, y, at, link = {}){
+function cvAddMenu(x, y, at, link = {}, before = false){
   const make = type => [type, link.to ? CV_NAMES[type] : CV_MAKE[type], () => cvAddNode(type, at, link)];
   const src = link.from && cvKindOf(cvNode(link.from));
   const types = ['text', 'image', 'video'].filter(type =>
@@ -6095,11 +6355,11 @@ function cvAddMenu(x, y, at, link = {}){
   cvOpenMenu(x, y, [...(link.from || link.to ? [] : [['plan', '描述想法，自动搭好节点', planOpen]]), ...(link.from ? [] : [
     ['asset', '上传文件', () => cvPickFiles(at, link)],
     ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make),
-    ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y)]])]);
+    ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y, before)]])], before);
 }
-function cvTemplateMenu(x, y){
+function cvTemplateMenu(x, y, before){
   cvOpenMenu(x, y, cvTemplateGroups().flatMap(([group, list]) =>
-    [['', group], ...list.map(([tpl, i]) => ['tpl' + i, tpl.name, () => cvUseTemplate(i)])]));
+    [['', group], ...list.map(([tpl, i]) => ['tpl' + i, tpl.name, () => cvUseTemplate(i)])]), before);
 }
 const cvBeside = (id, side) => { const n = cvNode(id); return {x: n.x + (side === 'out' ? 1 : -1) * (CV_W + CV_GAP), y: n.y}; };
 function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side), side === 'out' ? {from: id} : {to: id}); }
@@ -6270,12 +6530,13 @@ $('cvMenu').addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
 $('cvAllRun').addEventListener('click', () => cvRunMany(cvAllIds));
-$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 214, b.top, cvCenter()); });
+$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 13, b.top - 5, cvCenter(), {}, true); });
 $('cvEmptyAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left, b.bottom + 8, cvCenter()); });
 $('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
 const CV_CMDS = {
   undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
-  in: () => cvZoom(cvView.z * 1.25), out: () => cvZoom(cvView.z / 1.25), reset: () => cvZoom(1), fit: cvFit,
+  in: () => cvFly(() => cvZoom(cvView.z * 1.25)), out: () => cvFly(() => cvZoom(cvView.z / 1.25)),
+  reset: () => cvFly(() => cvZoom(1)), fit: () => cvFly(() => cvFit()),
   library: () => cvPickLibrary(cvCenter()), plan: planOpen,
   map: () => { cvMapOn = !cvMapOn; document.querySelector('[data-cv-cmd=map]').setAttribute('aria-pressed', cvMapOn); cvDrawMap(); },
   clear: () => { cvMark(); cvDoc = {nodes: [], edges: []}; cvSel = null; cvChanged(); toast('画布已清空，可以撤销', 'ok'); },
@@ -6284,7 +6545,7 @@ $('tab-canvas').addEventListener('click', e => { const cmd = e.target.closest('[
 $('cvMap').addEventListener('click', e => {
   const m = $('cvMap').getScreenCTM().inverse(), s = cvStageBox(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
   cvView = {...cvView, x: s.width / 2 - p.x * cvView.z, y: s.height / 2 - p.y * cvView.z};
-  cvMove();
+  cvFly(cvMove);
   cvSave();
 });
 $('cvTemplates').innerHTML = cvTemplateGroups().map(([group, list]) => `<div class="cv-tpl-group"><h2>${group}</h2>${

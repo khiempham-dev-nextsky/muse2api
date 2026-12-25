@@ -45,12 +45,12 @@
   nav.tabs button{
     display:flex;align-items:center;gap:11px;width:100%;text-align:left;
     background:transparent;color:var(--muted);
-    padding:9px 12px;font-size:13.5px;font-weight:500;border-radius:12px;transition:color .15s,background .15s
+    padding:9px 12px;font-size:13.5px;font-weight:500;border-radius:12px
   }
   nav.tabs button svg{width:16px;height:16px;flex:0 0 16px}
   nav.tabs button:hover{color:var(--text);background:rgba(255,240,228,.045)}
-  nav.tabs button:active{transform:none}
   nav.tabs button.active{color:var(--text);background:rgba(255,240,228,.1)}
+  nav.tabs button:active{scale:.985}
   .nav-count{
     margin-left:auto;min-width:20px;padding:0 6px;border-radius:999px;line-height:20px;text-align:center;
     font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--on-fill);background:var(--live)
@@ -65,12 +65,12 @@
   .conn-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .conn svg{flex:none;width:15px;height:15px;color:var(--muted)}
   .conn-panel{
-    position:fixed;inset:auto auto 76px 12px;margin:0;width:300px;padding:16px;
+    position:fixed;inset:auto auto 76px 12px;margin:0;width:300px;padding:16px;flex-direction:column;gap:14px;
     background:#1d1613;color:var(--text);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.6)
   }
-  .conn-panel:popover-open{display:flex;flex-direction:column;gap:14px}
+  .conn-panel:popover-open{display:flex}
 
-  .tab{display:none}.tab.active{display:block;animation:fade .18s ease}
+  .tab{display:none}.tab.active{display:block;animation:fade .14s var(--ease-out)}
   @keyframes fade{from{opacity:0}to{opacity:1}}
 
   /* ---------- 页头与页面栅格 ---------- */

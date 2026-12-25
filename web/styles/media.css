@@ -8,10 +8,12 @@
   }
   .library .check-tag:hover{background:rgba(11,7,6,.85)}
   .library .check-tag input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--fill)}
-  .library .tile.selected{box-shadow:0 0 0 3px var(--fill)}
+  .library .tile.selected{box-shadow:0 0 0 3px var(--fill);scale:.985}
   .library [data-media-act=delete]:hover{color:#fff;background:#b4402f;border-color:#b4402f}
   @media (hover:hover){
-    .library .tile:not(:hover,:focus-within) .meta{visibility:hidden}
+    .library .meta{transition:opacity .16s var(--ease-out),visibility .16s}
+    .library .check-tag{transition:opacity .16s var(--ease-out),background-color .15s}
+    .library .tile:not(:hover,:focus-within) .meta{opacity:0;visibility:hidden}
     .library:not(.is-picking) .tile:not(:hover,:focus-within) .check-tag{opacity:0}
   }
   @media (hover:none){.library .nm,.library .when{display:none}}

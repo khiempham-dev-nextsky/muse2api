@@ -8,6 +8,10 @@
     --ring:rgba(242,236,230,.14);
     --radius:16px; --shadow:0 12px 36px rgba(0,0,0,.34);
     --header-h:0px;
+    /* 动效：按下时缩小、弹出时的起始大小和位移；--touch 是可点击元素的过渡 */
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --press:.97; --pop:.96; --rise:10px;
+    --touch:background-color .15s,border-color .15s,color .15s,opacity .15s,box-shadow .15s,scale .16s var(--ease-out);
   }
   *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
   *::-webkit-scrollbar{width:8px;height:8px}

@@ -93,7 +93,7 @@ try:
     page.send("Page.addScriptToEvaluateOnNewDocument", {"source":
               f"localStorage.setItem('muse2api_key','{KEY}');"
               "localStorage.getItem('muse2api_lang')||localStorage.setItem('muse2api_lang','en');"
-              "window.__errors=[];addEventListener('error',e=>e.message&&__errors.push(e.message));window.confirm=()=>true"})
+              "window.__errors=[];addEventListener('error',e=>e.message&&__errors.push(e.message))"})
     js = page.js
 
     def wait(expr, seconds=15):
@@ -169,9 +169,16 @@ try:
     # Pages, deleting one record and clearing the list.
     js("[...document.querySelectorAll('.pg-btn')].find(b=>b.textContent==='2').click()")
     assert len(ids()) == 5
-    js("goTaskPage(1);" + row("bad") + ".querySelector('[data-task-act=delete]').click()")
+    # A row that could not be deleted comes back; otherwise it leaves and the others stay the same elements.
+    js("goTaskPage(1);window.__api=api;api=(path,o)=>o?.method==='DELETE'?Promise.reject(new Error('refused')):__api(path,o);"
+       + row("bad") + ".querySelector('[data-task-act=delete]').click()")
+    wait("[...document.querySelectorAll('.toast.bad')].some(e=>e.textContent.includes('refused'))")
+    assert not js("document.querySelector('#taskBody .is-leaving')") and "bad" in ids()
+    js("api=__api;window.__kept=[...document.querySelectorAll('#taskBody .task')].filter(e=>e.dataset.stTask!=='bad');"
+       + row("bad") + ".querySelector('[data-task-act=delete]').click()")
     wait("$('tTotal').textContent==='24' && !" + row("bad"))
     assert "bad" not in m.store.tasks
+    assert js("__kept.every(e=>e.isConnected)")
 
     # Library: whole pictures in their own shape, newest first.
     for i in range(26):
@@ -206,8 +213,15 @@ try:
     js(named % "wide_25.png" + ".querySelector('.tile-check').click();goMediaPage(1);" + named % "wide_03.png" + ".querySelector('.tile-check').click()")
     assert js(tiles + ".filter(e=>e.classList.contains('selected')).length") == 1
     js("$('btnDelSelectedMedia').click()")
+    assert js("$('askDialog').open && $('askTitle').textContent") == "Delete the 2 selected file(s)?"
+    js("$('askOk').click()")
     wait(counts + "[0]==='26' && $('mediaSelBar').hidden")
     js(named % "wide_04.png" + ".querySelector('[data-media-act=delete]').click()")
+    assert "wide_04.png" in js("$('askText').textContent")
+    js("$('askDialog').close()")
+    time.sleep(.3)
+    assert Path(m.CFG.media_dir, "wide_04.png").exists(), "cancelling keeps the file"
+    js(named % "wide_04.png" + ".querySelector('[data-media-act=delete]').click();$('askOk').click()")
     wait(counts + "[0]==='25'")
     left = {p.name for p in Path(m.CFG.media_dir).glob("*.*")}
     assert not left & {"wide_03.png", "wide_04.png", "wide_25.png"} and len(left) == 25, left
@@ -240,7 +254,7 @@ try:
             assert bar[0] >= 0 and bar[1] <= width and bar[2] <= 900, (lang, width, bar)
         assert js("__errors") == [], js("__errors")
 
-    js("clearTasks()")
+    js("clearTasks();$('askOk').click()")
     wait("!document.querySelector('#taskBody .task')")
     assert m.store.tasks == {}
     print("PASS: tasks and library lists, details, filters, pages, selection, live updates and layout")

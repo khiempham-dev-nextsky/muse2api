@@ -17,7 +17,7 @@
   .task-day{margin:26px 0 6px 10px;font-size:14px;font-weight:500;color:var(--muted)}
   .task{
     display:grid;grid-template-columns:72px minmax(0,1fr) 172px auto;gap:0 18px;align-items:center;
-    padding:10px;border-radius:20px;cursor:pointer;transition:background .15s
+    padding:10px;border-radius:20px;cursor:pointer;transition:background-color .15s
   }
   .task:hover{background:rgba(255,240,228,.035)}
   .task.is-open{align-items:start;margin:6px 0;background:rgba(255,240,228,.055)}
@@ -29,8 +29,8 @@
   button.task-thumb:hover{background:rgba(255,240,228,.1)}
   .task-thumb svg{width:20px;height:20px}
   .task-thumb:has(.play-icon) svg{display:none}
-  .task-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
-  button.task-thumb:hover img{transform:scale(1.05)}
+  .task-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  @media (hover:hover) and (pointer:fine){button.task-thumb:hover img{scale:1.05}}
   .task-thumb .play-icon{
     position:absolute;display:grid;place-items:center;width:26px;height:26px;padding-left:2px;border-radius:50%;
     background:rgba(11,7,6,.72);color:#fff;font-size:10px
@@ -56,7 +56,7 @@
   .task-acts{gap:4px}
   .task-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
   .task-acts .tile-ic-btn:hover{background:rgba(255,240,228,.1)}
-  .task-acts svg{width:16px;height:16px;transition:transform .15s}
+  .task-acts svg{width:16px;height:16px;transition:transform .2s var(--ease-out)}
   .task.is-open [data-task-act=toggle] svg{transform:rotate(180deg)}
   .task-acts [data-task-act=delete]:hover{color:var(--bad)}
   @media (hover:hover){

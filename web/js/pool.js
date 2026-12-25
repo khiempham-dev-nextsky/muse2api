@@ -25,7 +25,7 @@ async function loadPool(){
     $('pAcc').className = 'pill ' + (accounts.length ? 'on' : 'off');
     $('pAcc').innerHTML = `<span class="led"></span>账号 <b>${accounts.length}</b>`;
     renderExpiryWarning();
-    renderPool();
+    glide(renderPool, $('poolBody'));
   }catch(e){
     $('poolBody').innerHTML = `<div class="empty">${authOK === false ? '请先填入 API Key 并点「保存」' : '加载失败：' + esc(e.message)}</div>`;
   }
@@ -61,25 +61,29 @@ function renderPool(){
   for (const b of $('accStates').children) b.setAttribute('aria-pressed', b.dataset.accState === accFilter);
   if ($('poolBody').querySelector('.more-menu.open')) return;   // 菜单打开时不换掉它所在的行
 
-  const focus = document.activeElement?.closest('[data-acc-act]');
-  const focusRow = focus?.closest('.acc')?.dataset.stTask;
   const rows = accounts.filter(a => !accFilter || accState(a) === accFilter)
-    .map(a => ({id: a.id, status: accRow(a)}));                 // 内容没变的行会被复用
-  stSync($('poolBody'), rows, row => {
-    const el = document.createElement('article');
-    el.innerHTML = row.status;
+    .map(a => ({id: a.id, status: accRow(a)}));
+  // 只换掉内容变了的那几段，开关才能滑完，焦点也留在原处
+  stSync($('poolBody'), rows, (row, el = document.createElement('article')) => {
+    row.status.forEach((html, i) => {
+      if (el.accParts?.[i] === html) return;
+      const part = document.createRange().createContextualFragment(html);
+      if (el.children[i]) el.children[i].replaceWith(part); else el.append(part);
+    });
+    el.accParts = row.status;
     accShow(el, row.id);
     return el;
   }, accounts.length ? '没有符合条件的账号'
     : '<p>还没有账号。添加一个 muse.ai 账号后就能开始生成。</p><button type="button" onclick="openAddAccount()">添加账号</button>');
-  if (focusRow && !focus.isConnected)
-    $('poolBody').querySelector(`[data-st-task="${CSS.escape(focusRow)}"] [data-acc-act="${focus.dataset.accAct}"]`)?.focus();
 }
 
 function accShow(el, id){
   const a = accounts.find(x => x.id === id), open = accOpen.has(id);
   el.className = `acc is-${accState(a)}${accBusy.has(id) ? ' is-busy' : ''}${open ? ' is-open' : ''}`;
   el.querySelector('[data-acc-act=toggle]').setAttribute('aria-expanded', open);
+  const on = el.querySelector('[data-acc-act=enable]');
+  on.checked = a.enabled;
+  on.parentElement.title = a.enabled ? '点击禁用' : '点击启用';
 }
 
 const accLeft = sec => sec >= 86400 ? `剩 ${Math.floor(sec / 86400)} 天` : `剩 ${Math.max(1, Math.floor(sec / 3600))} 小时`;
@@ -126,24 +130,24 @@ function accDetail(a){
     + item('备注', a.note ? `<span data-mt>${esc(a.note)}</span>` : '');
 }
 
+/* 一行里从左到右的每一段 */
 function accRow(a){
   const state = accState(a), busy = accBusy.get(a.id);
   const problem = !a.enabled ? '' : !a.essential_ok ? '缺少核心 cookie，无法生成' : a.ok === false ? a.note : '';
   const menu = (act, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" data-acc-act="${act}">${label}</button>`;
-  return `
-    <span class="acc-lamp" aria-hidden="true"></span>
-    <div class="acc-main">
+  return [`<span class="acc-lamp" aria-hidden="true"></span>`,
+    `<div class="acc-main">
       <div class="acc-name" data-no-i18n>${esc(a.label)}</div>
       <div class="acc-meta"><span class="acc-state">${busy ? `<span class="spin"></span>${busy}` : ACC_STATES[state]}</span>
         · ${a.last_used ? `<span title="${fmtTime(a.last_used)}"><span>最后使用</span> <span>${ago(a.last_used)}</span></span>` : '<span>还没用过</span>'}
         ${a.proxy ? `· <span data-no-i18n>${esc(a.proxy.server)}</span>` : ''}</div>
       ${problem ? `<div class="acc-note bad" data-mt>${esc(problem)}</div>` : ''}
       ${a.enabled && a.video_cooldown_left > 0 ? `<div class="acc-note warn">视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）</div>` : ''}
-    </div>
-    <div class="acc-login">${accLogin(a)}</div>
-    <div class="acc-quota">${accQuota(a)}</div>
-    <div class="acc-acts">
-      <label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" aria-label="启用" data-acc-act="enable" ${a.enabled ? 'checked' : ''}><span class="slider"></span></label>
+    </div>`,
+    `<div class="acc-login">${accLogin(a)}</div>`,
+    `<div class="acc-quota">${accQuota(a)}</div>`,
+    `<div class="acc-acts">
+      <label class="switch"><input type="checkbox" aria-label="启用" data-acc-act="enable"><span class="slider"></span></label>
       <button type="button" class="ghost mini" data-acc-act="test">测试</button>
       <div class="more-wrap">
         <button type="button" class="tile-ic-btn more-trigger" data-acc-act="menu" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
@@ -155,8 +159,8 @@ function accRow(a){
         </div>
       </div>
       <button type="button" class="tile-ic-btn" data-acc-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
-    </div>
-    <dl class="task-detail">${accDetail(a)}</dl>`;
+    </div>`,
+    `<dl class="task-detail">${accDetail(a)}</dl>`];
 }
 
 $('accStates').addEventListener('click', e => {
@@ -164,6 +168,7 @@ $('accStates').addEventListener('click', e => {
   if (!b) return;
   accFilter = b.dataset.accState;
   renderPool();
+  swapIn($('poolBody'));
 });
 $('poolBody').addEventListener('change', e => {
   if (e.target.dataset.accAct === 'enable') toggleAcc(e.target.closest('.acc').dataset.stTask, e.target.checked);
@@ -182,7 +187,7 @@ $('poolBody').addEventListener('click', e => {
   // 点整行也能展开；开关、选中文字、点详情里的内容时不收起
   if (act !== 'toggle' && (e.target.closest('.switch,.more-menu,.task-detail') || !getSelection().isCollapsed)) return;
   if (!accOpen.delete(a.id)) accOpen.add(a.id);
-  accShow(el, a.id);
+  glide(() => accShow(el, a.id), $('poolBody'));
 });
 
 function closeRowMenus(){
@@ -194,14 +199,15 @@ function toggleRowMenu(btn){
   const wasOpen = menu.classList.contains('open');
   closeRowMenus();
   if (wasOpen) return;
+  btn.closest('.acc').getAnimations().forEach(a => a.finish());   // 行还在移动时，菜单会跟着错位
   menu.classList.add('open');
   btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect();
   const left = Math.max(8, r.right - menu.offsetWidth);
-  let top = r.bottom + 6;
-  if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 6);
+  const up = r.bottom + 6 + menu.offsetHeight > window.innerHeight - 8;
   menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
+  menu.style.top = (up ? Math.max(8, r.top - menu.offsetHeight - 6) : r.bottom + 6) + 'px';
+  menu.style.transformOrigin = up ? '100% 100%' : '100% 0';
 }
 document.addEventListener('click', closeRowMenus);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenus(); });
@@ -319,7 +325,10 @@ async function clearCooldown(id){
   loadPool();
 }
 
+/* 开关立即生效；失败时重新读取，恢复原状 */
 async function toggleAcc(id, enabled){
+  accounts.find(a => a.id === id).enabled = enabled;
+  glide(renderPool, $('poolBody'));      // 正在筛选时，这一行可能会离开列表
   try{
     await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
     toast(enabled ? '已启用' : '已禁用', 'ok');
@@ -328,19 +337,20 @@ async function toggleAcc(id, enabled){
 }
 
 async function renameAcc(id){
-  const label = prompt('新的账号标签：', accounts.find(a => a.id === id).label);
-  if (!label?.trim()) return;
+  const label = await ask({title: '账号改名', ok: '保存', value: accounts.find(a => a.id === id).label});
+  if (!label) return;
   try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label})});
     toast('标签已更新', 'ok');
   }catch(e){ toast('改名失败：' + e.message, 'bad'); }
   loadPool();
 }
 
 async function delAcc(id){
-  if (!confirm(`确定删除账号「${accounts.find(a => a.id === id).label}」？此操作不可撤销。`)) return;
+  const {label} = accounts.find(a => a.id === id);
+  if (!await ask({title: `删除账号「${label}」？`, text: '账号的 Cookie 会一起删除，以后要用需要重新添加。', ok: '删除', danger: true})) return;
   try{
-    await api(`/admin/accounts/${id}`, {method:'DELETE'});
+    await leaveWhile([$('poolBody').querySelector(`[data-st-task="${CSS.escape(id)}"]`)], api(`/admin/accounts/${id}`, {method:'DELETE'}));
     toast('已删除', 'ok');
   }catch(e){ toast('删除失败：' + e.message, 'bad'); }
   loadPool();

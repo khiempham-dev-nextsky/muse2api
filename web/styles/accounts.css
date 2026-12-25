@@ -3,7 +3,7 @@
   .acc-list{display:grid;gap:8px}
   .acc{
     display:grid;grid-template-columns:12px minmax(0,1fr) 148px 168px auto;gap:0 24px;align-items:center;
-    padding:16px 14px 16px 20px;border-radius:20px;background:rgba(255,240,228,.035);cursor:pointer;transition:background .15s
+    padding:16px 14px 16px 20px;border-radius:20px;background:rgba(255,240,228,.035);cursor:pointer;transition:background-color .15s
   }
   .acc:hover{background:rgba(255,240,228,.055)}
   .acc.is-open{background:rgba(255,240,228,.07)}
@@ -40,16 +40,17 @@
   .acc.is-busy [data-acc-act=test]{opacity:.45;cursor:default}
   .acc-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
   .acc-acts :is(.tile-ic-btn:hover,.more-trigger[aria-expanded=true]){background:rgba(255,240,228,.1);color:var(--text)}
-  .acc-acts .tile-ic-btn svg{width:16px;height:16px;transition:transform .15s}
+  .acc-acts .tile-ic-btn svg{width:16px;height:16px;transition:transform .2s var(--ease-out)}
   .acc.is-open [data-acc-act=toggle] svg{transform:rotate(180deg)}
 
   .more-wrap{display:inline-flex}
   .more-menu{
-    display:none;position:fixed;z-index:80;min-width:190px;padding:6px;cursor:auto;
+    display:none;flex-direction:column;gap:2px;position:fixed;z-index:80;min-width:190px;padding:6px;cursor:auto;
     background:#211916;border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.6)
   }
-  .more-menu.open{display:flex;flex-direction:column;gap:2px}
+  .more-menu.open{display:flex}
   .more-menu button{width:100%;text-align:left;background:transparent;color:var(--text);padding:8px 11px;font-weight:400;border-radius:9px}
+  .more-menu button:active{scale:none}
   .more-menu button:hover{background:rgba(255,240,228,.1)}
   .more-menu .menu-sep{height:1px;background:var(--line2);margin:4px 6px}
   .more-menu .danger-item{color:var(--bad)}
@@ -93,7 +94,8 @@
   .step-main label{margin-top:12px}
   .step-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .step-btns :is(button,a),.acc-add .copyline button{border-radius:999px}
-  .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:.15s}
+  .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:var(--touch)}
+  .btnlike:active{scale:var(--press)}
   .btnlike:hover{background:#fff;color:var(--on-fill)}
   .btnlike.ghostlike{background:transparent;border:1px solid var(--line);color:var(--text)}
   .btnlike.ghostlike:hover{background:rgba(255,255,255,.06);border-color:var(--line2)}

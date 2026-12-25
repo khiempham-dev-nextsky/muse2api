@@ -87,16 +87,32 @@ async function saveKey(remember = true){
   refreshAll();
 }
 
-function toast(msg, kind){
+/* 出错的提示停留更久；指针停在上面时不消失，点一下关闭；连续相同的提示只留一条 */
+function toast(msg, kind = ''){
+  const box = $('toasts'), same = [...box.children].find(el => el.toastKey === kind + msg);
+  if (same) return same.toastStay();
   const d = document.createElement('div');
-  d.className = 'toast ' + (kind || '');
+  d.className = 'toast ' + kind;
   d.dataset.mt = '';
   d.textContent = msg;
-  $('toasts').appendChild(d);
-  $('toasts').togglePopover(false);           // 重新打开才会排在弹窗上面
-  $('toasts').togglePopover(true);
-  setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
-  setTimeout(() => d.remove(), 4000);
+  d.toastKey = kind + msg;
+  let timer = 0;
+  const close = () => {
+    clearTimeout(timer);
+    d.toastKey = '';
+    d.classList.add('is-leaving');
+    setTimeout(() => glide(() => d.remove(), box), 140);
+  };
+  d.toastStay = (ms = kind === 'bad' ? 7000 : 3600) => { clearTimeout(timer); timer = setTimeout(close, ms); };
+  d.toastStay();
+  d.addEventListener('pointerenter', () => clearTimeout(timer));
+  d.addEventListener('pointerleave', () => { if (d.toastKey) d.toastStay(1500); });
+  d.addEventListener('click', close);
+  glide(() => {
+    box.append(d);
+    box.togglePopover(false);           // 重新打开才会排在弹窗上面
+    box.togglePopover(true);
+  }, box);
 }
 
 async function api(path, opts){
@@ -325,7 +341,7 @@ async function loadExtFiles(){
 }
 
 async function rotateKey(){
-  if (!confirm('重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。')) return;
+  if (!await ask({title: '重新生成 API Key？', text: '旧 Key 会立即失效，已经接入的项目必须同步更新，否则会报 401。', ok: '重新生成', danger: true})) return;
   try{
     const d = await api('/admin/apikey/rotate', {method:'POST'});
     realKey = d.api_key;

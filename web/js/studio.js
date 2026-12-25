@@ -99,7 +99,9 @@ function stShowRatio(select){
   icon.classList.toggle('is-wide', ratio > 1);
 }
 
-function stRenderForm(){
+/* 素材、时长等增减时，其余内容滑到新位置 */
+function stRenderForm(){ glide(stDrawForm, $('stRefs'), $('stForm').querySelector('.composer-bar'), $('stForm').querySelector('.composer')); }
+function stDrawForm(){
   document.querySelectorAll('[data-st-kind]').forEach(b => {
     const on = b.dataset.stKind === stKind;
     b.classList.toggle('active', on);
@@ -121,15 +123,23 @@ function stRenderForm(){
     : isVideo && stRefs.length === 1 && stRefs[0].kind === 'image'
       ? '只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。'
       : '点击素材，把它的标记插入提示词。';
-  $('stRefs').innerHTML = stRefs.map((r, i) => {
+  stSync($('stRefs'), stRefs.map((r, i) => ({...r, id: r.url, index: i, status: i + stTagOf(i)})), stRefChip, '');
+}
+/* 已有素材只改编号，缩略图不重新读取 */
+function stRefChip(r, el){
+  if (!el){
     const view = r.kind === 'image' ? `<img src="${esc(r.url)}" alt="">`
       : r.kind === 'video' ? `<video src="${esc(r.url)}" muted playsinline preload="metadata"></video>` : '♪';
-    return `<div class="studio-ref">
-      <button type="button" class="ref-tag" data-st-tag="${i}" title="${esc(r.name)}">
-        <span class="ref-view">${view}</span><span class="ref-name">${stTagOf(i)}</span></button>
-      <button type="button" class="ref-del" data-st-del="${i}" title="移除素材" aria-label="移除素材">×</button>
-    </div>`;
-  }).join('');
+    el = document.createElement('div');
+    el.className = 'studio-ref';
+    el.innerHTML = `<button type="button" class="ref-tag" title="${esc(r.name)}">
+        <span class="ref-view">${view}</span><span class="ref-name"></span></button>
+      <button type="button" class="ref-del" title="移除素材" aria-label="移除素材">×</button>`;
+  }
+  el.querySelector('.ref-tag').dataset.stTag = r.index;
+  el.querySelector('.ref-del').dataset.stDel = r.index;
+  el.querySelector('.ref-name').textContent = stTagOf(r.index);
+  return el;
 }
 
 function stDataUrl(blob){
@@ -211,24 +221,24 @@ function stJob(task){
   return el;
 }
 
-/* 按任务 id 复用已有卡片，状态没变就不重建 */
+/* 按任务 id 复用已有卡片，状态没变就不重建；make 也可以直接更新旧卡片并返回它 */
 function stSync(box, tasks, make, empty){
   if (!tasks.length){ box.innerHTML = `<div class="empty">${empty}</div>`; return; }
-  const old = new Map([...box.children].map(el => [el.dataset.stTask, el]));
+  const old = new Map([...box.children].map(el => [el.dataset.stTask, el])), ids = new Set(tasks.map(task => task.id));
+  old.forEach((el, id) => { if (!ids.has(id)) el.remove(); });   // 先移除，留下的卡片就不用在页面里挪动
   tasks.forEach((task, i) => {
-    const sig = JSON.stringify([task.status, task.url, task.error, task.account]);
-    let el = old.get(task.id);
-    if (el && el.stSig === sig) old.delete(task.id);
-    else {
-      el = make(task);
+    const sig = JSON.stringify([task.status, task.url, task.error, task.account]), prev = old.get(task.id);
+    let el = prev;
+    if (prev?.stSig !== sig){
+      el = make(task, prev);
       el.stSig = sig;
       el.dataset.stTask = task.id;
+      if (prev && prev !== el) prev.replaceWith(el);
     }
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
     const elapsed = el.querySelector('[data-st-elapsed]');
     if (elapsed) elapsed.textContent = fmtSpan(Date.now() / 1000 - task.created_at);
   });
-  old.forEach(el => el.remove());
 }
 
 function stRenderTasks(){
@@ -248,7 +258,7 @@ async function loadStudio(){
   try{
     const d = await api('/admin/tasks');
     stTasks = (d.tasks || []).filter(task => task.kind === 'image' || task.kind === 'video');
-    stRenderTasks();
+    glide(stRenderTasks, $('stQueue'), $('stGrid'));
   }catch(e){
     if (!stTasks.length) $('stGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
   }finally{ stLoading = false; }

@@ -30,8 +30,14 @@
     background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:var(--radius);
     padding:24px;box-shadow:0 24px 64px rgba(0,0,0,.65)
   }
-  dialog.proxy-dialog::backdrop{background:rgba(6,3,2,.72);backdrop-filter:blur(4px)}
+  dialog.proxy-dialog::backdrop{background:rgba(6,3,2,.8)}
   .proxy-dialog h2{margin:0 0 8px;font-size:18px}
+  /* 边距放在表单上，点到窗口本身就是点到了外面 */
+  dialog.ask{width:min(420px,calc(100% - 32px));padding:0;border-radius:22px}
+  .ask form{padding:24px}
+  .ask h2{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+  .ask p{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .ask input{margin-top:6px;padding:11px 14px;font-size:14px;border-radius:12px}
   .proxy-dialog label{margin-top:16px}
   .proxy-dialog .proxy-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:24px}
   .proxy-auth{margin-top:14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
@@ -42,12 +48,12 @@
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
   button{
     background:var(--fill);color:var(--on-fill);border:0;border-radius:12px;
-    padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap;
+    padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:var(--touch);font-family:inherit;white-space:nowrap;
     box-shadow:none
   }
   button:hover{background:#fff}
-  button:active{transform:translateY(1px)}
-  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button:where(:not(:disabled)):active{scale:var(--press)}
+  button:disabled{opacity:.45;cursor:not-allowed}
   button.ghost{background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--text);box-shadow:none}
   button.ghost:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
   button.danger{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.38);color:var(--bad);box-shadow:none}
@@ -92,18 +98,24 @@
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:13px}
 
   /* ---------- 媒体库 ---------- */
-  .media-seg{display:inline-flex;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
-  .media-seg .seg-btn{
-    background:transparent;border:0;box-shadow:none;color:var(--muted);
-    padding:4px 10px;font-size:12px;font-weight:500;border-radius:6px;transition:.15s
+  /* 选中的底色是一块滑块，在两个选项之间移动 */
+  .media-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
+  .media-seg::before{
+    content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:inherit;background:var(--fill);transition:translate .2s var(--ease-out)
   }
-  .media-seg .seg-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
-  .media-seg .seg-btn:active{transform:none}
-  .media-seg .seg-btn.active{background:var(--fill);color:var(--on-fill);font-weight:600}
+  .media-seg:has(.seg-btn:last-child.active)::before{translate:100% 0}
+  .media-seg .seg-btn{
+    position:relative;background:transparent;border:0;box-shadow:none;color:var(--muted);
+    padding:4px 10px;font-size:12px;font-weight:500;border-radius:6px
+  }
+  .media-seg .seg-btn:hover{color:var(--text)}
+  .media-seg .seg-btn:active{scale:none}
+  .media-seg .seg-btn.active{color:var(--on-fill)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
   .grid>.empty{grid-column:1 / -1}
-  .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,transform .18s,box-shadow .18s}
-  .tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .15s,box-shadow .15s,scale .16s var(--ease-out)}
+  .tile:hover{border-color:var(--line2)}
+  .tile:has(>button.thumb:active){scale:.985}
   .tile-kind{
     position:absolute;top:8px;right:8px;z-index:3;padding:2px 7px;border-radius:999px;
     font-size:10.5px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;border:1px solid
@@ -113,21 +125,22 @@
   .tile .thumb img,.tile .thumb video{width:100%;height:100%;object-fit:contain;display:block}
   .tile button.thumb{width:100%;padding:0;border:0;border-radius:0;cursor:pointer;color:#fff;box-shadow:none;background:#080504}
   .tile button.thumb:hover{background:#0f0a08}
-  .tile button.thumb:active{transform:none}
+  .tile button.thumb:active{scale:none}
   .tile .thumb img[hidden]{display:none}
   .tile .play-icon{
     position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
     background:rgba(11,7,6,.72);border:1px solid rgba(255,255,255,.22);font-size:20px;padding-left:2px;
-    pointer-events:none;transition:transform .18s,background .18s,border-color .18s
+    pointer-events:none;transition:scale .18s var(--ease-out),background-color .18s,border-color .18s
   }
-  .tile button.thumb:hover .play-icon{transform:scale(1.08);background:rgba(11,7,6,.9);border-color:rgba(255,244,236,.6)}
+  .tile button.thumb:hover .play-icon{background:rgba(11,7,6,.9);border-color:rgba(255,244,236,.6)}
+  @media (hover:hover) and (pointer:fine){.tile button.thumb:hover .play-icon{scale:1.08}}
   .tile button.thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   dialog.media-dialog{
     width:min(960px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:16px 18px;
     border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel);color:var(--text);
     box-shadow:0 24px 64px rgba(0,0,0,.7)
   }
-  dialog.media-dialog::backdrop{background:rgba(6,3,2,.8);backdrop-filter:blur(5px)}
+  dialog.media-dialog::backdrop{background:rgba(6,3,2,.86)}
   .media-dialog header{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
   .media-dialog h2{margin:0;flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
   .media-dialog small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -139,8 +152,9 @@
   .tile-ic-btn{
     display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;
     border-radius:7px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);
-    box-shadow:none;cursor:pointer;transition:.15s
+    box-shadow:none;cursor:pointer;transition:var(--touch)
   }
+  .tile-ic-btn:active{scale:.94}
   .tile-ic-btn svg{width:14px;height:14px}
   .tile-ic-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);color:var(--text)}
 
@@ -153,10 +167,9 @@
     background:rgba(30,23,20,.92);backdrop-filter:blur(12px);
     border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:10px;
     padding:11px 15px;font-size:13px;max-width:380px;
-    box-shadow:0 12px 34px rgba(0,0,0,.55);animation:slide .2s ease
+    box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer
   }
   .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
-  @keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 
   .spin{display:inline-block;width:13px;height:13px;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}

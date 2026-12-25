@@ -90,9 +90,7 @@ try:
     page.send("Page.addScriptToEvaluateOnNewDocument", {"source":
               f"localStorage.setItem('muse2api_key','{KEY}');"
               "localStorage.getItem('muse2api_lang')||localStorage.setItem('muse2api_lang','en');"
-              "window.__errors=[];addEventListener('error',e=>e.message&&__errors.push(e.message));"
-              "window.__asked=[];window.confirm=q=>{__asked.push(q);return true};"
-              "window.prompt=(q,old)=>{__asked.push(old);return 'Renamed'}"})
+              "window.__errors=[];addEventListener('error',e=>e.message&&__errors.push(e.message));"})
     js = page.js
 
     def wait(expr, seconds=15):
@@ -215,15 +213,24 @@ try:
     wait(f"!accBusy.has('{fresh}')")
     assert renewed == [fresh]
     click(fresh, "rename")
-    wait("document.querySelector('#poolBody').textContent.includes('Renamed')")
-    assert js("__asked.pop()") == "O'Neil <i>\"x\"</i>"
+    assert js("$('askDialog').open && $('askInput').value") == "O'Neil <i>\"x\"</i>"
+    js("$('askInput').value='';$('askOk').click()")
+    assert js("$('askDialog').open"), "a name is required"
+    js("$('askInput').value=' Renamed ';$('askOk').click()")
+    wait("[...document.querySelectorAll('.acc-name')].some(e=>e.textContent==='Renamed')")
     click(good, "uncool")
     wait("!" + row(good) + ".querySelector('[data-acc-act=uncool]')")
     click(bad, "proxy")
     assert js("$('proxyDialog').open && $('proxyServer').value") == "socks5://proxy.example.com:1080"
     js("$('proxyDialog').close()")
-    js(row(off) + ".querySelector('[data-acc-act=enable]').click()")
-    wait(row(off) + ".classList.contains('is-ok')")
+    # The switch answers at once and is not redrawn while it slides; a refused change is taken back.
+    js("window.__switch=" + row(off) + ".querySelector('[data-acc-act=enable]');__switch.click()")
+    assert js(row(off) + ".classList.contains('is-ok')")
+    wait("[...document.querySelectorAll('.toast')].some(e=>e.textContent==='Enabled')")
+    assert m.store.get_account(off)["enabled"] is True and js("__switch.isConnected && __switch.checked")
+    js("window.__api=api;api=(path,o)=>o?.method==='PATCH'?Promise.reject(new Error('refused')):__api(path,o);__switch.click()")
+    wait("[...document.querySelectorAll('.toast.bad')].some(e=>e.textContent.includes('refused')) && __switch.checked")
+    js("api=__api")
     assert m.store.get_account(off)["enabled"] is True
 
     # A new cookie replaces the one of the chosen account instead of adding a second account.
@@ -246,8 +253,13 @@ try:
     js("$('accDialog').close()")
 
     click(off, "delete")
+    assert "Off" in js("$('askTitle').textContent")
+    js("$('askDialog').close()")
+    time.sleep(.3)
+    assert len(m.store.accounts) == 4, "cancelling keeps the account"
+    click(off, "delete")
+    js("$('askOk').click()")
     wait("accounts.length===3 && !" + row(off))
-    assert "Off" in js("__asked.pop()")
 
     for lang in ("en", "vi", "zh"):
         js(f"localStorage.setItem('muse2api_lang','{lang}');window.__old=true")

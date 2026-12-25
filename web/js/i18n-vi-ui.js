@@ -438,14 +438,14 @@ const I18N_VI_UI = {
 
   /* 媒体库 */
   "所有已生成并落盘的图片 / 视频，可直接预览、下载或复制链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể xem trước, tải xuống hoặc sao chép link để dùng ở nơi khác.",
-  "所有已生成并落盘的图片 / 视频，可直接下载或把链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể tải xuống hoặc lấy link để dùng ở nơi khác.",
   "全部": "Tất cả",
   "该分类下暂无媒体文件": "Chưa có file nào thuộc loại này",
   "还没有生成任何媒体文件": "Chưa tạo ảnh hay video nào",
   "全选": "Chọn tất cả",
   "取消全选": "Bỏ chọn tất cả",
+  "取消选择": "Bỏ chọn",
+  "在新标签页打开": "Mở ở tab mới",
   "删除选中": "Xóa mục đã chọn",
-  "删除选中 (": "Xóa mục đã chọn (",
   "勾选以批量操作": "Chọn để thao tác nhiều file",
 
   /* 接口测试 */
@@ -618,7 +618,7 @@ const I18N_VI_UI_PATTERNS = ([
   ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Xóa file \"$1\"? Không thể hoàn tác."],
   ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Xóa vĩnh viễn $1 file đã chọn? Không thể hoàn tác."],
   ["已成功删除 (\\d+) 个文件", "Đã xóa $1 file"],
-  ["删除选中 \\((\\d+)\\)", "Xóa mục đã chọn ($1)"],
+  ["已选 (\\d+) 个文件", "Đã chọn $1 file"],
   ["筛选出 (\\d+) / (\\d+) 个文件", "Hiện $1 / $2 file"],
   ["共 (\\d+) 个文件", "Tổng $1 file"],
   ["筛选出 (\\d+) / (\\d+) 条任务", "Hiện $1 / $2 tác vụ"],

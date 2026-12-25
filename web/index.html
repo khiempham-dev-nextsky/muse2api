@@ -10,6 +10,7 @@
 <!-- @style styles/studio.css -->
 <!-- @style styles/canvas.css -->
 <!-- @style styles/tasks.css -->
+<!-- @style styles/media.css -->
 <!-- @style styles/responsive.css -->
 </head>
 <body>
@@ -129,7 +130,7 @@
 <div id="toasts"></div>
 
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
-  <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
+  <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><small id="mediaPreviewInfo"></small><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
   <div id="mediaPlayer"></div>
 </dialog>
 

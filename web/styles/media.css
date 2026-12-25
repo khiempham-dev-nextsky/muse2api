@@ -1,0 +1,34 @@
+  /* ---------- 媒体库：和作品墙同样逐行排开，图片更大 ---------- */
+  .library{--h:290px;margin:4px 0 18px}
+  .library .meta{padding-top:64px;background:linear-gradient(transparent,rgba(11,7,6,.74) 50%,rgba(11,7,6,.9))}
+  .library .nm{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .library .check-tag{
+    position:absolute;top:10px;left:10px;z-index:2;display:grid;place-items:center;width:32px;height:32px;margin:0;
+    border-radius:10px;background:rgba(11,7,6,.6);border:1px solid rgba(255,244,236,.22);cursor:pointer
+  }
+  .library .check-tag:hover{background:rgba(11,7,6,.85)}
+  .library .check-tag input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--fill)}
+  .library .tile.selected{box-shadow:0 0 0 3px var(--fill)}
+  .library [data-media-act=delete]:hover{color:#fff;background:#b4402f;border-color:#b4402f}
+  @media (hover:hover){
+    .library .tile:not(:hover,:focus-within) .meta{visibility:hidden}
+    .library:not(.is-picking) .tile:not(:hover,:focus-within) .check-tag{opacity:0}
+  }
+  @media (hover:none){.library .nm,.library .when{display:none}}
+
+  /* 选中后出现的操作条，滚动时停在底部 */
+  .sel-bar{
+    position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;
+    margin:0 auto 18px;padding:7px 7px 7px 18px;border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums;
+    background:rgba(28,21,19,.94);border:1px solid var(--line2);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45)
+  }
+  .sel-bar[hidden]{display:none}
+  .sel-bar button{padding:8px 15px;border-radius:999px;font-size:13px;font-weight:500}
+  .sel-bar span{margin-right:6px}
+
+  @media (max-width:600px){
+    .library{--h:190px}
+    .sel-bar{flex-wrap:wrap;gap:6px;width:auto;padding-left:14px;border-radius:22px}
+    .sel-bar span{margin-right:auto}
+    .sel-bar button{padding:8px 12px}
+  }

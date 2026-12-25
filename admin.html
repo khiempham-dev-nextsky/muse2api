@@ -118,6 +118,7 @@
   .page-head-ic svg{width:19px;height:19px}
   .page-head h1{margin:0;font-size:clamp(26px,2.2vw,32px);font-weight:300;letter-spacing:-.02em;line-height:1.2}
   .page-acts{display:flex;gap:8px;margin-left:auto}
+  .page-acts button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}
   .page-sub{margin:3px 0 0;font-size:13px;color:var(--muted)}
   .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .settings-grid .card{margin-bottom:0;height:100%}
@@ -361,9 +362,13 @@
   .badge.info{color:var(--info);border-color:rgba(220,181,150,.35);background:rgba(220,181,150,.1)}
 
   /* ---------- 筛选与分页 ---------- */
+  /* 分类按钮：数量和筛选合在一起 */
+  .filter-chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+  .filter-chips .chip{flex:none;box-shadow:none}
+  .filter-chips b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  .filter-chips [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+  .filter-chips [aria-pressed=true] b{color:inherit}
   .filter-sel{width:auto;min-width:120px;padding:8px 11px;font-size:12.5px;cursor:pointer}
-  .icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px!important}
-  .icon-btn svg{width:14px;height:14px}
   .pager-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(59,46,39,.65)}
   .pager-info{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .pager-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -373,7 +378,7 @@
     background:var(--bg2);border:1px solid var(--line);color:var(--muted);box-shadow:none;border-radius:999px
   }
   .pg-btn:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--text)}
-  .pg-btn.active{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
+  .pg-btn[aria-current]{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
   .pg-dots{color:var(--muted);padding:0 4px;font-size:12px}
   .pager-size{min-width:96px;padding:5px 12px;font-size:12px;border-radius:999px}
   a.badge{transition:background .15s,border-color .15s,color .15s;cursor:pointer}
@@ -428,16 +433,10 @@
   .media-seg .seg-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
   .media-seg .seg-btn:active{transform:none}
   .media-seg .seg-btn.active{background:var(--fill);color:var(--on-fill);font-weight:600}
-  .icon-btn.is-active{border-color:rgba(220,181,150,.65)!important;background:rgba(220,181,150,.16)!important;color:var(--info)!important}
-  .sel-del-btn{gap:5px;padding:5px 9px!important;font-variant-numeric:tabular-nums;font-weight:600}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
   .grid>.empty{grid-column:1 / -1}
   .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,transform .18s,box-shadow .18s}
   .tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-  .tile.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 22px rgba(220,181,150,.18)}
-  .tile .check-tag{position:absolute;top:8px;left:8px;z-index:3;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:rgba(22,16,14,.84);backdrop-filter:blur(4px);border:1px solid var(--line2);cursor:pointer;transition:.15s}
-  .tile .check-tag:hover{border-color:var(--accent);background:rgba(22,16,14,.96)}
-  .tile .check-tag input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:var(--accent)}
   .tile-kind{
     position:absolute;top:8px;right:8px;z-index:3;padding:2px 7px;border-radius:999px;
     font-size:10.5px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;border:1px solid
@@ -464,11 +463,11 @@
   dialog.media-dialog::backdrop{background:rgba(6,3,2,.8);backdrop-filter:blur(5px)}
   .media-dialog header{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
   .media-dialog h2{margin:0;flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .media-dialog small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
   .media-dialog button.btn{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--text);padding:6px 12px;font-size:12.5px;box-shadow:none}
   .media-dialog button.btn:hover{background:rgba(255,255,255,.1);border-color:#6e5a4e}
   .media-dialog video{display:block;width:100%;max-height:75dvh;background:#000;border-radius:8px}
   .tile .meta{padding:10px 11px;font-size:11.5px;color:var(--muted)}
-  .tile .meta .nm{font-family:ui-monospace,monospace;color:var(--text);font-size:11px;word-break:break-all}
   .tile .meta .ac{display:flex;gap:6px;margin-top:9px;align-items:center}
   .tile-ic-btn{
     display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;
@@ -477,10 +476,6 @@
   }
   .tile-ic-btn svg{width:14px;height:14px}
   .tile-ic-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);color:var(--text)}
-  .tile-ic-btn.info{color:var(--info);border-color:rgba(220,181,150,.32);background:rgba(220,181,150,.1)}
-  .tile-ic-btn.info:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.65);color:var(--text)}
-  .tile-ic-btn.danger{margin-left:auto;color:var(--bad);border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.07)}
-  .tile-ic-btn.danger:hover{background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.65);color:#fca5a5}
 
   /* ---------- 结果预览 ---------- */
   .result{margin-top:14px;padding:14px;background:var(--bg2);border:1px dashed var(--line2);border-radius:var(--radius);display:none}
@@ -860,15 +855,7 @@
   }
 
   /* ---------- 任务记录 ---------- */
-  .page-acts button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}
-
-  /* 状态按钮：数量和筛选合在一起 */
-  .task-states{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
-  .task-states .chip{flex:none;box-shadow:none}
-  .task-states b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
-  .task-states [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
-  .task-states [aria-pressed=true] b{color:inherit}
-  .is-live .task-states [data-task-status=processing][aria-pressed=false] b{color:var(--live)}
+  .is-live [data-task-status=processing][aria-pressed=false] b{color:var(--live)}
 
   .filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .filter-bar :is(input,select,.date-range,button){height:38px;border-radius:999px;font-size:13px}
@@ -939,11 +926,6 @@
   .task-detail dd{margin:0;font-size:13px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
   @media (max-width:768px){
-    #tab-tasks .page-head{flex-wrap:wrap;gap:6px 14px}
-    #tab-tasks .page-head>div:first-child{display:contents}
-    #tab-tasks .page-sub{order:1;flex:1 0 100%;margin:0}
-    .page-acts button{padding:8px 13px}
-    .task-states{margin-inline:-12px;padding-inline:12px}
     .search-box{flex-basis:100%;max-width:none}
     .filter-bar .filter-sel{flex:1 1 130px}
     .date-range{order:1;flex:1 0 100%;justify-content:space-around}
@@ -954,6 +936,41 @@
     .task-state,.task-acts{min-height:34px}
     .task-span{margin-left:0}
     .task-detail{grid-column:1/-1;gap:12px 28px}
+  }
+
+  /* ---------- 媒体库：和作品墙同样逐行排开，图片更大 ---------- */
+  .library{--h:290px;margin:4px 0 18px}
+  .library .meta{padding-top:64px;background:linear-gradient(transparent,rgba(11,7,6,.74) 50%,rgba(11,7,6,.9))}
+  .library .nm{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .library .check-tag{
+    position:absolute;top:10px;left:10px;z-index:2;display:grid;place-items:center;width:32px;height:32px;margin:0;
+    border-radius:10px;background:rgba(11,7,6,.6);border:1px solid rgba(255,244,236,.22);cursor:pointer
+  }
+  .library .check-tag:hover{background:rgba(11,7,6,.85)}
+  .library .check-tag input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--fill)}
+  .library .tile.selected{box-shadow:0 0 0 3px var(--fill)}
+  .library [data-media-act=delete]:hover{color:#fff;background:#b4402f;border-color:#b4402f}
+  @media (hover:hover){
+    .library .tile:not(:hover,:focus-within) .meta{visibility:hidden}
+    .library:not(.is-picking) .tile:not(:hover,:focus-within) .check-tag{opacity:0}
+  }
+  @media (hover:none){.library .nm,.library .when{display:none}}
+
+  /* 选中后出现的操作条，滚动时停在底部 */
+  .sel-bar{
+    position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;
+    margin:0 auto 18px;padding:7px 7px 7px 18px;border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums;
+    background:rgba(28,21,19,.94);border:1px solid var(--line2);backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.45)
+  }
+  .sel-bar[hidden]{display:none}
+  .sel-bar button{padding:8px 15px;border-radius:999px;font-size:13px;font-weight:500}
+  .sel-bar span{margin-right:6px}
+
+  @media (max-width:600px){
+    .library{--h:190px}
+    .sel-bar{flex-wrap:wrap;gap:6px;width:auto;padding-left:14px;border-radius:22px}
+    .sel-bar span{margin-right:auto}
+    .sel-bar button{padding:8px 12px}
   }
 
   /* ---------- 移动端 / 窄屏适配 ---------- */
@@ -1008,6 +1025,11 @@
   }
   @media (max-width:768px){
     main{padding:16px 12px 24px}
+    .page-head:has(.page-acts){flex-wrap:wrap;gap:6px 14px}
+    .page-head:has(.page-acts)>div:first-child{display:contents}
+    .page-head:has(.page-acts) .page-sub{order:1;flex:1 0 100%;margin:0}
+    .page-acts button{padding:8px 13px}
+    .filter-chips{margin-inline:-12px;padding-inline:12px}
     .card{padding:12px}
     .banner{padding:12px}
     .banner>div{min-width:0!important}
@@ -1614,7 +1636,7 @@
       </div>
     </div>
 
-    <div class="task-states" id="taskStates" role="group" aria-label="按状态筛选">
+    <div class="filter-chips" id="taskStates" role="group" aria-label="按状态筛选">
       <button type="button" class="chip" data-task-status="" aria-pressed="true"><span>全部</span><b id="tTotal">0</b></button>
       <button type="button" class="chip" data-task-status="processing" aria-pressed="false"><span>生成中</span><b id="tRun">0</b></button>
       <button type="button" class="chip" data-task-status="queued" aria-pressed="false"><span>排队中</span><b id="tQueue">0</b></button>
@@ -1662,54 +1684,39 @@
   <!-- ==================== 媒体库 ==================== -->
   <section class="tab" id="tab-media">
     <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-      </div>
       <div>
         <h1>媒体库</h1>
         <p class="page-sub">所有已生成并落盘的图片 / 视频，可直接预览、下载或复制链接给下游项目使用。</p>
       </div>
+      <div class="page-acts">
+        <button type="button" class="ghost" onclick="loadMedia()">刷新</button>
+        <button type="button" class="ghost" id="btnSelectAllMedia" onclick="toggleSelectAllMedia()">全选</button>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-bar" style="margin-bottom:14px">
-        <div class="card-bar-left">
-          <h3 style="margin:0">
-            <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            媒体库 <span class="tag" id="mediaCount">0</span>
-          </h3>
-          <div class="media-seg" role="group" aria-label="按类型筛选">
-            <button type="button" class="seg-btn active" data-mkind="" onclick="setMediaKind('')">全部</button>
-            <button type="button" class="seg-btn" data-mkind="video" onclick="setMediaKind('video')">视频</button>
-            <button type="button" class="seg-btn" data-mkind="image" onclick="setMediaKind('image')">图片</button>
-          </div>
-        </div>
-        <div class="card-bar-right">
-          <button class="ghost mini icon-btn" onclick="loadMedia()" title="刷新" aria-label="刷新">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          </button>
-          <button class="ghost mini icon-btn" id="btnSelectAllMedia" onclick="toggleSelectAllMedia()" title="全选" aria-label="全选">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </button>
-          <button class="danger mini icon-btn sel-del-btn" id="btnDelSelectedMedia" onclick="delSelectedMedia()" title="删除选中" aria-label="删除选中" style="display:none">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            <span id="selMediaCount">0</span>
-          </button>
-        </div>
-      </div>
+    <div class="filter-chips" id="mediaKinds" role="group" aria-label="按类型筛选">
+      <button type="button" class="chip" data-media-kind="" aria-pressed="true"><span>全部</span><b>0</b></button>
+      <button type="button" class="chip" data-media-kind="image" aria-pressed="false"><span>图片</span><b>0</b></button>
+      <button type="button" class="chip" data-media-kind="video" aria-pressed="false"><span>视频</span><b>0</b></button>
+    </div>
 
-      <div class="grid" id="mediaGrid"><div class="empty">加载中…</div></div>
+    <div class="works library" id="mediaGrid"><div class="empty">加载中…</div></div>
 
-      <div class="pager-bar" id="mediaPager">
-        <div class="pager-info" id="mediaPagerInfo">共 0 个文件</div>
-        <div class="pager-ctrl">
-          <div class="pager-btns" id="mediaPagerBtns"></div>
-          <select id="mediaPageSize" class="filter-sel pager-size" onchange="onMediaPageSizeChange()" aria-label="每页数量">
-            <option value="12">12 个/页</option>
-            <option value="24" selected>24 个/页</option>
-            <option value="48">48 个/页</option>
-          </select>
-        </div>
+    <div class="sel-bar" id="mediaSelBar" role="status" hidden>
+      <span id="selMediaCount"></span>
+      <button type="button" class="ghost" onclick="clearMediaSelection()">取消选择</button>
+      <button type="button" class="danger" id="btnDelSelectedMedia" onclick="delSelectedMedia()">删除选中</button>
+    </div>
+
+    <div class="pager-bar" id="mediaPager">
+      <div class="pager-info" id="mediaPagerInfo">共 0 个文件</div>
+      <div class="pager-ctrl">
+        <div class="pager-btns" id="mediaPagerBtns"></div>
+        <select id="mediaPageSize" class="filter-sel pager-size" onchange="onMediaPageSizeChange()" aria-label="每页数量">
+          <option value="12">12 个/页</option>
+          <option value="24" selected>24 个/页</option>
+          <option value="48">48 个/页</option>
+        </select>
       </div>
     </div>
   </section>
@@ -2012,7 +2019,7 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
 <div id="toasts"></div>
 
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
-  <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
+  <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><small id="mediaPreviewInfo"></small><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
   <div id="mediaPlayer"></div>
 </dialog>
 
@@ -2764,14 +2771,14 @@ const I18N_VI_UI = {
 
   /* 媒体库 */
   "所有已生成并落盘的图片 / 视频，可直接预览、下载或复制链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể xem trước, tải xuống hoặc sao chép link để dùng ở nơi khác.",
-  "所有已生成并落盘的图片 / 视频，可直接下载或把链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể tải xuống hoặc lấy link để dùng ở nơi khác.",
   "全部": "Tất cả",
   "该分类下暂无媒体文件": "Chưa có file nào thuộc loại này",
   "还没有生成任何媒体文件": "Chưa tạo ảnh hay video nào",
   "全选": "Chọn tất cả",
   "取消全选": "Bỏ chọn tất cả",
+  "取消选择": "Bỏ chọn",
+  "在新标签页打开": "Mở ở tab mới",
   "删除选中": "Xóa mục đã chọn",
-  "删除选中 (": "Xóa mục đã chọn (",
   "勾选以批量操作": "Chọn để thao tác nhiều file",
 
   /* 接口测试 */
@@ -2944,7 +2951,7 @@ const I18N_VI_UI_PATTERNS = ([
   ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Xóa file \"$1\"? Không thể hoàn tác."],
   ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Xóa vĩnh viễn $1 file đã chọn? Không thể hoàn tác."],
   ["已成功删除 (\\d+) 个文件", "Đã xóa $1 file"],
-  ["删除选中 \\((\\d+)\\)", "Xóa mục đã chọn ($1)"],
+  ["已选 (\\d+) 个文件", "Đã chọn $1 file"],
   ["筛选出 (\\d+) / (\\d+) 个文件", "Hiện $1 / $2 file"],
   ["共 (\\d+) 个文件", "Tổng $1 file"],
   ["筛选出 (\\d+) / (\\d+) 条任务", "Hiện $1 / $2 tác vụ"],
@@ -3305,6 +3312,7 @@ const I18N_EN = {
   "最早在前": "Oldest first",
   "按状态筛选": "Filter by status",
   "按类型筛选": "Filter by type",
+  "每页数量": "Items per page",
   "开始日期": "From date",
   "结束日期": "To date",
   "每页条数": "Rows per page",
@@ -3393,9 +3401,7 @@ const I18N_EN = {
   "提示词": "Prompt",
   "耗时": "Duration",
   "创建时间": "Created",
-  "所有已生成并落盘的图片 / 视频，可直接下载或把链接给下游项目使用。": "All generated images / videos saved on disk. Download them directly or give the links to downstream projects.",
   "全选": "Select all",
-  "删除选中 (": "Delete selected (",
   "在线生图测试": "Image generation test",
   "真实调用 muse.ai 生成，图片约 10–30 秒返回。": "Calls muse.ai for real; images return in about 10–30 seconds.",
   "比例": "Aspect ratio",
@@ -3545,6 +3551,9 @@ const I18N_EN = {
   "删": "Del",
   "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Clear all task records? (Generated media files will not be deleted)",
   "取消全选": "Deselect all",
+  "删除选中": "Delete selected",
+  "取消选择": "Clear selection",
+  "在新标签页打开": "Open in a new tab",
   "删除成功": "Deleted",
   "文件不存在或已被删除": "File does not exist or was already deleted",
   "请先选择要删除的媒体文件": "Select the media files to delete first",
@@ -3710,6 +3719,7 @@ const I18N_EN_PATTERNS = ([
   ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Delete media file \"$1\"? This cannot be undone."],
   ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Permanently delete the $1 selected media file(s)? This cannot be undone."],
   ["已成功删除 (\\d+) 个文件", "Deleted $1 file(s)"],
+  ["已选 (\\d+) 个文件", "$1 selected"],
   ["读取失败：(.*)", "Failed to load: $1"],
   ["生成失败：(.*)", "Generation failed: $1"],
   ["提交失败：(.*)", "Submission failed: $1"],
@@ -4068,6 +4078,19 @@ function fmtTime(ts){
 function fmtSpan(seconds){
   const s = Math.max(0, Math.round(seconds));
   return s < 60 ? s + 's' : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+}
+/* 分页按钮；只有一页时不显示。go 是跳转函数名 */
+function pagerButtons(page, pages, go){
+  if (pages <= 1) return '';
+  const btn = (p, text, attrs = '') => `<button type="button" class="pg-btn" onclick="${go}(${p})" ${attrs}>${text}</button>`;
+  const step = (p, text, label) => btn(p, text, `aria-label="${label}" ${p < 1 || p > pages ? 'disabled' : ''}`);
+  const dots = '<span class="pg-dots">…</span>';
+  const first = Math.max(1, Math.min(page - 2, pages - 4)), last = Math.min(pages, first + 4);
+  let html = step(page - 1, '‹', '上一页');
+  if (first > 1) html += btn(1, 1) + (first > 2 ? dots : '');
+  for (let p = first; p <= last; p++) html += btn(p, p, p === page ? 'aria-current="page"' : '');
+  if (last < pages) html += (last < pages - 1 ? dots : '') + btn(pages, pages);
+  return html + step(page + 1, '›', '下一页');
 }
 function ago(ts){
   if (!ts) return '从未';
@@ -4630,7 +4653,6 @@ const TASK_ICONS = {
   image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>',
   more: '<path d="M6 9l6 6 6-6"/>',
-  del: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
 };
 
 function _normTaskStatus(st){
@@ -4699,22 +4721,7 @@ function renderTasks(){
       : (LANG === 'en' ? `${total} tasks total` : `共 ${total} 条任务`);
   }
 
-  // Render pagination buttons
-  if (pages === 1) $('taskPagerBtns').innerHTML = '';
-  else {
-    const btns = [];
-    btns.push(`<button type="button" class="pg-btn" ${taskPage <= 1 ? 'disabled' : ''} onclick="goTaskPage(${taskPage - 1})" aria-label="上一页">‹</button>`);
-    const winStart = Math.max(1, Math.min(taskPage - 2, pages - 4));
-    const winEnd = Math.min(pages, winStart + 4);
-    if (winStart > 1) btns.push(`<button type="button" class="pg-btn" onclick="goTaskPage(1)">1</button>${winStart > 2 ? '<span class="pg-dots">…</span>' : ''}`);
-    for (let p = winStart; p <= winEnd; p++){
-      btns.push(`<button type="button" class="pg-btn ${p === taskPage ? 'active' : ''}" onclick="goTaskPage(${p})">${p}</button>`);
-    }
-    if (winEnd < pages) btns.push(`${winEnd < pages - 1 ? '<span class="pg-dots">…</span>' : ''}<button type="button" class="pg-btn" onclick="goTaskPage(${pages})">${pages}</button>`);
-    btns.push(`<button type="button" class="pg-btn" ${taskPage >= pages ? 'disabled' : ''} onclick="goTaskPage(${taskPage + 1})" aria-label="下一页">›</button>`);
-    $('taskPagerBtns').innerHTML = btns.join('');
-  }
-
+  $('taskPagerBtns').innerHTML = pagerButtons(taskPage, pages, 'goTaskPage');
   document.querySelectorAll('[data-task-status]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taskStatus === taskStatus));
 
   // 每天第一条任务前面插入日期标题，和任务一起按 id 复用
@@ -4776,7 +4783,7 @@ function taskRow(task){
       ${status === 'processing' ? '<div class="job-bar"></div>' : ''}
     </div>
     <div class="task-acts">
-      <button type="button" class="tile-ic-btn" data-task-act="delete" title="删除" aria-label="删除">${taskIcon('del')}</button>
+      <button type="button" class="tile-ic-btn" data-task-act="delete" title="删除" aria-label="删除">${stIcon('del')}</button>
       <button type="button" class="tile-ic-btn" data-task-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
     </div>
     <dl class="task-detail">
@@ -4866,6 +4873,7 @@ let _selectedMedia = new Set();
 let _mediaKind = '';
 let _mediaPage = 1;
 let _mediaPageSize = 24;
+const mediaRatios = new Map();    // 文件名 -> 宽高比，翻页回来时不再跳动
 
 function releaseMediaPlayer(){
   const video = $('mediaPlayer').querySelector('video');
@@ -4888,14 +4896,10 @@ $('mediaDialog').addEventListener('click', e => {
   if (e.target === $('mediaDialog')) closeMediaPreview();
 });
 
-function openMediaPreview(name){
-  const media = _allMedia.find(m => m.name === name && m.kind === 'video');
-  if (media) showMediaPreview(media);
-}
-
 function showMediaPreview(media){
   releaseMediaPlayer();
   $('mediaPreviewTitle').textContent = media.name;
+  $('mediaPreviewInfo').textContent = media.bytes ? `${fmtBytes(media.bytes)} · ${fmtTime(media.mtime)}` : '';
   if (media.kind === 'image'){
     const img = document.createElement('img');
     img.src = media.url;
@@ -4915,50 +4919,27 @@ function showMediaPreview(media){
   video.play().catch(() => {}); // Controls remain available if autoplay is blocked.
 }
 
-$('mediaGrid').addEventListener('click', e => {
-  const trigger = e.target.closest('[data-play-video]');
-  if (!trigger || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  openMediaPreview(trigger.closest('.tile').dataset.name);
-});
-
 function getFilteredMedia(){
   if (!_mediaKind) return _allMedia;
   return _allMedia.filter(m => m.kind === _mediaKind);
 }
 
 function updateMediaSelectionUI(){
-  const count = _selectedMedia.size;
-  const list = getFilteredMedia();
-  const allSelected = list.length > 0 && list.every(m => _selectedMedia.has(m.name));
-  const btnSelAll = $('btnSelectAllMedia');
-  const btnDel = $('btnDelSelectedMedia');
-  const countEl = $('selMediaCount');
-
-  if (countEl) countEl.textContent = count;
-  if (btnDel) {
-    btnDel.style.display = count > 0 ? 'inline-flex' : 'none';
-    const delTip = LANG === 'en' ? `Delete selected (${count})` : `删除选中 (${count})`;
-    btnDel.title = delTip;
-    btnDel.setAttribute('aria-label', delTip);
-  }
-  if (btnSelAll) {
-    btnSelAll.classList.toggle('is-active', allSelected);
-    const tip = allSelected
-      ? (LANG === 'en' ? 'Deselect all' : '取消全选')
-      : (LANG === 'en' ? 'Select all' : '全选');
-    btnSelAll.title = tip;
-    btnSelAll.setAttribute('aria-label', tip);
-  }
-
-  document.querySelectorAll('.tile[data-name]').forEach(el => {
-    const name = el.getAttribute('data-name');
-    const chk = el.querySelector('.tile-check');
-    const isSel = _selectedMedia.has(name);
-    if (chk) chk.checked = isSel;
-    if (isSel) el.classList.add('selected');
-    else el.classList.remove('selected');
+  const count = _selectedMedia.size, list = getFilteredMedia();
+  $('mediaSelBar').hidden = !count;
+  $('selMediaCount').textContent = `已选 ${count} 个文件`;
+  $('btnSelectAllMedia').textContent = list.length && list.every(m => _selectedMedia.has(m.name)) ? '取消全选' : '全选';
+  $('mediaGrid').classList.toggle('is-picking', count > 0);
+  document.querySelectorAll('#mediaGrid .tile').forEach(el => {
+    const on = _selectedMedia.has(el.dataset.stTask);
+    el.classList.toggle('selected', on);
+    el.querySelector('.tile-check').checked = on;
   });
+}
+
+function clearMediaSelection(){
+  _selectedMedia.clear();
+  updateMediaSelectionUI();
 }
 
 function toggleMediaSelect(name){
@@ -4985,9 +4966,6 @@ function toggleSelectAllMedia(){
 function setMediaKind(kind){
   _mediaKind = kind;
   _mediaPage = 1;
-  document.querySelectorAll('.media-seg .seg-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.mkind === kind);
-  });
   renderMedia();
 }
 
@@ -5012,66 +4990,53 @@ function renderMedia(){
       : (LANG === 'en' ? `${total} files total` : `共 ${total} 个文件`);
   }
 
-  if ($('mediaPagerBtns')){
-    const btns = [];
-    btns.push(`<button type="button" class="pg-btn" ${_mediaPage <= 1 ? 'disabled' : ''} onclick="goMediaPage(${_mediaPage - 1})" aria-label="上一页">‹</button>`);
-    const winStart = Math.max(1, Math.min(_mediaPage - 2, pages - 4));
-    const winEnd = Math.min(pages, winStart + 4);
-    if (winStart > 1) btns.push(`<button type="button" class="pg-btn" onclick="goMediaPage(1)">1</button>${winStart > 2 ? '<span class="pg-dots">…</span>' : ''}`);
-    for (let p = winStart; p <= winEnd; p++){
-      btns.push(`<button type="button" class="pg-btn ${p === _mediaPage ? 'active' : ''}" onclick="goMediaPage(${p})">${p}</button>`);
-    }
-    if (winEnd < pages) btns.push(`${winEnd < pages - 1 ? '<span class="pg-dots">…</span>' : ''}<button type="button" class="pg-btn" onclick="goMediaPage(${pages})">${pages}</button>`);
-    btns.push(`<button type="button" class="pg-btn" ${_mediaPage >= pages ? 'disabled' : ''} onclick="goMediaPage(${_mediaPage + 1})" aria-label="下一页">›</button>`);
-    $('mediaPagerBtns').innerHTML = btns.join('');
-  }
+  $('mediaPagerBtns').innerHTML = pagerButtons(_mediaPage, pages, 'goMediaPage');
+  document.querySelectorAll('[data-media-kind]').forEach(b => {
+    const kind = b.dataset.mediaKind;
+    b.setAttribute('aria-pressed', kind === _mediaKind);
+    b.querySelector('b').textContent = kind ? _allMedia.filter(m => m.kind === kind).length : _allMedia.length;
+  });
 
-  if (!_allMedia.length){
-    $('mediaGrid').innerHTML = '<div class="empty">还没有生成任何媒体文件</div>';
-    updateMediaSelectionUI();
-    return;
-  }
-  if (!slice.length){
-    $('mediaGrid').innerHTML = '<div class="empty">该分类下暂无媒体文件</div>';
-    updateMediaSelectionUI();
-    return;
-  }
-
-  $('mediaGrid').innerHTML = slice.map(m => {
-    const isSel = _selectedMedia.has(m.name);
-    const kindLabel = m.kind === 'video' ? '视频' : '图片';
-    const openTip = m.kind === 'video' ? '播放视频' : '打开';
-    return `
-    <div class="tile ${isSel ? 'selected' : ''}" data-name="${esc(m.name)}">
-      <label class="check-tag" title="勾选以批量操作" onclick="event.stopPropagation()">
-        <input type="checkbox" class="tile-check" ${isSel ? 'checked' : ''} onchange="toggleMediaSelect('${esc(m.name)}')">
-      </label>
-      <span class="tile-kind ${m.kind === 'video' ? 'is-vid' : 'is-img'}">${kindLabel}</span>
-      ${m.kind === 'video'
-        ? `<button type="button" class="thumb" data-play-video aria-label="播放视频" title="播放视频">
-            ${m.thumbnail_url ? `<img src="${esc(m.thumbnail_url)}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">` : ''}
-            <span class="play-icon" aria-hidden="true">▶</span>
-          </button>`
-        : `<div class="thumb"><img src="${esc(m.url)}" loading="lazy" alt=""></div>`}
-      <div class="meta">
-        <div class="nm" title="${esc(m.name)}">${esc(m.name)}</div>
-        <div style="margin-top:3px">${fmtBytes(m.bytes)} · ${fmtTime(m.mtime)}</div>
-        <div class="ac">
-          <a class="tile-ic-btn info" href="${esc(m.url)}" target="_blank" ${m.kind === 'video' ? 'data-play-video' : ''} title="${openTip}" aria-label="${openTip}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-          <a class="tile-ic-btn" href="${esc(m.url)}" download title="下载" aria-label="下载">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </a>
-          <button type="button" class="tile-ic-btn danger" onclick="delSingleMedia('${esc(m.name)}')" title="删除" aria-label="删除">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  stSync($('mediaGrid'), slice.map(m => ({...m, id: m.name})), mediaTile,
+    _allMedia.length ? '该分类下暂无媒体文件' : '还没有生成任何媒体文件');
   updateMediaSelectionUI();
 }
+
+function mediaTile(m){
+  const isVideo = m.kind === 'video', tip = isVideo ? '播放视频' : '打开';
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.style.setProperty('--r', mediaRatios.get(m.name) || 1);
+  el.innerHTML = `
+    <label class="check-tag" title="勾选以批量操作"><input type="checkbox" class="tile-check" aria-label="勾选以批量操作"></label>
+    <button type="button" class="thumb" data-media-act="open" title="${tip}" aria-label="${tip}">
+      <img src="${esc(isVideo ? m.thumbnail_url : m.url)}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">
+      ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>
+    <div class="meta"><div class="nm" data-no-i18n>${esc(m.name)}</div>
+      <div class="when">${fmtBytes(m.bytes)} · ${fmtTime(m.mtime)}</div>
+      <div class="ac"><a class="tile-ic-btn" href="${esc(m.url)}" target="_blank" title="在新标签页打开" aria-label="在新标签页打开">${stIcon('link')}</a>
+        <a class="tile-ic-btn" href="${esc(m.url)}" download title="下载" aria-label="下载">${stIcon('download')}</a>
+        <button type="button" class="tile-ic-btn" data-media-act="delete" title="删除" aria-label="删除">${stIcon('del')}</button></div></div>`;
+  const img = el.querySelector('img');
+  img.addEventListener('load', () => {
+    mediaRatios.set(m.name, img.naturalWidth / img.naturalHeight);
+    el.style.setProperty('--r', mediaRatios.get(m.name));
+  });
+  return el;
+}
+
+$('mediaGrid').addEventListener('click', e => {
+  const act = e.target.closest('[data-media-act]')?.dataset.mediaAct;
+  if (!act) return;
+  const media = _allMedia.find(m => m.name === e.target.closest('.tile').dataset.stTask);
+  if (act === 'open') showMediaPreview(media);
+  else delSingleMedia(media.name);
+});
+$('mediaGrid').addEventListener('change', e => toggleMediaSelect(e.target.closest('.tile').dataset.stTask));
+$('mediaKinds').addEventListener('click', e => {
+  const btn = e.target.closest('[data-media-kind]');
+  if (btn) setMediaKind(btn.dataset.mediaKind);
+});
 
 async function delSingleMedia(name){
   if (!confirm(`确定要删除媒体文件「${name}」？此操作无法撤销。`)) return;
@@ -5127,7 +5092,6 @@ async function loadMedia(){
     for (const name of Array.from(_selectedMedia)) {
       if (!validNames.has(name)) _selectedMedia.delete(name);
     }
-    $('mediaCount').textContent = ms.length;
     $('sMedia').textContent = ms.length;
     renderMedia();
   }catch(e){ $('mediaGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
@@ -5146,6 +5110,8 @@ const ST_ICONS = {
   open: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
   ref: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>',
+  link: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>',
+  del: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   reuse: '<path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
 };
 let stKind = 'image';

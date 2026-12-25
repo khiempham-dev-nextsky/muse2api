@@ -165,6 +165,19 @@ function fmtSpan(seconds){
   const s = Math.max(0, Math.round(seconds));
   return s < 60 ? s + 's' : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
 }
+/* 分页按钮；只有一页时不显示。go 是跳转函数名 */
+function pagerButtons(page, pages, go){
+  if (pages <= 1) return '';
+  const btn = (p, text, attrs = '') => `<button type="button" class="pg-btn" onclick="${go}(${p})" ${attrs}>${text}</button>`;
+  const step = (p, text, label) => btn(p, text, `aria-label="${label}" ${p < 1 || p > pages ? 'disabled' : ''}`);
+  const dots = '<span class="pg-dots">…</span>';
+  const first = Math.max(1, Math.min(page - 2, pages - 4)), last = Math.min(pages, first + 4);
+  let html = step(page - 1, '‹', '上一页');
+  if (first > 1) html += btn(1, 1) + (first > 2 ? dots : '');
+  for (let p = first; p <= last; p++) html += btn(p, p, p === page ? 'aria-current="page"' : '');
+  if (last < pages) html += (last < pages - 1 ? dots : '') + btn(pages, pages);
+  return html + step(page + 1, '›', '下一页');
+}
 function ago(ts){
   if (!ts) return '从未';
   const s = Math.max(0, Math.floor(Date.now()/1000) - ts);

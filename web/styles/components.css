@@ -236,9 +236,13 @@
   .badge.info{color:var(--info);border-color:rgba(220,181,150,.35);background:rgba(220,181,150,.1)}
 
   /* ---------- 筛选与分页 ---------- */
+  /* 分类按钮：数量和筛选合在一起 */
+  .filter-chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+  .filter-chips .chip{flex:none;box-shadow:none}
+  .filter-chips b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  .filter-chips [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+  .filter-chips [aria-pressed=true] b{color:inherit}
   .filter-sel{width:auto;min-width:120px;padding:8px 11px;font-size:12.5px;cursor:pointer}
-  .icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px!important}
-  .icon-btn svg{width:14px;height:14px}
   .pager-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(59,46,39,.65)}
   .pager-info{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
   .pager-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -248,7 +252,7 @@
     background:var(--bg2);border:1px solid var(--line);color:var(--muted);box-shadow:none;border-radius:999px
   }
   .pg-btn:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--text)}
-  .pg-btn.active{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
+  .pg-btn[aria-current]{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
   .pg-dots{color:var(--muted);padding:0 4px;font-size:12px}
   .pager-size{min-width:96px;padding:5px 12px;font-size:12px;border-radius:999px}
   a.badge{transition:background .15s,border-color .15s,color .15s;cursor:pointer}
@@ -303,16 +307,10 @@
   .media-seg .seg-btn:hover{color:var(--text);background:rgba(255,255,255,.04)}
   .media-seg .seg-btn:active{transform:none}
   .media-seg .seg-btn.active{background:var(--fill);color:var(--on-fill);font-weight:600}
-  .icon-btn.is-active{border-color:rgba(220,181,150,.65)!important;background:rgba(220,181,150,.16)!important;color:var(--info)!important}
-  .sel-del-btn{gap:5px;padding:5px 9px!important;font-variant-numeric:tabular-nums;font-weight:600}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
   .grid>.empty{grid-column:1 / -1}
   .tile{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .18s,transform .18s,box-shadow .18s}
   .tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-  .tile.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 22px rgba(220,181,150,.18)}
-  .tile .check-tag{position:absolute;top:8px;left:8px;z-index:3;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:rgba(22,16,14,.84);backdrop-filter:blur(4px);border:1px solid var(--line2);cursor:pointer;transition:.15s}
-  .tile .check-tag:hover{border-color:var(--accent);background:rgba(22,16,14,.96)}
-  .tile .check-tag input{width:14px;height:14px;margin:0;cursor:pointer;accent-color:var(--accent)}
   .tile-kind{
     position:absolute;top:8px;right:8px;z-index:3;padding:2px 7px;border-radius:999px;
     font-size:10.5px;font-weight:600;backdrop-filter:blur(6px);pointer-events:none;border:1px solid
@@ -339,11 +337,11 @@
   dialog.media-dialog::backdrop{background:rgba(6,3,2,.8);backdrop-filter:blur(5px)}
   .media-dialog header{display:flex;align-items:center;gap:16px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
   .media-dialog h2{margin:0;flex:1;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .media-dialog small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
   .media-dialog button.btn{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--text);padding:6px 12px;font-size:12.5px;box-shadow:none}
   .media-dialog button.btn:hover{background:rgba(255,255,255,.1);border-color:#6e5a4e}
   .media-dialog video{display:block;width:100%;max-height:75dvh;background:#000;border-radius:8px}
   .tile .meta{padding:10px 11px;font-size:11.5px;color:var(--muted)}
-  .tile .meta .nm{font-family:ui-monospace,monospace;color:var(--text);font-size:11px;word-break:break-all}
   .tile .meta .ac{display:flex;gap:6px;margin-top:9px;align-items:center}
   .tile-ic-btn{
     display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;
@@ -352,10 +350,6 @@
   }
   .tile-ic-btn svg{width:14px;height:14px}
   .tile-ic-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);color:var(--text)}
-  .tile-ic-btn.info{color:var(--info);border-color:rgba(220,181,150,.32);background:rgba(220,181,150,.1)}
-  .tile-ic-btn.info:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.65);color:var(--text)}
-  .tile-ic-btn.danger{margin-left:auto;color:var(--bad);border-color:rgba(248,113,113,.3);background:rgba(248,113,113,.07)}
-  .tile-ic-btn.danger:hover{background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.65);color:#fca5a5}
 
   /* ---------- 结果预览 ---------- */
   .result{margin-top:14px;padding:14px;background:var(--bg2);border:1px dashed var(--line2);border-radius:var(--radius);display:none}

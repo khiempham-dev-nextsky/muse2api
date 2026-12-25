@@ -1,13 +1,5 @@
   /* ---------- 任务记录 ---------- */
-  .page-acts button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}
-
-  /* 状态按钮：数量和筛选合在一起 */
-  .task-states{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
-  .task-states .chip{flex:none;box-shadow:none}
-  .task-states b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
-  .task-states [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
-  .task-states [aria-pressed=true] b{color:inherit}
-  .is-live .task-states [data-task-status=processing][aria-pressed=false] b{color:var(--live)}
+  .is-live [data-task-status=processing][aria-pressed=false] b{color:var(--live)}
 
   .filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .filter-bar :is(input,select,.date-range,button){height:38px;border-radius:999px;font-size:13px}
@@ -78,11 +70,6 @@
   .task-detail dd{margin:0;font-size:13px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 
   @media (max-width:768px){
-    #tab-tasks .page-head{flex-wrap:wrap;gap:6px 14px}
-    #tab-tasks .page-head>div:first-child{display:contents}
-    #tab-tasks .page-sub{order:1;flex:1 0 100%;margin:0}
-    .page-acts button{padding:8px 13px}
-    .task-states{margin-inline:-12px;padding-inline:12px}
     .search-box{flex-basis:100%;max-width:none}
     .filter-bar .filter-sel{flex:1 1 130px}
     .date-range{order:1;flex:1 0 100%;justify-content:space-around}

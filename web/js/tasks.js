@@ -9,7 +9,6 @@ const TASK_ICONS = {
   image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>',
   more: '<path d="M6 9l6 6 6-6"/>',
-  del: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
 };
 
 function _normTaskStatus(st){
@@ -78,22 +77,7 @@ function renderTasks(){
       : (LANG === 'en' ? `${total} tasks total` : `共 ${total} 条任务`);
   }
 
-  // Render pagination buttons
-  if (pages === 1) $('taskPagerBtns').innerHTML = '';
-  else {
-    const btns = [];
-    btns.push(`<button type="button" class="pg-btn" ${taskPage <= 1 ? 'disabled' : ''} onclick="goTaskPage(${taskPage - 1})" aria-label="上一页">‹</button>`);
-    const winStart = Math.max(1, Math.min(taskPage - 2, pages - 4));
-    const winEnd = Math.min(pages, winStart + 4);
-    if (winStart > 1) btns.push(`<button type="button" class="pg-btn" onclick="goTaskPage(1)">1</button>${winStart > 2 ? '<span class="pg-dots">…</span>' : ''}`);
-    for (let p = winStart; p <= winEnd; p++){
-      btns.push(`<button type="button" class="pg-btn ${p === taskPage ? 'active' : ''}" onclick="goTaskPage(${p})">${p}</button>`);
-    }
-    if (winEnd < pages) btns.push(`${winEnd < pages - 1 ? '<span class="pg-dots">…</span>' : ''}<button type="button" class="pg-btn" onclick="goTaskPage(${pages})">${pages}</button>`);
-    btns.push(`<button type="button" class="pg-btn" ${taskPage >= pages ? 'disabled' : ''} onclick="goTaskPage(${taskPage + 1})" aria-label="下一页">›</button>`);
-    $('taskPagerBtns').innerHTML = btns.join('');
-  }
-
+  $('taskPagerBtns').innerHTML = pagerButtons(taskPage, pages, 'goTaskPage');
   document.querySelectorAll('[data-task-status]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taskStatus === taskStatus));
 
   // 每天第一条任务前面插入日期标题，和任务一起按 id 复用
@@ -155,7 +139,7 @@ function taskRow(task){
       ${status === 'processing' ? '<div class="job-bar"></div>' : ''}
     </div>
     <div class="task-acts">
-      <button type="button" class="tile-ic-btn" data-task-act="delete" title="删除" aria-label="删除">${taskIcon('del')}</button>
+      <button type="button" class="tile-ic-btn" data-task-act="delete" title="删除" aria-label="删除">${stIcon('del')}</button>
       <button type="button" class="tile-ic-btn" data-task-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
     </div>
     <dl class="task-detail">

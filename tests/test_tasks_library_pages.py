@@ -1,14 +1,15 @@
-"""Tasks tab in a real browser against the real API, with sample task records."""
-import base64
+"""Tasks and library tabs in a real browser against the real API, with sample records and files."""
 import os
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +25,13 @@ import uvicorn  # noqa: E402
 import app as m  # noqa: E402
 from cdp import CDP  # noqa: E402
 
-PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+
+
+def png(width, height):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress((b"\0" + b"\x90" * width) * height)) + chunk(b"IEND", b""))
 
 
 def free_port():
@@ -72,7 +78,7 @@ try:
     # Added after start-up, because the app marks unfinished jobs from an earlier run as interrupted.
     account = m.store.add_account({"hatch_sess": "fixture"}, "Shop A")["id"]
     Path(m.CFG.media_dir).mkdir(parents=True, exist_ok=True)
-    Path(m.CFG.media_dir, "mug.png").write_bytes(PNG)
+    Path(m.CFG.media_dir, "mug.png").write_bytes(png(90, 160))
     Path(m.CFG.media_dir, "clip.mp4").write_bytes(b"not a real video")
     add_task("run", "image", "still drawing", "processing", 5)
     add_task("done", "image", "<img src=x onerror=__errors.push('xss')> a mug\nsecond line", "completed", 10, size="9:16", **result("mug.png"))
@@ -167,6 +173,49 @@ try:
     wait("$('tTotal').textContent==='24' && !" + row("bad"))
     assert "bad" not in m.store.tasks
 
+    # Library: whole pictures in their own shape, newest first.
+    for i in range(26):
+        path = Path(m.CFG.media_dir, f"wide_{i:02d}.png")
+        path.write_bytes(png(160, 90))
+        os.utime(path, (NOW - 100 - i, NOW - 100 - i))
+    js("goTab('media')")
+    tiles = "[...document.querySelectorAll('#mediaGrid .tile')]"
+    named = tiles + ".find(e=>e.textContent.includes('%s'))"
+    wait(tiles + ".length===24")
+    counts = "[...document.querySelectorAll('[data-media-kind] b')].map(e=>e.textContent)"
+    assert js(counts) == ["28", "27", "1"]
+    wait(tiles + ".slice(0,6).every(e=>e.querySelector('.play-icon')||e.querySelector('img').naturalWidth)")
+    for name, shape in (("mug.png", 90 / 160), ("wide_00.png", 160 / 90)):
+        wait("(b=>Math.abs(b.width/b.height-%s)<.03)(%s.querySelector('.thumb').getBoundingClientRect())" % (shape, named % name))
+    js(named % "mug.png" + ".querySelector('.thumb').click()")
+    wait("$('mediaDialog').open && document.querySelector('#mediaPlayer img')?.naturalWidth>0")
+    assert js("$('mediaPreviewTitle').textContent") == "mug.png" and " B · " in js("$('mediaPreviewInfo').textContent")
+    js("closeMediaPreview();document.querySelector('[data-media-kind=video]').click()")
+    assert js(tiles + ".length") == 1 and js("$('mediaPagerInfo').textContent") == "Showing 1 of 28 files"
+    js(tiles + "[0].querySelector('.thumb').click()")
+    wait("$('mediaDialog').open && document.querySelector('#mediaPlayer video')")
+    js("closeMediaPreview();document.querySelector('[data-media-kind]').click()")
+    assert js("[...document.querySelectorAll('[data-st-kind].active')].length") == 1, "library filters leave Studio alone"
+
+    # The selection bar appears with the first pick, survives paging, and deletes exactly the picked files.
+    assert js("$('mediaSelBar').hidden")
+    js(named % "wide_03.png" + ".querySelector('.tile-check').click();goMediaPage(2);" + named % "wide_25.png" + ".querySelector('.tile-check').click()")
+    assert js("!$('mediaSelBar').hidden && $('selMediaCount').textContent") == "2 selected"
+    js("clearMediaSelection()")
+    assert js("$('mediaSelBar').hidden && !document.querySelector('#mediaGrid .selected')")
+    js(named % "wide_25.png" + ".querySelector('.tile-check').click();goMediaPage(1);" + named % "wide_03.png" + ".querySelector('.tile-check').click()")
+    assert js(tiles + ".filter(e=>e.classList.contains('selected')).length") == 1
+    js("$('btnDelSelectedMedia').click()")
+    wait(counts + "[0]==='26' && $('mediaSelBar').hidden")
+    js(named % "wide_04.png" + ".querySelector('[data-media-act=delete]').click()")
+    wait(counts + "[0]==='25'")
+    left = {p.name for p in Path(m.CFG.media_dir).glob("*.*")}
+    assert not left & {"wide_03.png", "wide_04.png", "wide_25.png"} and len(left) == 25, left
+    js("$('btnSelectAllMedia').click()")
+    assert js("$('selMediaCount').textContent") == "25 selected" and js("$('btnSelectAllMedia').textContent") == "Deselect all"
+    js("$('btnSelectAllMedia').click()")
+    assert js("$('mediaSelBar').hidden")
+
     for lang in ("en", "vi", "zh"):
         js(f"localStorage.setItem('muse2api_lang','{lang}');window.__old=true")
         page.send("Page.reload")
@@ -180,12 +229,21 @@ try:
             assert js("document.documentElement.scrollWidth") <= width, f"page overflows at {width}px in {lang}"
             wide = js("[...document.querySelectorAll('.task,.filter-bar,.page-head')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)")
             assert wide == [], (lang, width, wide)
+        js("goTab('media')")
+        wait(tiles + ".length===24")
+        js(tiles + "[0].querySelector('.tile-check').click()")
+        for width in (1920, 1024, 768, 390, 320):
+            page.send("Emulation.setDeviceMetricsOverride",
+                      {"width": width, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+            assert js("document.documentElement.scrollWidth") <= width, f"library overflows at {width}px in {lang}"
+            bar = js("(b=>[b.left,b.right,b.bottom])($('mediaSelBar').getBoundingClientRect())")
+            assert bar[0] >= 0 and bar[1] <= width and bar[2] <= 900, (lang, width, bar)
         assert js("__errors") == [], js("__errors")
 
     js("clearTasks()")
     wait("!document.querySelector('#taskBody .task')")
     assert m.store.tasks == {}
-    print("PASS: tasks list, details, filters, pages, live updates and layout")
+    print("PASS: tasks and library lists, details, filters, pages, selection, live updates and layout")
 finally:
     if page:
         try:

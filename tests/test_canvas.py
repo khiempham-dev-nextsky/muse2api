@@ -434,17 +434,23 @@ try:
 
     # One click on the photo runs every following step in order, and a failed step stops the ones after it.
     viewport(1440)
+    def photo_set():
+        """A photo, notes about it, and six pictures that use both."""
+        js("cvPlace([{type:'asset',want:'image',label:'商品照片'},"
+           "{type:'text',from:[0],label:'商品说明',prompt:'Describe @Image1'},"
+           "...['主图','细节特写','手持展示','使用中','质地展示','场景图'].map((label,i)=>({type:'image',from:[0,1],"
+           "ratio:'3:4',label,col:2+i%3,row:i>2?1:0,prompt:'Picture '+i+' of @Image1'}))])")
     def fill_photo():
         js("cvEls.get(cvDoc.nodes[0].id).el.querySelector('[data-cv-act=library]').click()")
         wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
         js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
         wait("cvDoc.nodes[0].media")
     clear()
-    use("商品图集")
+    photo_set()
     fill_photo()
     before, asked = len(calls), len(chats)
     js("cvFit()")
-    shot("gallery")
+    shot("photo-set")
     js("document.querySelector('.cv-all').click()")
     assert js("cvQueue.size") == 6 and js("document.querySelectorAll('.cv-state').length") == 7
     assert js("[...document.querySelectorAll('.cv-all')].every(b=>!b.offsetParent)")
@@ -452,7 +458,7 @@ try:
     assert len(chats) == asked + 1 and len(calls) == before + 6
     assert all("A keeper climbs the stairs." in c["prompt"] and c["mimes"] == ["image/png"] for c in calls[before:])
     assert js("[...document.querySelectorAll('.cv-all')].every(b=>!b.offsetParent)") and js("cvQueue.size") == 0
-    shot("gallery-done")
+    shot("photo-set-done")
     clear()
     use("角色多视角")
     fill_photo()
@@ -463,7 +469,7 @@ try:
 
     # Every unfinished node has its own button; it does not open the panel, and earlier steps run first when needed.
     clear()
-    use("商品图集")
+    photo_set()
     fill_photo()
     js("cvFit()")
     before, asked = len(calls), len(chats)

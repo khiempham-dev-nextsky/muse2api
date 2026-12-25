@@ -96,6 +96,8 @@ async function loadPool(){
   try{
     const d = await api('/admin/accounts');
     accounts = d.accounts || [];
+    accountsReady = true;
+    renderConn();
     const st = d.stats || {};
     $('sTotal').textContent = st.total ?? accounts.length;
     $('sOk').textContent    = st.healthy ?? 0;
@@ -169,7 +171,7 @@ async function loadPool(){
     }).join('');
   }catch(e){
     $('poolBody').innerHTML = authOK === false
-      ? '<tr><td colspan="10" class="empty">🔑 请先在右上角填入 API Key 并点「保存」</td></tr>'
+      ? '<tr><td colspan="10" class="empty">🔑 请先填入 API Key 并点「保存」</td></tr>'
       : `<tr><td colspan="10" class="empty">加载失败：${esc(e.message)}</td></tr>`;
   }
 }

@@ -2,24 +2,24 @@
   #tab-canvas [hidden]{display:none!important}
   #tab-canvas svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   main:has(#tab-canvas.active){
-    display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h,58px));min-height:480px
+    display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h));min-height:480px
   }
   main:has(#tab-canvas.active)>:not(.tab,dialog){margin:10px 14px;flex:none}
   #tab-canvas.active{position:relative;flex:1;min-height:0;overflow:hidden;animation:none}
   body:has(#tab-canvas.active) #toasts{bottom:74px}
   .cv-stage{
     position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-    background-color:#070b13;background-image:radial-gradient(#25314a 1px,transparent 1.3px)
+    background-image:radial-gradient(#33271f 1px,transparent 1.3px)
   }
   .cv-stage.is-pan{cursor:grabbing}
   .cv-stage.is-drop{box-shadow:inset 0 0 0 2px var(--accent)}
   .cv-world{position:absolute;left:0;top:0;transform-origin:0 0}
   .cv-edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
-  .cv-edges path{stroke:#3b4d71;stroke-width:2;pointer-events:none}
+  .cv-edges path{stroke:#5a483e;stroke-width:2;pointer-events:none}
   .cv-edges path.hit{stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
-  .cv-edges path.hit:hover+path{stroke:#6f86b4}
+  .cv-edges path.hit:hover+path{stroke:#a08877}
   .cv-edges path.on{stroke:var(--accent)}
-  .cv-edges path.busy{stroke:var(--accent);stroke-dasharray:7 7;animation:cv-flow .8s linear infinite}
+  .cv-edges path.busy{stroke:var(--live);filter:drop-shadow(0 0 5px var(--live));stroke-dasharray:7 7;animation:cv-flow .8s linear infinite}
   @keyframes cv-flow{to{stroke-dashoffset:-14}}
 
   .cv-node{position:absolute;left:0;top:0;width:300px;cursor:move;outline:none}
@@ -36,7 +36,7 @@
     display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:7px;color:var(--text);
     background:var(--panel);border:1px solid var(--line2);box-shadow:none
   }
-  .cv-node-acts :is(button,a):hover{background:#1b2741}
+  .cv-node-acts :is(button,a):hover{background:#2a201c}
   .cv-node-acts svg{width:14px;height:14px}
   .cv-body{
     position:relative;overflow:hidden;border-radius:10px;background:var(--panel2);
@@ -53,20 +53,20 @@
   }
   .cv-body .cv-play{
     position:absolute;width:48px;height:48px;padding:0 0 0 3px;border-radius:50%;font-size:17px;color:#fff;
-    background:rgba(8,12,21,.72);border:1px solid rgba(255,255,255,.3);box-shadow:none
+    background:rgba(11,7,6,.72);border:1px solid rgba(255,255,255,.3);box-shadow:none
   }
   .cv-fill b{font-size:14px}
   .cv-fill{display:flex;flex-direction:column;gap:8px;padding:14px;align-items:center}
   .cv-state{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
-    padding:14px;font-size:13px;color:var(--text);background:rgba(8,12,21,.76)
+    padding:14px;font-size:13px;color:var(--text);background:rgba(11,7,6,.76)
   }
   .cv-fail{padding:9px 12px;color:#fca5a5;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text;cursor:text}
   .cv-all{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:9px 16px;border-radius:999px;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
   .cv-body textarea:not(:placeholder-shown)~.cv-make{display:none}
   .cv-vers{
     position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
-    font-size:12px;color:#fff;background:rgba(8,12,21,.78);font-variant-numeric:tabular-nums
+    font-size:12px;color:#fff;background:rgba(11,7,6,.78);font-variant-numeric:tabular-nums
   }
   .cv-vers button{width:24px;height:24px;padding:0;background:transparent;box-shadow:none;border:0;color:#fff}
   .cv-dot{
@@ -75,7 +75,7 @@
   }
   .cv-dot:hover{background:transparent}
   .cv-dot:active{transform:none}
-  .cv-dot::after{content:"";width:11px;height:11px;border-radius:50%;background:#070b13;border:2px solid #6f86b4;transition:transform .12s}
+  .cv-dot::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid #a08877;transition:transform .12s}
   .cv-dot:hover::after,.cv-node.on .cv-dot::after{border-color:var(--accent)}
   .cv-dot:hover::after{transform:scale(1.4)}
   .cv-dot.in{left:-16px}.cv-dot.out{right:-16px}
@@ -101,20 +101,20 @@
   .cv-bar button{display:grid;place-items:center;min-width:34px;height:34px;padding:0;background:transparent;border:0;border-radius:9px;color:var(--text);box-shadow:none}
   .cv-bar button:hover:not(:disabled){background:rgba(255,255,255,.08)}
   .cv-bar button:disabled{opacity:.35}
-  .cv-bar button[aria-pressed=true]{background:rgba(79,140,255,.24)}
+  .cv-bar button[aria-pressed=true]{background:rgba(220,181,150,.24)}
   .cv-bar svg{width:17px;height:17px}
   .cv-bar .cv-zoom{min-width:52px;font-size:12.5px;font-variant-numeric:tabular-nums}
   .cv-side{right:14px;top:50%;transform:translateY(-50%);flex-direction:column}
-  .cv-side .cv-add,.cv-side .cv-add:hover:not(:disabled){background:var(--accent2);color:#fff}
+  .cv-side .cv-add,.cv-side .cv-add:hover:not(:disabled){background:var(--fill);color:var(--on-fill)}
   .cv-view{right:14px;bottom:14px}
   .cv-map{position:absolute;z-index:2;right:14px;bottom:70px;width:200px;height:130px;background:var(--panel);border:1px solid var(--line2);border-radius:11px;cursor:pointer}
-  .cv-map rect{fill:#3b4d71;stroke:none}
+  .cv-map rect{fill:#5a483e;stroke:none}
   .cv-map rect.on{fill:var(--accent)}
-  .cv-map rect.view{fill:rgba(255,255,255,.05);stroke:#93a0b8;stroke-width:1.5;vector-effect:non-scaling-stroke}
+  .cv-map rect.view{fill:rgba(255,255,255,.05);stroke:#a8988e;stroke-width:1.5;vector-effect:non-scaling-stroke}
 
   .cv-menu{position:absolute;z-index:5;min-width:190px;padding:6px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
   .cv-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;font-size:13.5px;font-weight:500;background:transparent;border:0;border-radius:8px;color:var(--text);box-shadow:none}
-  .cv-menu button:is(:hover,:focus-visible){background:rgba(79,140,255,.2)}
+  .cv-menu button:is(:hover,:focus-visible){background:rgba(220,181,150,.2)}
   .cv-menu{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
   .cv-menu-head{padding:8px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
   .cv-menu svg{width:16px;height:16px;flex:none;color:var(--muted)}
@@ -142,11 +142,8 @@
   .cv-plan-model{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0}
   .cv-plan-busy{display:inline-flex;align-items:center;gap:8px;margin-right:auto;font-size:13px;color:var(--muted)}
   .cv-all-bar{left:50%;bottom:14px;transform:translateX(-50%);align-items:center;gap:10px;padding:6px 6px 6px 16px;font-size:13.5px;max-width:calc(100% - 28px)}
-  .cv-bar .cv-all-run,.cv-bar .cv-all-run:hover:not(:disabled){background:var(--accent2);color:#fff;padding:0 16px;font-weight:600;white-space:nowrap}
+  .cv-bar .cv-all-run,.cv-bar .cv-all-run:hover:not(:disabled){background:var(--fill);color:var(--on-fill);padding:0 16px;font-weight:600;white-space:nowrap}
   @media (max-width:1240px){.cv-all-bar{bottom:72px}}
-  @media (max-width:960px){
-    main:has(#tab-canvas.active){height:calc(100dvh - var(--header-h,58px) - 56px)}
-  }
   @media (max-width:600px){
     .cv-map{display:none}
     .cv-view [data-cv-cmd=map]{display:none}

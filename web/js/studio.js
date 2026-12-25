@@ -17,7 +17,6 @@ let stKind = 'image';
 let stRefs = [];            // [{name, kind, blob, url}]，顺序即上传顺序
 let stTasks = [];
 let stLoading = false;
-const stCards = new Map();  // 任务 id -> {sig, el}；状态没变就不重建卡片
 
 function stFileKind(file){
   const head = (file.type || '').split('/')[0];
@@ -86,6 +85,17 @@ function stInsertTag(tag, box = $('stPrompt')){
   box.focus();
 }
 
+/* "16:9" -> 1.78；无法识别时返回 0 */
+function stRatioOf(size){
+  const [, w, h] = /^(\d+)[:x](\d+)$/i.exec(size || '') || [];
+  return Number(h) ? w / h : 0;
+}
+function stRenderRatio(){
+  const ratio = stRatioOf($('stRatio').value) || 1;
+  $('stRatioIc').style.setProperty('--r', ratio);
+  $('stRatioIc').classList.toggle('is-wide', ratio > 1);
+}
+
 function stRenderForm(){
   document.querySelectorAll('[data-st-kind]').forEach(b => {
     const on = b.dataset.stKind === stKind;
@@ -96,10 +106,12 @@ function stRenderForm(){
   const ratio = $('stRatio').value;
   $('stRatio').innerHTML = ST_RATIOS[stKind].map(r => `<option>${r}</option>`).join('');
   if (ST_RATIOS[stKind].includes(ratio)) $('stRatio').value = ratio;
+  stRenderRatio();
   $('stDurBox').hidden = !isVideo;
   $('stModeBox').hidden = !isVideo || !stRefs.some(r => r.kind === 'video');
   $('stKeepBox').hidden = isVideo || !stRefs.some(r => r.kind === 'image');
   $('stSubmit').textContent = isVideo ? '生成视频' : '生成图片';
+  $('stRefRow').hidden = !stRefs.length;
   $('stRefCount').textContent = `${stRefs.length} / ${ST_MAX_REFS}`;
   $('stRefHint').textContent = !stRefs.length
     ? '可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。'
@@ -164,61 +176,67 @@ function stMediaOf(task){
   return name ? {name, kind: task.kind, url: '/v1/media/' + encodeURIComponent(name)} : null;
 }
 
-function stCardHtml(task){
-  const status = _normTaskStatus(task.status);
-  const media = status === 'succeeded' ? stMediaOf(task) : null;
-  const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_ICONS[name]}</svg>`;
-  const act = (name, tip) => `<button type="button" class="tile-ic-btn" data-st-act="${name}" title="${tip}" aria-label="${tip}">${icon(name)}</button>`;
-  let thumb;
-  if (media){
-    const isVideo = media.kind === 'video';
-    const tip = isVideo ? '播放视频' : '打开';
-    thumb = `<button type="button" class="thumb" data-st-act="open" title="${tip}" aria-label="${tip}">
+const stIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_ICONS[name]}</svg>`;
+const stAct = (name, tip) => `<button type="button" class="tile-ic-btn" data-st-act="${name}" title="${tip}" aria-label="${tip}">${stIcon(name)}</button>`;
+const stPromptHtml = task => `<div class="studio-prompt" data-no-i18n title="${esc(task.prompt)}">${esc(task.prompt)}</div>`;
+
+function stWork(task){
+  const media = stMediaOf(task), isVideo = media.kind === 'video', tip = isVideo ? '播放视频' : '打开';
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.style.setProperty('--r', stRatioOf(task.size) || 1);
+  el.innerHTML = `<button type="button" class="thumb" data-st-act="open" title="${tip}" aria-label="${tip}">
       <img src="${esc(media.url + (isVideo ? '/thumbnail' : ''))}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">
-      ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>`;
-  } else if (status === 'failed' || status === 'succeeded'){
-    thumb = `<div class="thumb is-fail" data-mt>${esc(task.error || '生成失败')}</div>`;
-  } else {
-    thumb = `<div class="thumb is-wait"><span class="spin"></span><span>${status === 'queued' ? '排队中' : '生成中'}</span><span class="mono" data-st-elapsed></span></div>`;
-  }
-  return `<span class="tile-kind ${task.kind === 'video' ? 'is-vid' : 'is-img'}">${task.kind === 'video' ? '视频' : '图片'}</span>
-    ${thumb}
-    <div class="meta">
-      <div class="studio-prompt" data-no-i18n title="${esc(task.prompt)}">${esc(task.prompt)}</div>
-      <div>${fmtTime(task.created_at)}</div>
-      <div class="ac">
-        ${media ? `<a class="tile-ic-btn" href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${icon('download')}</a>${act('ref', '用作参考素材')}` : ''}
-        ${act('reuse', '再次使用提示词')}
-      </div>
-    </div>`;
+      ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>
+    <div class="meta">${stPromptHtml(task)}<div class="when">${fmtTime(task.created_at)}</div>
+      <div class="ac"><a class="tile-ic-btn" href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${stIcon('download')}</a>
+        ${stAct('ref', '用作参考素材')}${stAct('reuse', '再次使用提示词')}</div></div>`;
+  // 实际尺寸可能和所选比例不同，加载后以图片为准
+  const img = el.querySelector('img');
+  img.addEventListener('load', () => el.style.setProperty('--r', img.naturalWidth / img.naturalHeight));
+  return el;
+}
+
+function stJob(task){
+  const status = _normTaskStatus(task.status), failed = !isRunning(task), kind = task.kind === 'video' ? '视频' : '图片';
+  const el = document.createElement('div');
+  el.className = 'job ' + (failed ? 'is-fail' : status === 'queued' ? 'is-wait is-queued' : 'is-wait');
+  el.innerHTML = `${stPromptHtml(task)}${failed ? stAct('reuse', '再次使用提示词') : ''}
+    <div class="job-state"><span>${kind}</span> · ${failed ? fmtTime(task.created_at)
+      : `<span>${status === 'queued' ? '排队中' : '生成中'}</span> <span data-st-elapsed></span>`}</div>
+    ${failed ? `<div class="job-error" data-mt title="${esc(task.error || '生成失败')}">${esc(task.error || '生成失败')}</div>` : '<div class="job-bar"></div>'}`;
+  return el;
+}
+
+/* 按任务 id 复用已有卡片，状态没变就不重建 */
+function stSync(box, tasks, make, empty){
+  if (!tasks.length){ box.innerHTML = `<div class="empty">${empty}</div>`; return; }
+  const old = new Map([...box.children].map(el => [el.dataset.stTask, el]));
+  tasks.forEach((task, i) => {
+    const sig = JSON.stringify([task.status, task.url, task.error]);
+    let el = old.get(task.id);
+    if (el && el.stSig === sig) old.delete(task.id);
+    else {
+      el = make(task);
+      el.stSig = sig;
+      el.dataset.stTask = task.id;
+    }
+    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    const elapsed = el.querySelector('[data-st-elapsed]');
+    if (elapsed) elapsed.textContent = Math.max(0, Math.floor(Date.now() / 1000 - task.created_at)) + 's';
+  });
+  old.forEach(el => el.remove());
 }
 
 function stRenderTasks(){
-  const grid = $('stGrid');
-  if (!stTasks.length){
-    stCards.clear();
-    grid.innerHTML = '<div class="empty">还没有作品，写一段提示词开始创作</div>';
-    return;
-  }
-  grid.querySelector(':scope>.empty')?.remove();
-  const ids = new Set(stTasks.map(task => task.id));
-  for (const [id, card] of stCards) if (!ids.has(id)){ card.el.remove(); stCards.delete(id); }
-  stTasks.forEach((task, i) => {
-    const sig = JSON.stringify([task.status, task.url, task.error]);
-    let card = stCards.get(task.id);
-    if (!card || card.sig !== sig){
-      const el = document.createElement('div');
-      el.className = 'tile';
-      el.dataset.stTask = task.id;
-      el.innerHTML = stCardHtml(task);
-      if (card) card.el.replaceWith(el);
-      card = {sig, el};
-      stCards.set(task.id, card);
-    }
-    if (grid.children[i] !== card.el) grid.insertBefore(card.el, grid.children[i] || null);
-    const elapsed = card.el.querySelector('[data-st-elapsed]');
-    if (elapsed) elapsed.textContent = Math.max(0, Math.floor(Date.now() / 1000 - task.created_at)) + 's';
-  });
+  const works = stTasks.filter(task => _normTaskStatus(task.status) === 'succeeded' && stMediaOf(task));
+  // 队列：正在生成的，加上最近一天失败的；更早的失败记录在任务页
+  const since = Date.now() / 1000 - 86400;
+  const jobs = [...stTasks.filter(isRunning), ...stTasks.filter(task => !isRunning(task) && !works.includes(task) && task.created_at > since)];
+  $('stQueueBox').classList.toggle('is-empty', !jobs.length);
+  stSync($('stQueue'), jobs, stJob, '没有正在生成的任务，提交后可在这里查看进度');
+  stSync($('stGrid'), works, stWork, '还没有作品，写一段提示词开始创作');
+  setRunning(stTasks);
 }
 
 async function loadStudio(){
@@ -263,6 +281,7 @@ async function stOpenLibrary(onPick){
 }
 
 /* ---------- 事件 ---------- */
+$('stRatio').addEventListener('change', stRenderRatio);
 $('stForm').addEventListener('submit', e => { e.preventDefault(); stSubmit(); });
 $('stForm').addEventListener('click', e => {
   const kind = e.target.closest('[data-st-kind]'), tag = e.target.closest('[data-st-tag]'), del = e.target.closest('[data-st-del]');
@@ -300,7 +319,7 @@ $('stLibDialog').addEventListener('click', e => {
   if (pick) stLibPick({...pick.dataset});
   if (pick || e.target === $('stLibDialog')) $('stLibDialog').close();
 });
-$('stGrid').addEventListener('click', e => {
+$('tab-studio').addEventListener('click', e => {
   const act = e.target.closest('[data-st-act]')?.dataset.stAct;
   if (!act) return;
   const task = stTasks.find(x => x.id === e.target.closest('[data-st-task]').dataset.stTask);
@@ -312,10 +331,11 @@ $('stGrid').addEventListener('click', e => {
     $('stPrompt').value = task.prompt;
     stRenderForm();
     $('stPrompt').focus();
+    $('stForm').scrollIntoView({block: 'nearest'});
   }
 });
 stRenderForm();
 setInterval(() => {
   if (!$('tab-studio').classList.contains('active') || document.hidden) return;
-  if (stTasks.some(task => ['queued', 'processing'].includes(_normTaskStatus(task.status)))) loadStudio();
+  if (stTasks.some(isRunning)) loadStudio();
 }, 3000);

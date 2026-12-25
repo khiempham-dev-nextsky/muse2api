@@ -127,7 +127,7 @@ try:
     assert not calls, "an empty prompt must not be submitted"
     prompt("a red bicycle")
     js("$('stSubmit').click()")
-    wait("document.querySelectorAll('#stGrid .is-wait').length===1 && !$('stSubmit').disabled")
+    wait("document.querySelectorAll('#stQueue .is-wait').length===1 && !$('stSubmit').disabled")
     assert calls[0]["kind"] == "image" and calls[0]["mimes"] == []
 
     # References are numbered per type; removing one renumbers the tags left in the prompt.
@@ -156,17 +156,21 @@ try:
     js("$('stMode').value='edit';$('stRatio').value='9:16';$('stDur').value='8'")
     shot("video-form")
     js("$('stSubmit').click()")
-    wait("document.querySelectorAll('#stGrid .is-wait').length===2 && !$('stSubmit').disabled")
+    wait("document.querySelectorAll('#stQueue .is-wait').length===2 && !$('stSubmit').disabled")
     assert calls[1]["mimes"] == ["video/mp4", "image/png"], calls[1]
     for part in ("do not continue it", "9:16", "8 秒", "swap the dancer in @Video1 for @Image1"):
         assert part in calls[1]["prompt"], part
 
     prompt("<img src=x onerror=__errors.push('xss')> FAIL")
     js("$('stSubmit').click()")
-    wait("document.querySelectorAll('#stGrid .is-wait').length===3")
+    wait("document.querySelectorAll('#stQueue .is-wait').length===3")
+    assert js("document.body.classList.contains('is-live') && $('navRun').textContent") == "3", "running jobs light up the frame"
     release.set()
-    wait("!document.querySelector('#stGrid .is-wait') && document.querySelectorAll('#stGrid .tile').length===3")
-    assert "fixture failure" in js("document.querySelector('#stGrid .is-fail').textContent")
+    wait("!document.querySelector('#stQueue .is-wait') && document.querySelectorAll('#stGrid .tile').length===2")
+    assert js("!document.body.classList.contains('is-live') && $('navRun').hidden")
+    # Failed jobs stay in the queue with their reason; finished work goes to the grid.
+    assert js("document.querySelectorAll('#stQueue .job').length") == 1
+    assert "fixture failure" in js("document.querySelector('#stQueue .is-fail').textContent")
     wait("[...document.querySelectorAll('#stGrid .thumb img')].every(i=>i.complete)")
     shot("results")
 
@@ -202,7 +206,7 @@ try:
         js(f"$('stKeep').checked={json.dumps(keep)}")
         prompt("bottle on a table")
         js("$('stSubmit').click()")
-        wait(f"document.querySelectorAll('#stGrid .tile').length==={count + 1} && !$('stSubmit').disabled")
+        wait(f"document.querySelectorAll('#stGrid .tile').length==={count} && !$('stSubmit').disabled")
         assert rule in calls[-1]["prompt"], calls[-1]
     js("document.querySelector('[data-st-kind=video]').click()")
     assert js("$('stKeepBox').hidden")
@@ -231,7 +235,7 @@ try:
     prompt("continue @Video1")
     js("$('stSubmit').click()")
     wait("$('stSubmit').textContent.includes('Compressing video')")
-    wait("document.querySelectorAll('#stGrid .tile').length===6 && !$('stSubmit').disabled", 40)
+    wait("document.querySelectorAll('#stGrid .tile').length===5 && !$('stSubmit').disabled", 40)
     assert calls[-1]["mimes"] == ["video/mp4"] and calls[-1]["sizes"][0] <= m.MAX_REFERENCE_IMAGE_BYTES, calls[-1]
 
     # A reload keeps the results, and the page never scrolls sideways.
@@ -239,7 +243,7 @@ try:
     page.send("Page.reload")
     wait("!window.__beforeReload && typeof loadStudio==='function' && authOK===true")
     js("goTab('studio')")
-    wait("document.querySelectorAll('#stGrid .tile').length===6")
+    wait("document.querySelectorAll('#stGrid .tile').length===5")
     for width in (1920, 1440, 1181, 1024, 768, 390, 320):
         viewport(width)
         assert js("document.documentElement.scrollWidth") <= width, f"page overflows at {width}px"

@@ -14,6 +14,31 @@ function setAuth(ok){
   $('keyBox').classList.toggle('ok', ok);
   $('keyBox').classList.toggle('miss', !ok);
   $('keyLbl').textContent = ok ? '✓ 已登录' : KEY ? 'API Key 无效' : 'API Key 必填';
+  renderConn();
+}
+
+/* 侧栏底部的「连接」按钮：把登录、服务、账号状态合成一句话 */
+let serviceOK = null, accountsReady = false;
+function renderConn(){
+  const usable = accountsReady && accounts.some(a => a.enabled);
+  const [state, text] = authOK === false ? ['warn', '填写 API Key']
+    : serviceOK === false ? ['off', '服务连接失败']
+    : !serviceOK || !accountsReady ? ['', '正在连接…']
+    : usable ? ['on', '已连接'] : ['warn', '没有可用账号'];
+  $('connBtn').className = 'conn ' + state;
+  $('connText').textContent = text;
+  $('connBtn').title = text;
+  $('connBtn').setAttribute('aria-label', text);
+}
+$('connPanel').addEventListener('toggle', e => { if (e.newState === 'open' && authOK === false) $('key').focus(); });
+
+/* 有任务在生成时，标志灯和页面顶光变成橙色，菜单显示数量 */
+const isRunning = task => ['queued', 'processing'].includes(_normTaskStatus(task.status));
+function setRunning(tasks){
+  const n = tasks.filter(isRunning).length;
+  document.body.classList.toggle('is-live', n > 0);
+  $('navRun').hidden = !n;
+  $('navRun').textContent = n;
 }
 
 let keyAttempt = 0;
@@ -173,6 +198,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     document.querySelectorAll('nav.tabs button').forEach(x => x.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
+    b.scrollIntoView({block:'nearest', inline:'center'});   // 窄屏时菜单可横向滚动
     $('tab-' + b.dataset.t).classList.add('active');
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
@@ -182,14 +208,6 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
   };
 });
-(() => {
-  const hdr = document.querySelector('body > header');
-  if (!hdr) return;
-  const sync = () => document.documentElement.style.setProperty('--header-h', Math.ceil(hdr.getBoundingClientRect().height) + 'px');
-  sync();
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(sync).observe(hdr);
-  window.addEventListener('resize', sync);
-})();
 
 /* ================= 接入信息 / API Key ================= */
 let realKey = '';
@@ -206,7 +224,7 @@ async function loadApikey(){
   }catch(e){
     $('inBase').value = location.origin + '/v1';
     fillExtFields(location.origin);
-    $('cmdText').textContent = '（先在右上角填入 API Key，这里会生成完整命令）';
+    $('cmdText').textContent = '（先填入 API Key，这里会生成完整命令）';
   }
 }
 

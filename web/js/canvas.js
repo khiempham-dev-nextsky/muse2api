@@ -599,7 +599,7 @@ function cvFit(nodes = cvDoc.nodes){
 function cvTick(){
   for (const [id, {el}] of cvEls){
     const box = el.querySelector('[data-cv-elapsed]');
-    if (box) box.textContent = Math.max(0, Math.floor((Date.now() - cvRuns[id].started) / 1000)) + 's';
+    if (box) box.textContent = fmtSpan((Date.now() - cvRuns[id].started) / 1000);
   }
 }
 

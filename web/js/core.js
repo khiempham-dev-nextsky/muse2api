@@ -160,6 +160,11 @@ function fmtTime(ts){
   const p = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+/* 42 -> "42s"，222 -> "3m 42s" */
+function fmtSpan(seconds){
+  const s = Math.max(0, Math.round(seconds));
+  return s < 60 ? s + 's' : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+}
 function ago(ts){
   if (!ts) return '从未';
   const s = Math.max(0, Math.floor(Date.now()/1000) - ts);

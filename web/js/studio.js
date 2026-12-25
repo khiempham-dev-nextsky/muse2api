@@ -214,7 +214,7 @@ function stSync(box, tasks, make, empty){
   if (!tasks.length){ box.innerHTML = `<div class="empty">${empty}</div>`; return; }
   const old = new Map([...box.children].map(el => [el.dataset.stTask, el]));
   tasks.forEach((task, i) => {
-    const sig = JSON.stringify([task.status, task.url, task.error]);
+    const sig = JSON.stringify([task.status, task.url, task.error, task.account]);
     let el = old.get(task.id);
     if (el && el.stSig === sig) old.delete(task.id);
     else {
@@ -224,7 +224,7 @@ function stSync(box, tasks, make, empty){
     }
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
     const elapsed = el.querySelector('[data-st-elapsed]');
-    if (elapsed) elapsed.textContent = Math.max(0, Math.floor(Date.now() / 1000 - task.created_at)) + 's';
+    if (elapsed) elapsed.textContent = fmtSpan(Date.now() / 1000 - task.created_at);
   });
   old.forEach(el => el.remove());
 }

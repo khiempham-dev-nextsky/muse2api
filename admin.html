@@ -116,7 +116,8 @@
     color:var(--text);background:rgba(255,240,228,.06);border:1px solid var(--line)
   }
   .page-head-ic svg{width:19px;height:19px}
-  .page-head h1{margin:0;font-size:25px;font-weight:400;letter-spacing:-.4px;line-height:1.25}
+  .page-head h1{margin:0;font-size:clamp(26px,2.2vw,32px);font-weight:300;letter-spacing:-.02em;line-height:1.2}
+  .page-acts{display:flex;gap:8px;margin-left:auto}
   .page-sub{margin:3px 0 0;font-size:13px;color:var(--muted)}
   .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .settings-grid .card{margin-bottom:0;height:100%}
@@ -284,11 +285,9 @@
   .stat.y .stat-ic{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.35);color:var(--warn)}
   .stat.p{background:linear-gradient(135deg,rgba(201,170,180,.15) 0%,var(--panel2) 70%);border-color:rgba(201,170,180,.28)}
   .stat.p .stat-ic{background:rgba(201,170,180,.16);border-color:rgba(201,170,180,.35);color:var(--purple)}
-  .stat.c{background:linear-gradient(135deg,rgba(201,160,140,.15) 0%,var(--panel2) 70%);border-color:rgba(201,160,140,.28)}
-  .stat.c .stat-ic{background:rgba(201,160,140,.16);border-color:rgba(201,160,140,.35);color:#d0a48e}
   .stat .k{color:var(--muted);font-size:12px;margin-bottom:2px;white-space:nowrap}
   .stat .v{font-size:26px;font-weight:700;letter-spacing:.2px;line-height:1.2;font-variant-numeric:tabular-nums}
-  .stat.g .v{color:var(--ok)}.stat.r .v{color:var(--bad)}.stat.y .v{color:var(--warn)}.stat.b .v{color:var(--info)}.stat.p .v{color:#cbb0b8}.stat.c .v{color:#d0a48e}
+  .stat.g .v{color:var(--ok)}.stat.r .v{color:var(--bad)}.stat.y .v{color:var(--warn)}.stat.b .v{color:var(--info)}.stat.p .v{color:#cbb0b8}
 
   /* ---------- 表单 ---------- */
   label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
@@ -360,23 +359,9 @@
   .badge.warn{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.1)}
   .badge.mute{color:var(--muted);border-color:var(--line);background:var(--bg2)}
   .badge.info{color:var(--info);border-color:rgba(220,181,150,.35);background:rgba(220,181,150,.1)}
-  .badge.purple{color:var(--purple);border-color:rgba(201,170,180,.35);background:rgba(201,170,180,.1)}
 
   /* ---------- 筛选与分页 ---------- */
-  .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .search-box{position:relative;flex:1 1 240px;max-width:340px;min-width:180px}
-  .search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
-  .search-box input{padding:8px 12px 8px 34px;font-size:12.5px}
   .filter-sel{width:auto;min-width:120px;padding:8px 11px;font-size:12.5px;cursor:pointer}
-  .date-range{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:0 8px}
-  .date-range:focus-within{border-color:var(--muted);box-shadow:0 0 0 3px var(--ring)}
-  .date-range input[type=date]{width:auto;background:transparent;border:0;color:var(--text);padding:7px 4px;font-size:12px;font-family:inherit;outline:none;box-shadow:none}
-  .date-sep{color:var(--muted);font-size:12px}
-  .th-sort{background:transparent;border:0;box-shadow:none;padding:0;color:var(--muted);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-  .th-sort:hover{background:transparent;color:var(--text)}
-  .th-sort:active{transform:none}
-  .task-res-link{font-weight:500;white-space:nowrap}
-  .task-err{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--bad);white-space:normal;overflow-wrap:anywhere}
   .icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px!important}
   .icon-btn svg{width:14px;height:14px}
   .pager-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(59,46,39,.65)}
@@ -385,12 +370,12 @@
   .pager-btns{display:flex;align-items:center;gap:5px}
   .pg-btn{
     min-width:30px;height:30px;padding:0 8px;font-size:12.5px;font-variant-numeric:tabular-nums;
-    background:var(--bg2);border:1px solid var(--line);color:var(--muted);box-shadow:none;border-radius:7px
+    background:var(--bg2);border:1px solid var(--line);color:var(--muted);box-shadow:none;border-radius:999px
   }
   .pg-btn:hover:not(:disabled){background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--text)}
   .pg-btn.active{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
   .pg-dots{color:var(--muted);padding:0 4px;font-size:12px}
-  .pager-size{min-width:96px;padding:5px 9px;font-size:12px;border-radius:7px}
+  .pager-size{min-width:96px;padding:5px 12px;font-size:12px;border-radius:999px}
   a.badge{transition:background .15s,border-color .15s,color .15s;cursor:pointer}
   a.badge.info:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.65);color:var(--info)}
   a.badge.mute:hover{background:rgba(255,255,255,.07);border-color:var(--line2);color:var(--text)}
@@ -872,6 +857,103 @@
     .cv-stage:has(.cv-empty:not([hidden]))~.cv-side{display:none}
     .cv-map,.cv-panel:not([hidden])~.cv-side,.cv-panel:not([hidden])~.cv-view,.cv-panel:not([hidden])~.cv-all-bar{display:none}
     .cv-view [data-cv-cmd=map]{display:none}
+  }
+
+  /* ---------- 任务记录 ---------- */
+  .page-acts button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}
+
+  /* 状态按钮：数量和筛选合在一起 */
+  .task-states{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+  .task-states .chip{flex:none;box-shadow:none}
+  .task-states b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  .task-states [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+  .task-states [aria-pressed=true] b{color:inherit}
+  .is-live .task-states [data-task-status=processing][aria-pressed=false] b{color:var(--live)}
+
+  .filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .filter-bar :is(input,select,.date-range,button){height:38px;border-radius:999px;font-size:13px}
+  .filter-bar button{padding:0 16px}
+  .search-box{position:relative;flex:1 1 240px;max-width:360px;min-width:180px}
+  .search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+  .search-box input{padding:0 14px 0 38px}
+  .filter-bar .filter-sel{padding:0 14px}
+  .date-range{display:inline-flex;align-items:center;gap:6px;padding:0 12px;background:var(--bg2);border:1px solid var(--line)}
+  .date-range:focus-within{border-color:var(--muted);box-shadow:0 0 0 3px var(--ring)}
+  .date-range input[type=date]{width:auto;padding:0;border:0;background:transparent;color:var(--text);font-family:inherit;outline:none;box-shadow:none}
+  .date-sep{color:var(--muted);font-size:12px}
+
+  .task-list{margin-bottom:16px}
+  .task-day{margin:26px 0 6px 10px;font-size:14px;font-weight:500;color:var(--muted)}
+  .task{
+    display:grid;grid-template-columns:72px minmax(0,1fr) 172px auto;gap:0 18px;align-items:center;
+    padding:10px;border-radius:20px;cursor:pointer;transition:background .15s
+  }
+  .task:hover{background:rgba(255,240,228,.035)}
+  .task.is-open{align-items:start;margin:6px 0;background:rgba(255,240,228,.055)}
+
+  .task-thumb{
+    position:relative;display:grid;place-items:center;width:72px;height:72px;padding:0;overflow:hidden;
+    border:0;border-radius:14px;background:rgba(255,240,228,.05);color:#7d6b60;box-shadow:none
+  }
+  button.task-thumb:hover{background:rgba(255,240,228,.1)}
+  .task-thumb svg{width:20px;height:20px}
+  .task-thumb:has(.play-icon) svg{display:none}
+  .task-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}
+  button.task-thumb:hover img{transform:scale(1.05)}
+  .task-thumb .play-icon{
+    position:absolute;display:grid;place-items:center;width:26px;height:26px;padding-left:2px;border-radius:50%;
+    background:rgba(11,7,6,.72);color:#fff;font-size:10px
+  }
+  .task.is-processing .task-thumb{color:var(--live);background:radial-gradient(circle at 50% 110%,rgba(242,137,74,.4),rgba(242,137,74,.06) 75%);box-shadow:inset 0 0 0 1px rgba(242,137,74,.55)}
+
+  .task-main{min-width:0;max-width:92ch}
+  .task .studio-prompt{font-size:14px}
+  .task-err{margin-top:3px;color:#f3a496;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+  .task-meta{margin-top:4px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .task.is-open :is(.studio-prompt,.task-err){display:block;white-space:pre-line;overflow:visible}
+
+  .task-state,.task-acts{min-height:72px;display:flex;align-items:center;align-content:center}
+  .task-state{flex-wrap:wrap;gap:4px 8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .task-span{margin-left:auto}
+  .task-state .job-bar{flex:1 0 100%;margin-top:2px}
+  .is-succeeded .led{background:var(--ok)}
+  .is-failed .led{background:var(--bad)}
+  .is-failed .task-state{color:#f3a496}
+  .is-processing .led{background:var(--live)}
+  .is-processing .task-state{color:var(--live)}
+
+  .task-acts{gap:4px}
+  .task-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
+  .task-acts .tile-ic-btn:hover{background:rgba(255,240,228,.1)}
+  .task-acts svg{width:16px;height:16px;transition:transform .15s}
+  .task.is-open [data-task-act=toggle] svg{transform:rotate(180deg)}
+  .task-acts [data-task-act=delete]:hover{color:var(--bad)}
+  @media (hover:hover){
+    .task-acts [data-task-act=delete]{opacity:0}
+    .task:is(:hover,:focus-within,.is-open) [data-task-act=delete]{opacity:1}
+  }
+
+  .task-detail{grid-column:2/-1;display:none;flex-wrap:wrap;gap:12px 36px;margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line);cursor:auto}
+  .task.is-open .task-detail{display:flex}
+  .task-detail dt{margin-bottom:2px;font-size:12px;color:var(--muted)}
+  .task-detail dd{margin:0;font-size:13px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+  @media (max-width:768px){
+    #tab-tasks .page-head{flex-wrap:wrap;gap:6px 14px}
+    #tab-tasks .page-head>div:first-child{display:contents}
+    #tab-tasks .page-sub{order:1;flex:1 0 100%;margin:0}
+    .page-acts button{padding:8px 13px}
+    .task-states{margin-inline:-12px;padding-inline:12px}
+    .search-box{flex-basis:100%;max-width:none}
+    .filter-bar .filter-sel{flex:1 1 130px}
+    .date-range{order:1;flex:1 0 100%;justify-content:space-around}
+    .filter-bar button{order:2}
+    .task{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 12px;padding:10px 6px;align-items:start}
+    .task-thumb{grid-row:1/3;width:64px;height:64px}
+    .task-main{grid-column:2/-1}
+    .task-state,.task-acts{min-height:34px}
+    .task-span{margin-left:0}
+    .task-detail{grid-column:1/-1;gap:12px 28px}
   }
 
   /* ---------- 移动端 / 窄屏适配 ---------- */
@@ -1522,111 +1604,57 @@
   <!-- ==================== 任务记录 ==================== -->
   <section class="tab" id="tab-tasks">
     <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      </div>
       <div>
         <h1>任务记录</h1>
         <p class="page-sub">查看图片与视频生成任务的执行状态、耗时与结果。</p>
       </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat b">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">总任务数</div><div class="v" id="tTotal">0</div></div>
-      </div>
-      <div class="stat g">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">已完成</div><div class="v" id="tDone">0</div></div>
-      </div>
-      <div class="stat c">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">处理中</div><div class="v" id="tRun">0</div></div>
-      </div>
-      <div class="stat y">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">排队中</div><div class="v" id="tQueue">0</div></div>
-      </div>
-      <div class="stat r">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">失败</div><div class="v" id="tFail">0</div></div>
+      <div class="page-acts">
+        <button type="button" class="ghost" onclick="loadTasks()">刷新</button>
+        <button type="button" class="ghost" onclick="clearTasks()">清空全部</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-bar">
-        <div class="card-bar-left">
-          <h3 style="margin:0">
-            <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            生成任务记录 <span class="tag" id="taskCount">0</span>
-          </h3>
-        </div>
-        <div class="card-bar-right">
-          <button class="ghost mini act-btn" onclick="loadTasks()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            <span>刷新</span>
-          </button>
-          <button class="danger mini" onclick="clearTasks()">清空全部</button>
-        </div>
+    <div class="task-states" id="taskStates" role="group" aria-label="按状态筛选">
+      <button type="button" class="chip" data-task-status="" aria-pressed="true"><span>全部</span><b id="tTotal">0</b></button>
+      <button type="button" class="chip" data-task-status="processing" aria-pressed="false"><span>生成中</span><b id="tRun">0</b></button>
+      <button type="button" class="chip" data-task-status="queued" aria-pressed="false"><span>排队中</span><b id="tQueue">0</b></button>
+      <button type="button" class="chip" data-task-status="succeeded" aria-pressed="false"><span>已完成</span><b id="tDone">0</b></button>
+      <button type="button" class="chip" data-task-status="failed" aria-pressed="false"><span>失败</span><b id="tFail">0</b></button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="taskSearch" placeholder="搜索任务 ID、提示词…" oninput="onTaskFilterChange()">
       </div>
-      <div class="hint">生视频是异步任务，状态会从 queued → processing → succeeded / failed。</div>
-
-      <div class="filter-bar">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="taskSearch" placeholder="搜索任务 ID、提示词…" oninput="onTaskFilterChange()">
-        </div>
-        <select id="taskStatusFilter" class="filter-sel" onchange="onTaskFilterChange()" aria-label="按状态筛选">
-          <option value="">状态：全部</option>
-          <option value="succeeded">已完成</option>
-          <option value="processing">处理中</option>
-          <option value="queued">排队中</option>
-          <option value="failed">失败</option>
-        </select>
-        <select id="taskKindFilter" class="filter-sel" onchange="onTaskFilterChange()" aria-label="按类型筛选">
-          <option value="">类型：全部</option>
-          <option value="video">视频</option>
-          <option value="image">图片</option>
-        </select>
-        <div class="date-range">
-          <input type="date" id="taskDateFrom" onchange="onTaskFilterChange()" aria-label="开始日期">
-          <span class="date-sep">—</span>
-          <input type="date" id="taskDateTo" onchange="onTaskFilterChange()" aria-label="结束日期">
-        </div>
-        <button type="button" class="ghost mini" id="taskFilterReset" style="display:none" onclick="resetTaskFilters()">重置</button>
+      <select id="taskKindFilter" class="filter-sel" onchange="onTaskFilterChange()" aria-label="按类型筛选">
+        <option value="">类型：全部</option>
+        <option value="video">视频</option>
+        <option value="image">图片</option>
+      </select>
+      <div class="date-range">
+        <input type="date" id="taskDateFrom" onchange="onTaskFilterChange()" aria-label="开始日期">
+        <span class="date-sep">—</span>
+        <input type="date" id="taskDateTo" onchange="onTaskFilterChange()" aria-label="结束日期">
       </div>
+      <select id="taskSort" class="filter-sel" onchange="onTaskFilterChange()" aria-label="排序">
+        <option value="desc">最新在前</option>
+        <option value="asc">最早在前</option>
+      </select>
+      <button type="button" class="ghost" id="taskFilterReset" hidden onclick="resetTaskFilters()">重置</button>
+    </div>
 
-      <div class="tblwrap"><table>
-        <thead><tr>
-          <th>任务 ID</th><th>类型</th><th>提示词</th><th>状态</th>
-          <th>耗时</th>
-          <th><button type="button" class="th-sort" id="taskSortBtn" onclick="toggleTaskSort()">创建时间 <span id="taskSortArrow">↓</span></button></th>
-          <th>结果 / 错误</th><th>操作</th>
-        </tr></thead>
-        <tbody id="taskBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
-      </table></div>
+    <div class="task-list" id="taskBody"><div class="empty">加载中…</div></div>
 
-      <div class="pager-bar" id="taskPager">
-        <div class="pager-info" id="taskPagerInfo">共 0 条任务</div>
-        <div class="pager-ctrl">
-          <div class="pager-btns" id="taskPagerBtns"></div>
-          <select id="taskPageSize" class="filter-sel pager-size" onchange="onTaskPageSizeChange()" aria-label="每页条数">
-            <option value="10">10 条/页</option>
-            <option value="20" selected>20 条/页</option>
-            <option value="50">50 条/页</option>
-          </select>
-        </div>
+    <div class="pager-bar" id="taskPager">
+      <div class="pager-info" id="taskPagerInfo">共 0 条任务</div>
+      <div class="pager-ctrl">
+        <div class="pager-btns" id="taskPagerBtns"></div>
+        <select id="taskPageSize" class="filter-sel pager-size" onchange="onTaskPageSizeChange()" aria-label="每页条数">
+          <option value="10">10 条/页</option>
+          <option value="20" selected>20 条/页</option>
+          <option value="50">50 条/页</option>
+        </select>
       </div>
     </div>
   </section>
@@ -2694,11 +2722,7 @@ const I18N_VI_UI = {
 
   /* 任务记录 */
   "查看图片与视频生成任务的执行状态、耗时与结果。": "Xem trạng thái, thời gian và kết quả của các tác vụ tạo ảnh và video.",
-  "生成任务记录": "Lịch sử tạo",
-  "生视频是异步任务，状态会从 queued → processing → succeeded / failed。": "Video được tạo ở nền, trạng thái đi từ Đang chờ → Đang chạy → Đã xong / Thất bại.",
-  "总任务数": "Tổng tác vụ",
   "已完成": "Đã xong",
-  "处理中": "Đang chạy",
   "排队中": "Đang chờ",
   "失败": "Thất bại",
   "搜索任务 ID、提示词…": "Tìm theo ID hoặc prompt…",
@@ -2706,20 +2730,23 @@ const I18N_VI_UI = {
   "按类型筛选": "Lọc theo loại",
   "开始日期": "Từ ngày",
   "结束日期": "Đến ngày",
-  "状态：全部": "Trạng thái: Tất cả",
   "类型：全部": "Loại: Tất cả",
   "重置": "Đặt lại",
   "清空全部": "Xóa tất cả",
   "任务 ID": "ID tác vụ",
-  "类型": "Loại",
   "提示词": "Prompt",
   "耗时": "Thời gian",
   "创建时间": "Tạo lúc",
-  "结果 / 错误": "Kết quả / Lỗi",
   "没有符合筛选条件的任务": "Không có tác vụ nào khớp bộ lọc",
+  "结果": "Kết quả",
+  "详情": "Chi tiết",
+  "排序": "Sắp xếp",
+  "今天": "Hôm nay",
+  "昨天": "Hôm qua",
+  "最新在前": "Mới nhất trước",
+  "最早在前": "Cũ nhất trước",
   "暂无任务记录": "Chưa có tác vụ nào",
   "查看结果 ↗": "Xem kết quả ↗",
-  "查看结果": "Xem kết quả",
   "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Xóa toàn bộ lịch sử tác vụ? (File đã tạo không bị xóa)",
   "每页条数": "Số dòng mỗi trang",
   "每页数量": "Số file mỗi trang",
@@ -3262,16 +3289,25 @@ const I18N_EN = {
   "● 推荐 · 零命令行 · 全平台": "● Recommended · No command line · All platforms",
   "去「方式三」粘贴导入 →": "Go to Option 3 to paste & import →",
   "查看图片与视频生成任务的执行状态、耗时与结果。": "Inspect status, duration, and results for image and video generation tasks.",
-  "总任务数": "Total tasks",
   "已完成": "Succeeded",
-  "处理中": "Processing",
   "排队中": "Queued",
   "失败": "Failed",
   "搜索任务 ID、提示词…": "Search task ID, prompt…",
-  "状态：全部": "Status: All",
   "类型：全部": "Type: All",
   "重置": "Reset",
   "没有符合筛选条件的任务": "No tasks match the current filters",
+  "结果": "Result",
+  "详情": "Details",
+  "排序": "Sort",
+  "今天": "Today",
+  "昨天": "Yesterday",
+  "最新在前": "Newest first",
+  "最早在前": "Oldest first",
+  "按状态筛选": "Filter by status",
+  "按类型筛选": "Filter by type",
+  "开始日期": "From date",
+  "结束日期": "To date",
+  "每页条数": "Rows per page",
   "10 条/页": "10 / page",
   "20 条/页": "20 / page",
   "50 条/页": "50 / page",
@@ -3351,16 +3387,12 @@ const I18N_EN = {
   "网关令牌": "Gateway token",
   "约 2 天": "~2 days",
   "设备标识（匿名访客也有，不是登录凭证）": "Device ID (anonymous visitors have it too; not a login credential)",
-  "生成任务记录": "Generation tasks",
-  "生视频是异步任务，状态会从 queued → processing → succeeded / failed。": "Video generation is asynchronous; status goes queued → processing → succeeded / failed.",
   "刷新": "Refresh",
   "清空全部": "Clear all",
   "任务 ID": "Task ID",
-  "类型": "Type",
   "提示词": "Prompt",
   "耗时": "Duration",
   "创建时间": "Created",
-  "结果 / 错误": "Result / Error",
   "所有已生成并落盘的图片 / 视频，可直接下载或把链接给下游项目使用。": "All generated images / videos saved on disk. Download them directly or give the links to downstream projects.",
   "全选": "Select all",
   "删除选中 (": "Delete selected (",
@@ -3508,7 +3540,6 @@ const I18N_EN = {
   "粘贴该账号最新的 Cookie 字符串：": "Paste the latest cookie string for this account:",
   "已删除": "Deleted",
   "暂无任务记录": "No tasks yet",
-  "查看结果": "View result",
   "视频": "Video",
   "图片": "Image",
   "删": "Del",
@@ -4032,6 +4063,11 @@ function fmtTime(ts){
   const d = new Date(ts * 1000);
   const p = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+/* 42 -> "42s"，222 -> "3m 42s" */
+function fmtSpan(seconds){
+  const s = Math.max(0, Math.round(seconds));
+  return s < 60 ? s + 's' : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
 }
 function ago(ts){
   if (!ts) return '从未';
@@ -4585,11 +4621,17 @@ async function delAcc(id, label){
 
 /* ================= 任务记录 ================= */
 let allTasks = [];
-const TASK_STATUS_VI = LANG === 'vi'
-  ? { queued: 'Đang chờ', processing: 'Đang chạy', succeeded: 'Đã xong', failed: 'Thất bại' } : {};
+let taskStatus = '';              // 状态筛选，空为全部
 let taskPage = 1;
 let taskPageSize = 20;
-let taskSortDesc = true;
+const taskOpen = new Set();       // 已展开详情的任务，刷新列表后保持展开
+const TASK_STATES = {processing: '生成中', queued: '排队中', succeeded: '已完成', failed: '失败'};
+const TASK_ICONS = {
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  video: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  more: '<path d="M6 9l6 6 6-6"/>',
+  del: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+};
 
 function _normTaskStatus(st){
   if (st === 'completed' || st === 'succeeded') return 'succeeded';
@@ -4608,27 +4650,26 @@ function updateTaskStats(ts){
     else if (s === 'queued') queue++;
     else if (s === 'failed') fail++;
   }
-  if ($('tTotal')) $('tTotal').textContent = ts.length;
-  if ($('tDone'))  $('tDone').textContent  = done;
-  if ($('tRun'))   $('tRun').textContent   = run;
-  if ($('tQueue')) $('tQueue').textContent = queue;
-  if ($('tFail'))  $('tFail').textContent  = fail;
+  $('tTotal').textContent = ts.length;
+  $('tDone').textContent = done;
+  $('tRun').textContent = run;
+  $('tQueue').textContent = queue;
+  $('tFail').textContent = fail;
 }
 
 function getFilteredTasks(){
   const q = ($('taskSearch')?.value || '').trim().toLowerCase();
-  const st = $('taskStatusFilter')?.value || '';
   const kind = $('taskKindFilter')?.value || '';
   const dFrom = $('taskDateFrom')?.value || '';
   const dTo = $('taskDateTo')?.value || '';
   const fromTs = dFrom ? new Date(dFrom + 'T00:00:00').getTime() / 1000 : 0;
   const toTs = dTo ? new Date(dTo + 'T23:59:59').getTime() / 1000 : 0;
 
-  const hasFilter = !!(q || st || kind || dFrom || dTo);
-  if ($('taskFilterReset')) $('taskFilterReset').style.display = hasFilter ? '' : 'none';
+  const hasFilter = !!(q || taskStatus || kind || dFrom || dTo);
+  $('taskFilterReset').hidden = !hasFilter;
 
   const list = allTasks.filter(item => {
-    if (st && _normTaskStatus(item.status) !== st) return false;
+    if (taskStatus && _normTaskStatus(item.status) !== taskStatus) return false;
     if (kind && (item.kind || '') !== kind) return false;
     if (fromTs && (item.created_at || 0) < fromTs) return false;
     if (toTs && (item.created_at || 0) > toTs) return false;
@@ -4639,10 +4680,8 @@ function getFilteredTasks(){
     return true;
   });
 
-  list.sort((a, b) => {
-    const da = a.created_at || 0, db = b.created_at || 0;
-    return taskSortDesc ? (db - da) : (da - db);
-  });
+  const dir = $('taskSort').value === 'asc' ? 1 : -1;
+  list.sort((a, b) => dir * ((a.created_at || 0) - (b.created_at || 0)));
   return { list, hasFilter };
 }
 
@@ -4654,7 +4693,6 @@ function renderTasks(){
   const start = (taskPage - 1) * taskPageSize;
   const slice = list.slice(start, start + taskPageSize);
 
-  if ($('taskSortArrow')) $('taskSortArrow').textContent = taskSortDesc ? '↓' : '↑';
   if ($('taskPagerInfo')){
     $('taskPagerInfo').textContent = hasFilter
       ? (LANG === 'en' ? `Showing ${total} of ${allTasks.length} tasks` : `筛选出 ${total} / ${allTasks.length} 条任务`)
@@ -4662,7 +4700,8 @@ function renderTasks(){
   }
 
   // Render pagination buttons
-  if ($('taskPagerBtns')){
+  if (pages === 1) $('taskPagerBtns').innerHTML = '';
+  else {
     const btns = [];
     btns.push(`<button type="button" class="pg-btn" ${taskPage <= 1 ? 'disabled' : ''} onclick="goTaskPage(${taskPage - 1})" aria-label="上一页">‹</button>`);
     const winStart = Math.max(1, Math.min(taskPage - 2, pages - 4));
@@ -4676,54 +4715,117 @@ function renderTasks(){
     $('taskPagerBtns').innerHTML = btns.join('');
   }
 
-  if (!allTasks.length){
-    $('taskBody').innerHTML = '<tr><td colspan="8" class="empty">暂无任务记录</td></tr>';
-    return;
-  }
-  if (!slice.length){
-    $('taskBody').innerHTML = '<tr><td colspan="8" class="empty">没有符合筛选条件的任务</td></tr>';
-    return;
-  }
+  document.querySelectorAll('[data-task-status]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taskStatus === taskStatus));
 
-  $('taskBody').innerHTML = slice.map(item => {
-    const norm = _normTaskStatus(item.status);
-    const cls = norm === 'succeeded' ? 'ok' : norm === 'failed' ? 'bad'
-              : norm === 'processing' ? 'info' : 'warn';
-    const accountLabel = accounts.find(a => a.id === item.account)?.label;
-    const accountText = accountLabel ? accountLabel + ' (' + item.account + ')' : item.account;
-    let out = '—';
-    if (item.result && item.result.url){
-      out = `<a class="task-res-link" href="${esc(item.result.url)}" target="_blank">查看结果 ↗</a>${item.result.bytes ? ` <span class="mono">${fmtBytes(item.result.bytes)}</span>` : ''}`;
-    } else if (item.error){
-      out = `<span class="task-err" title="${esc(item.error)}" data-mt>${esc(item.error)}</span>`;
-    }
-    const kindBadge = item.kind === 'video'
-      ? '<span class="badge info">视频</span>'
-      : '<span class="badge purple">图片</span>';
-    return `<tr>
-      <td class="mono"><b style="color:var(--text)">${esc(item.id)}</b>${item.account ? `<br><small>${esc(accountText)} · #${item.attempt || 1}</small>` : ''}</td>
-      <td>${kindBadge}</td>
-      <td><span class="ellip" title="${esc(item.prompt)}">${esc(item.prompt)}</span></td>
-      <td><span class="badge ${cls}">${esc(TASK_STATUS_VI[norm] || item.status)}</span></td>
-      <td class="mono">${taskDuration(item)}</td>
-      <td class="mono">${fmtTime(item.created_at)}</td>
-      <td>${out}</td>
-      <td><button class="danger mini icon-btn" onclick="delTask('${item.id}')" title="删除" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button></td>
-    </tr>`;
-  }).join('');
+  // 每天第一条任务前面插入日期标题，和任务一起按 id 复用
+  const rows = [];
+  let day = '';
+  for (const task of slice){
+    const label = taskDay(task.created_at);
+    if (label !== day) rows.push({id: 'day:' + label, day: label});
+    day = label;
+    rows.push(task);
+  }
+  stSync($('taskBody'), rows, row => row.day ? taskDayHead(row.day) : taskRow(row),
+    allTasks.length ? '没有符合筛选条件的任务' : '暂无任务记录');
+  // 生成中的任务，详情里的耗时跟着刷新
+  slice.filter(isRunning).forEach(task => {
+    const cell = $('taskBody').querySelector(`[data-st-task="${CSS.escape(task.id)}"] [data-task-time]`);
+    if (cell) cell.innerHTML = taskDuration(task);
+  });
 }
+
+function taskDay(ts){
+  const day = fmtTime(ts).slice(0, 10), now = Date.now() / 1000;
+  if (day === fmtTime(now).slice(0, 10)) return '今天';
+  if (day === fmtTime(now - 86400).slice(0, 10)) return '昨天';
+  return new Date(ts * 1000).toLocaleDateString(LANG, {day: 'numeric', month: 'long', year: 'numeric'});
+}
+function taskDayHead(label){
+  const el = document.createElement('h2');
+  el.className = 'task-day';
+  el.textContent = label;
+  if (!['今天', '昨天'].includes(label)) el.dataset.noI18n = '';
+  return el;
+}
+
+const taskIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_ICONS[name]}</svg>`;
+
+function taskRow(task){
+  const status = _normTaskStatus(task.status), isVideo = task.kind === 'video';
+  const media = status === 'succeeded' ? stMediaOf(task) : null;
+  const label = accounts.find(a => a.id === task.account)?.label;
+  const icon = taskIcon(isVideo ? 'video' : 'image'), tip = isVideo ? '播放视频' : '打开';
+  const total = task.total_elapsed ?? task.elapsed;
+  const el = document.createElement('article');
+  el.className = 'task is-' + status;
+  el.innerHTML = `
+    ${media ? `<button type="button" class="task-thumb" data-task-act="open" title="${tip}" aria-label="${tip}">${icon}
+      <img src="${esc(media.url + (isVideo ? '/thumbnail' : ''))}" loading="lazy" decoding="async" alt="" onerror="taskNoThumb(this, ${isVideo})">
+      ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>`
+      : `<div class="task-thumb">${icon}</div>`}
+    <div class="task-main">
+      <div class="studio-prompt" data-no-i18n>${esc(task.prompt)}</div>
+      ${task.error ? `<div class="task-err" data-mt>${esc(task.error)}</div>` : ''}
+      <div class="task-meta"><span>${isVideo ? '视频' : '图片'}</span>${[task.size, label, fmtTime(task.created_at).slice(11, 16)]
+        .filter(Boolean).map(text => ` · <span data-no-i18n>${esc(text)}</span>`).join('')}</div>
+    </div>
+    <div class="task-state">
+      <span class="led"></span><span>${TASK_STATES[status] || esc(task.status)}</span>
+      <span class="task-span"${isRunning(task) ? ' data-st-elapsed' : ''}>${!isRunning(task) && total ? fmtSpan(total) : ''}</span>
+      ${status === 'processing' ? '<div class="job-bar"></div>' : ''}
+    </div>
+    <div class="task-acts">
+      <button type="button" class="tile-ic-btn" data-task-act="delete" title="删除" aria-label="删除">${taskIcon('del')}</button>
+      <button type="button" class="tile-ic-btn" data-task-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
+    </div>
+    <dl class="task-detail">
+      <div><dt>任务 ID</dt><dd class="mono" data-no-i18n>${esc(task.id)}</dd></div>
+      ${task.account ? `<div><dt>账号</dt><dd data-no-i18n>${esc(label ? `${label} (${task.account})` : task.account)} · #${task.attempt || 1}</dd></div>` : ''}
+      <div><dt>创建时间</dt><dd>${fmtTime(task.created_at)}</dd></div>
+      <div><dt>耗时</dt><dd data-task-time>${taskDuration(task)}</dd></div>
+      ${media ? `<div><dt>结果</dt><dd><a href="${esc(media.url)}" target="_blank">查看结果 ↗</a>${task.result?.bytes ? ' ' + fmtBytes(task.result.bytes) : ''}</dd></div>` : ''}
+    </dl>`;
+  taskShow(el, taskOpen.has(task.id));
+  return el;
+}
+function taskShow(el, open){
+  el.classList.toggle('is-open', open);
+  el.querySelector('[data-task-act=toggle]').setAttribute('aria-expanded', open);
+}
+/* 图片文件已删除时不能再打开；视频只是没有封面，仍可播放 */
+function taskNoThumb(img, isVideo){
+  const btn = img.parentElement;
+  img.remove();
+  if (isVideo) return;
+  btn.disabled = true;
+  btn.title = '文件不存在或已被删除';
+}
+
+$('taskBody').addEventListener('click', e => {
+  const el = e.target.closest('.task'), task = el && allTasks.find(x => x.id === el.dataset.stTask);
+  if (!task) return;
+  const act = e.target.closest('[data-task-act]')?.dataset.taskAct;
+  if (act === 'open') return showMediaPreview(stMediaOf(task));
+  if (act === 'delete') return delTask(task.id);
+  // 点整行也能展开；选中文字、点链接时不收起
+  if (!act && (e.target.closest('a,.task-detail') || !getSelection().isCollapsed)) return;
+  if (!taskOpen.delete(task.id)) taskOpen.add(task.id);
+  taskShow(el, taskOpen.has(task.id));
+});
+$('taskStates').addEventListener('click', e => {
+  const btn = e.target.closest('[data-task-status]');
+  if (!btn) return;
+  taskStatus = btn.dataset.taskStatus;
+  onTaskFilterChange();
+});
 
 function onTaskFilterChange(){ taskPage = 1; renderTasks(); }
 function resetTaskFilters(){
-  if ($('taskSearch')) $('taskSearch').value = '';
-  if ($('taskStatusFilter')) $('taskStatusFilter').value = '';
-  if ($('taskKindFilter')) $('taskKindFilter').value = '';
-  if ($('taskDateFrom')) $('taskDateFrom').value = '';
-  if ($('taskDateTo')) $('taskDateTo').value = '';
-  taskPage = 1;
-  renderTasks();
+  for (const id of ['taskSearch', 'taskKindFilter', 'taskDateFrom', 'taskDateTo']) $(id).value = '';
+  taskStatus = '';
+  onTaskFilterChange();
 }
-function toggleTaskSort(){ taskSortDesc = !taskSortDesc; taskPage = 1; renderTasks(); }
 function goTaskPage(p){ taskPage = Math.max(1, p); renderTasks(); }
 function onTaskPageSizeChange(){
   taskPageSize = Number($('taskPageSize')?.value) || 20;
@@ -4735,11 +4837,11 @@ async function loadTasks(){
   try{
     const d = await api('/admin/tasks?limit=200');
     allTasks = d.tasks || [];
-    $('taskCount').textContent = allTasks.length;
     updateTaskStats(allTasks);
+    setRunning(allTasks);
     renderTasks();
   }catch(e){
-    $('taskBody').innerHTML = `<tr><td colspan="8" class="empty">加载失败：${esc(e.message)}</td></tr>`;
+    $('taskBody').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
   }
 }
 async function delTask(id){
@@ -4753,6 +4855,10 @@ async function clearTasks(){
     toast(`已清空 ${r.removed} 条记录`, 'ok'); loadTasks();
   }catch(e){ toast('清空失败：' + e.message, 'bad'); }
 }
+
+setInterval(() => {
+  if ($('tab-tasks').classList.contains('active') && !document.hidden && allTasks.some(isRunning)) loadTasks();
+}, 3000);
 
 /* ================= 媒体库 ================= */
 let _allMedia = [];
@@ -5243,7 +5349,7 @@ function stSync(box, tasks, make, empty){
   if (!tasks.length){ box.innerHTML = `<div class="empty">${empty}</div>`; return; }
   const old = new Map([...box.children].map(el => [el.dataset.stTask, el]));
   tasks.forEach((task, i) => {
-    const sig = JSON.stringify([task.status, task.url, task.error]);
+    const sig = JSON.stringify([task.status, task.url, task.error, task.account]);
     let el = old.get(task.id);
     if (el && el.stSig === sig) old.delete(task.id);
     else {
@@ -5253,7 +5359,7 @@ function stSync(box, tasks, make, empty){
     }
     if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
     const elapsed = el.querySelector('[data-st-elapsed]');
-    if (elapsed) elapsed.textContent = Math.max(0, Math.floor(Date.now() / 1000 - task.created_at)) + 's';
+    if (elapsed) elapsed.textContent = fmtSpan(Date.now() / 1000 - task.created_at);
   });
   old.forEach(el => el.remove());
 }
@@ -6058,7 +6164,7 @@ function cvFit(nodes = cvDoc.nodes){
 function cvTick(){
   for (const [id, {el}] of cvEls){
     const box = el.querySelector('[data-cv-elapsed]');
-    if (box) box.textContent = Math.max(0, Math.floor((Date.now() - cvRuns[id].started) / 1000)) + 's';
+    if (box) box.textContent = fmtSpan((Date.now() - cvRuns[id].started) / 1000);
   }
 }
 
@@ -6626,7 +6732,8 @@ function taskDuration(task) {
   const total = task.total_elapsed ?? Math.max(0, Date.now()/1000 - task.created_at);
   const queue = task.status === 'queued' ? total : task.queue_elapsed || 0;
   const generation = task.elapsed ?? (task.status === 'processing' ? Math.max(0, total - queue) : 0);
-  return `${LANG === 'en' ? 'Queue' : '排队'} ${queue.toFixed(1)}s<br>${LANG === 'en' ? 'Generate' : '生成'} ${generation.toFixed(1)}s<br>${LANG === 'en' ? 'Total' : '总计'} ${total.toFixed(1)}s`;
+  return [[LANG === 'en' ? 'Queue' : '排队', queue], [LANG === 'en' ? 'Generate' : '生成', generation], [LANG === 'en' ? 'Total' : '总计', total]]
+    .map(([name, seconds]) => `<span>${name} ${seconds.toFixed(1)}s</span>`).join(' · ');
 }
 
 

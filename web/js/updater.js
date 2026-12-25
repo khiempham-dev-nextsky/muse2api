@@ -18,7 +18,8 @@ function taskDuration(task) {
   const total = task.total_elapsed ?? Math.max(0, Date.now()/1000 - task.created_at);
   const queue = task.status === 'queued' ? total : task.queue_elapsed || 0;
   const generation = task.elapsed ?? (task.status === 'processing' ? Math.max(0, total - queue) : 0);
-  return `${LANG === 'en' ? 'Queue' : '排队'} ${queue.toFixed(1)}s<br>${LANG === 'en' ? 'Generate' : '生成'} ${generation.toFixed(1)}s<br>${LANG === 'en' ? 'Total' : '总计'} ${total.toFixed(1)}s`;
+  return [[LANG === 'en' ? 'Queue' : '排队', queue], [LANG === 'en' ? 'Generate' : '生成', generation], [LANG === 'en' ? 'Total' : '总计', total]]
+    .map(([name, seconds]) => `<span>${name} ${seconds.toFixed(1)}s</span>`).join(' · ');
 }
 
 

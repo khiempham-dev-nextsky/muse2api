@@ -65,3 +65,7 @@ Thumbs.db
 
 # Independent generation queue settings
 data/generation-queue.json
+
+# Canvas planning model settings, including API keys
+data/planner.json
+data/.planner-*

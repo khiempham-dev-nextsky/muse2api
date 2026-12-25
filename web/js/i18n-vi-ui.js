@@ -2,6 +2,32 @@
  * 报错的译文在 i18n-vi.js。新增中文文案时在此补上越南语；
  * tests/test_vietnamese_ui.py 会检查遗漏。缺少的文案会回退到英文。 */
 const I18N_VI_UI = {
+  "描述想法，自动搭好节点": "Mô tả ý tưởng, tự dựng node",
+  "你想做什么？": "Bạn muốn làm gì?",
+  "例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频": "Ví dụ: từ ảnh đôi giày này làm 5 ảnh sản phẩm, trong đó 1 ảnh ngoài phố, cuối cùng là video 8 giây",
+  "添加照片": "Thêm ảnh",
+  "移除照片": "Bỏ ảnh này",
+  "更换模型": "Đổi model",
+  "正在规划节点": "Đang lên kịch bản",
+  "搭建节点": "Dựng node",
+  "全部生成": "Tạo tất cả",
+  "由 Muse 规划，不需要 API Key": "Muse lên kịch bản, không cần API Key",
+  "管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。": "Địa chỉ API, API Key, thời gian chờ của tác vụ và model lên kịch bản cho Canvas.",
+  "画布规划模型": "Model lên kịch bản cho Canvas",
+  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。": "Khi bạn mô tả ý tưởng trên Canvas, model này dựng node và viết prompt. Ảnh và video vẫn do Muse tạo.",
+  "使用哪个模型": "Dùng model nào",
+  "Muse（免费，不需要 Key）": "Muse (miễn phí, không cần key)",
+  "ChatGPT 或兼容 OpenAI 的服务": "ChatGPT hoặc dịch vụ tương thích OpenAI",
+  "删除 Key": "Xóa key",
+  "模型名称": "Tên model",
+  "Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。": "Key chỉ lưu trên máy chủ và không hiện lại. Đổi địa chỉ API thì phải nhập lại key. Nhà cung cấp tính tiền theo lượt dùng; gói ChatGPT Plus và Claude Pro không kèm API.",
+  "保存规划模型": "Lưu model",
+  "测试连接": "Thử kết nối",
+  "已保存，留空则继续使用": "Đã lưu, để trống để dùng tiếp",
+  "尚未填写": "Chưa nhập",
+  "规划模型已保存": "Đã lưu model lên kịch bản",
+  "API Key 已删除": "Đã xóa API Key",
+  "正在等待模型回复…": "Đang chờ model trả lời…",
   /* 顶栏与导航 */
   "muse2api · 账号池控制台": "muse2api · Quản lý tài khoản",
   "Muse 网页额度 · 反代 API": "Hạn mức web Muse · API trung gian",
@@ -435,7 +461,6 @@ const I18N_VI_UI = {
   "✓ 生成成功": "✓ Tạo thành công",
 
   /* 系统设置 */
-  "管理 API 接入地址、访问密钥与任务排队超时配置。": "Địa chỉ API, API Key và thời gian chờ của tác vụ.",
   "接入信息": "Thông tin kết nối",
   "下游项目填这两个值": "Dự án khác chỉ cần hai giá trị này",
   "把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。": "Điền hai mục dưới đây vào dự án của bạn là gọi được. BASE URL là phần đầu của địa chỉ API.",
@@ -583,6 +608,10 @@ const I18N_VI_HTML = {
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
+  ["还差 (\\d+) 张照片，补上后就能全部生成", "Còn thiếu $1 ảnh, thêm vào ô trống để tạo tất cả"],
+  ["有 (\\d+) 个节点待生成", "$1 node đang chờ tạo"],
+  ["由 (.*) 规划，描述和照片会发送到 (.*)", "$1 lên kịch bản. Mô tả và ảnh sẽ được gửi tới $2"],
+  ["✓ 连接成功，用时 (.*) 秒", "✓ Kết nối được, mất $1 giây"],
   ["(\\d+) 秒前", "$1 giây trước"],
   ["(\\d+) 分钟前", "$1 phút trước"],
   ["(\\d+) 小时前", "$1 giờ trước"],

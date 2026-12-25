@@ -10,6 +10,7 @@
     <div class="cv-empty" id="cvEmpty" hidden>
       <h1>用节点搭建你的创作流程</h1>
       <p>右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。</p>
+      <button type="button" class="cv-plan-open" data-cv-cmd="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg><span>描述想法，自动搭好节点</span></button>
       <div class="cv-templates" id="cvTemplates"></div>
       <div class="callout-warn studio-notice" id="cvNoAccount" hidden>
         <span>还没有可用的 Muse 账号，暂时无法生成。</span>
@@ -21,6 +22,7 @@
 
     <div class="cv-bar cv-side" role="toolbar" aria-label="添加内容">
       <button type="button" id="cvAdd" class="cv-add" title="添加节点" aria-label="添加节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="plan" title="描述想法，自动搭好节点" aria-label="描述想法，自动搭好节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg></button>
       <button type="button" data-cv-cmd="library" title="从媒体库选择" aria-label="从媒体库选择"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <button type="button" data-cv-cmd="clear" title="清空画布" aria-label="清空画布"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
     </div>
@@ -35,6 +37,34 @@
       <button type="button" data-cv-cmd="map" title="小地图" aria-label="小地图" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
       <button type="button" data-cv-cmd="fit" title="显示全部节点" aria-label="显示全部节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
+
+    <div class="cv-bar cv-all-bar" id="cvAllBar" role="status" hidden>
+      <span id="cvAllText"></span>
+      <button type="button" class="cv-all-run" id="cvAllRun">全部生成</button>
+    </div>
+
+    <dialog class="proxy-dialog cv-plan" id="cvPlanDialog" aria-labelledby="cvPlanTitle">
+      <form id="cvPlanForm">
+        <h2 id="cvPlanTitle">描述想法，自动搭好节点</h2>
+        <fieldset id="cvPlanFields">
+          <label for="cvPlanIdea">你想做什么？</label>
+          <textarea id="cvPlanIdea" rows="5" maxlength="4000" placeholder="例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频"></textarea>
+          <div class="cv-refs" id="cvPlanPhotos"></div>
+          <div class="cv-plan-add">
+            <button type="button" class="ghost mini" id="cvPlanUpload">添加照片</button>
+            <button type="button" class="ghost mini" id="cvPlanLibrary">从媒体库选择</button>
+            <input type="file" id="cvPlanFile" accept="image/*" multiple hidden>
+          </div>
+          <p class="hint cv-plan-model"><span id="cvPlanModel"></span> <button type="button" class="ghost mini" id="cvPlanChange">更换模型</button></p>
+        </fieldset>
+        <div class="planner-bad" id="cvPlanError" role="alert"></div>
+        <div class="proxy-actions">
+          <span class="cv-plan-busy" id="cvPlanBusy" role="status" hidden><span class="spin"></span><span>正在规划节点</span> <span class="mono" id="cvPlanTime" data-no-i18n></span></span>
+          <button type="button" class="ghost" onclick="$('cvPlanDialog').close()">取消</button>
+          <button type="submit" form="cvPlanForm" id="cvPlanGo">搭建节点</button>
+        </div>
+      </form>
+    </dialog>
 
     <div class="cv-menu" id="cvMenu" role="menu" hidden></div>
     <input type="file" id="cvFile" accept="image/*,video/*,audio/*" multiple hidden>

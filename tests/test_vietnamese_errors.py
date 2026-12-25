@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HAN = re.compile(r"[\u3400-\u9fff]")
-SERVER = ["app.py", "engine.py", "store.py", "proxy.py", "cdp.py"]
+SERVER = ["app.py", "engine.py", "store.py", "proxy.py", "cdp.py", "planner.py"]
 FIELDS = {"message", "detail", "error", "note", "last_error"}
 NOTE_CALLS = {"mark", "update_account"}
 SAMPLE = "42"

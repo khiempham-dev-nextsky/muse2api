@@ -53,11 +53,22 @@ def fake_generation(prompt, kind, timeout, on_progress=None, reference_images=No
 
 
 chats = []
+planning = threading.Event()
 
 
 def fake_chat(cookies, prompt, *_, **__):
     chats.append(prompt)
-    yield "A keeper climbs the stairs."
+    if "You plan image and video workflows" not in prompt:
+        yield "A keeper climbs the stairs."
+        return
+    assert planning.wait(20)
+    yield json.dumps({"name": "Lamp", "nodes": [
+        {"id": "photo", "type": "asset", "label": "Lamp <b>photo</b>", "photo": 1},
+        {"id": "room", "type": "asset", "label": "Photo of the room"},
+        {"id": "notes", "type": "text", "label": "Notes", "from": ["photo"], "text": "Brass lamp"},
+        {"id": "main", "type": "image", "label": "Main <img src=x onerror=alert(1)>", "from": ["photo", "notes"], "ratio": "3:4", "prompt": "Photo of @Image1"},
+        {"id": "placed", "type": "image", "label": "In the room", "from": ["main", "room"], "ratio": "4:3", "prompt": "Put @Image1 in @Image2"},
+        {"id": "clip", "type": "video", "label": "Clip", "from": ["placed"], "ratio": "16:9", "duration": 8, "prompt": "Slow push in on @Image1"}]})
 
 
 m._run_generation = fake_generation
@@ -411,11 +422,11 @@ try:
     shot("gallery")
     js("document.querySelector('.cv-all').click()")
     assert js("cvQueue.size") == 6 and js("document.querySelectorAll('.cv-state').length") == 7
-    assert js("document.querySelector('.cv-all')") is None
+    assert js("[...document.querySelectorAll('.cv-all')].every(b=>!b.offsetParent)")
     wait("cvDoc.nodes.slice(2).every(n=>cvRuns[n.id]?.versions.length===1)", 40)
     assert len(chats) == asked + 1 and len(calls) == before + 6
     assert all("A keeper climbs the stairs." in c["prompt"] and c["mimes"] == ["image/png"] for c in calls[before:])
-    assert js("document.querySelector('.cv-all')") is None and js("cvQueue.size") == 0
+    assert js("[...document.querySelectorAll('.cv-all')].every(b=>!b.offsetParent)") and js("cvQueue.size") == 0
     shot("gallery-done")
     js("CV_CMDS.clear()")
     use("角色多视角")
@@ -424,6 +435,114 @@ try:
     wait("cvRuns[cvDoc.nodes[1].id]?.error", 15)
     time.sleep(.5)
     assert len(calls) == before + 7 and js("cvQueue.size") == 0
+
+    # Every unfinished node has its own button; it does not open the panel, and earlier steps run first when needed.
+    js("CV_CMDS.clear()")
+    use("商品图集")
+    fill_photo()
+    js("cvFit()")
+    before, asked = len(calls), len(chats)
+    make = "[...document.querySelectorAll('.cv-make')].filter(b=>b.offsetParent)"
+    assert js(make + ".map(b=>b.textContent)") == ["Generate text"] + ["Generate image"] * 6
+    click(*center(node(3, ".cv-make")))
+    assert js("$('cvPanel').hidden") and js("cvSel") is None
+    wait("cvRuns[cvDoc.nodes[3].id]?.versions.length===1", 15)
+    assert (len(chats), len(calls)) == (asked + 1, before + 1), "only the notes and this picture"
+    assert "A keeper climbs the stairs." in calls[before]["prompt"]
+    assert js(make + ".length") == 5
+    shot("make-buttons")
+    js("cvDoc.nodes[4].prompt+=' FAIL';cvRender()")
+    click(*center(node(4, ".cv-make")))
+    wait("cvRuns[cvDoc.nodes[4].id]?.error", 15)
+    assert js("!!document.querySelector(%s)" % json.dumps(node(4, ".cv-make"))), "a failed step can be tried again"
+    js("CV_CMDS.clear();cvAddNode('image',cvCenter());cvNode(cvSel.id).prompt='A';cvChanged()")
+    assert js("$('cvAllBar').hidden"), "one node has its own button"
+    js("cvAddNode('image',cvCenter());cvNode(cvSel.id).prompt='B';cvChanged()")
+    assert js("[$('cvAllBar').hidden,$('cvAllText').textContent]") == [False, "2 nodes ready to generate"], "separate nodes count too"
+    js("CV_CMDS.clear();cvAddNode('image',cvCenter())")
+    assert js(make + ".length") == 0, "nothing to generate without a prompt"
+    field("prompt", "A red door")
+    assert js(make + ".length") == 1
+    js("CV_CMDS.clear();cvAddNode('text',cvCenter())")
+    field("prompt", "Write a line")
+    assert js(make + ".length") == 1
+    js("(()=>{const e=document.querySelector('[data-cv-text]');e.focus();e.value='My own line';e.dispatchEvent(new Event('input',{bubbles:true}));cvRender()})()")
+    assert js(make + ".length") == 0 and js("document.activeElement.matches('[data-cv-text]')")
+
+    # An idea and a photo become connected nodes; nothing is generated until the user asks for it.
+    js("cvAddFiles([],cvCenter());CV_CMDS.clear()")
+    before, asked = len(calls), len(chats)
+    js("document.querySelector('.cv-plan-open').click()")
+    wait("$('cvPlanDialog').open && planSettings && $('cvPlanModel').textContent")
+    assert js(han) == [], js(han)
+    js("$('cvPlanGo').click()")
+    wait("$('cvPlanError').textContent==='Describe your idea first'")
+    assert len(chats) == asked
+    js("$('cvPlanLibrary').click()")
+    wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
+    js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
+    js("$('cvPlanIdea').value='A lamp in my room, then a video'")
+    js("planAddFiles([new File(['x'],'song.mp3',{type:'audio/mpeg'})])")
+    wait("planPhotos.length===1 && $('cvPlanError').textContent.startsWith('Only images')")
+    shot("plan-dialog")
+    js("$('cvPlanGo').click()")
+    wait("!$('cvPlanBusy').hidden && $('cvPlanFields').disabled")
+    shot("plan-busy")
+    js("$('cvPlanDialog').close()")
+    planning.set()
+    wait("!planStop")
+    time.sleep(.5)
+    assert js("cvDoc.nodes.length") == 0, "a cancelled plan must not add nodes"
+    assert js("$('cvPlanIdea').value") == "A lamp in my room, then a video" and js("planPhotos.length") == 1
+    js("planOpen().then(()=>$('cvPlanGo').click())")
+    wait("!$('cvPlanDialog').open && cvDoc.nodes.length===6", 15)
+    time.sleep(.3)
+    shot("plan-built")
+    assert js("cvDoc.edges.length") == 6 and js("planPhotos.length") == 0 and js("$('cvPlanIdea').value") == ""
+    assert js("cvDoc.nodes.find(n=>n.label==='Lamp <b>photo</b>').media.kind") == "image"
+    assert js("cvDoc.nodes.find(n=>n.type==='text').text") == "Brass lamp"
+    assert js("document.querySelectorAll('#cvNodes b, #cvNodes img[src=x]').length") == 1, "labels must be shown as text"
+    assert js("$('cvAllText').textContent").startswith("1 photo(s) missing") and js("$('cvAllRun').disabled")
+    assert len(calls) == before, "planning must not generate"
+    js("cvEls.get(cvDoc.nodes.find(n=>n.label==='Photo of the room').id).el.querySelector('[data-cv-act=library]').click()")
+    wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
+    js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
+    wait("$('cvAllText').textContent==='3 nodes ready to generate' && !$('cvAllRun').disabled")
+    reload()
+    wait("!$('cvAllBar').hidden && $('cvAllText').textContent==='3 nodes ready to generate'")
+    shot("generate-all")
+    assert js(han) == [], js(han)
+    js("$('cvAllRun').click()")
+    assert js("$('cvAllBar').hidden")
+    wait("cvTodo(cvDoc.nodes.map(n=>n.id)).length===0 && cvQueue.size===0 && !Object.values(cvRuns).some(r=>r.busy)", 40)
+    assert js("$('cvAllBar').hidden")
+    assert [c["kind"] for c in calls[before:]] == ["image", "image", "video"]
+    assert "Brass lamp" in calls[before]["prompt"] and len(calls[before + 1]["mimes"]) == 2
+    js("cvStep(cvUndo,cvRedo)")
+    for width in (390, 1024):
+        viewport(width)
+        js("planOpen()")
+        wait("$('cvPlanDialog').open")
+        assert js("(()=>{const b=$('cvPlanDialog').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight})()"), width
+        js("$('cvPlanDialog').close()")
+
+    # The planning model is chosen in the settings; its key is never shown again.
+    viewport(1440)
+    js("goTab('settings')")
+    wait("!$('plannerProvider').disabled && $('plannerProvider').value==='muse' && $('plannerFields').hidden")
+    js("$('plannerProvider').value='claude';$('plannerProvider').dispatchEvent(new Event('change'))")
+    assert js("[$('plannerBase').value,$('plannerModel').value,$('plannerFields').hidden]") == ["https://api.anthropic.com", "claude-opus-5-6", False]
+    js("$('plannerBase').value='http://127.0.0.1:9';$('plannerKey').value='sk-canvas-fixture';$('plannerTest').click()")
+    wait("$('plannerResult').textContent.startsWith('Could not connect')")
+    js("$('plannerForm').requestSubmit()")
+    wait("$('plannerKey').value==='' && !$('plannerClear').hidden")
+    shot("planner-settings")
+    assert "sk-canvas-fixture" not in js("document.documentElement.outerHTML")
+    js("goTab('canvas');planOpen()")
+    wait("$('cvPlanModel').textContent==='Planned by claude-opus-5-6. Your description and photos are sent to 127.0.0.1:9'")
+    js("$('cvPlanIdea').value='x';$('cvPlanGo').click()")
+    wait("$('cvPlanError').textContent.startsWith('Could not connect')")
+    js("$('cvPlanDialog').close()")
     assert js("__errors") == [], js("__errors")
     print("PASS: canvas creates, connects, generates, undoes and restores nodes")
 finally:

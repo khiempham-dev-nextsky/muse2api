@@ -2,6 +2,21 @@
  * 界面文案的译文在 i18n-vi-ui.js。
  * 新增中文报错时在此补上译文；tests/test_vietnamese_errors.py 会检查遗漏。 */
 const I18N_VI = {
+  "接口地址无效，请填写以 http:// 或 https:// 开头的地址": "Địa chỉ API không hợp lệ. Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://.",
+  "请填写模型名称": "Hãy nhập tên model",
+  "API Key 格式不正确，请重新复制": "API Key có ký tự không hợp lệ. Hãy copy lại.",
+  "模型服务响应超时，请重试或换一个更快的模型": "Model trả lời quá lâu. Hãy thử lại hoặc chọn model nhanh hơn.",
+  "无法连接模型服务，请检查接口地址和网络": "Không kết nối được tới dịch vụ model. Hãy kiểm tra địa chỉ API và mạng.",
+  "模型服务拒绝了 API Key，请检查 Key 是否正确": "Dịch vụ model không nhận API Key này. Hãy kiểm tra lại key.",
+  "模型服务的额度不足或请求过于频繁，请检查余额或稍后重试": "Tài khoản bên dịch vụ model hết tiền hoặc gọi quá nhiều. Hãy kiểm tra số dư hoặc thử lại sau.",
+  "模型服务返回了无法识别的内容，请检查接口地址和接口类型": "Dịch vụ model trả về dữ liệu không đọc được. Hãy kiểm tra địa chỉ API và loại dịch vụ đã chọn.",
+  "模型拒绝了这个请求，请换一种说法": "Model từ chối yêu cầu này. Hãy mô tả theo cách khác.",
+  "模型的回复太长被截断了，请减少想要的图片或视频数量": "Câu trả lời của model quá dài nên bị cắt. Hãy giảm số ảnh hoặc video.",
+  "模型没有给出可用的方案，请把想法写得更具体，或换一个模型": "Model chưa đưa ra kịch bản dùng được. Hãy mô tả cụ thể hơn hoặc đổi model.",
+  "Muse 不需要测试连接": "Muse không cần thử kết nối",
+  "照片最多 10 张": "Tối đa 10 ảnh",
+  "这里只能添加图片，每张不超过 40 MB": "Chỗ này chỉ nhận ảnh, mỗi ảnh tối đa 40 MB",
+  "请先描述你的想法": "Hãy mô tả ý tưởng trước",
   "API key 无效或缺失 (需提供 x-api-key 或 Authorization: Bearer)": "Thiếu API key hoặc API key không đúng (cần gửi x-api-key hoặc Authorization: Bearer)",
   "API Key 未填写或填写错误": "Chưa nhập API Key hoặc API Key không đúng",
   "没有可用的生成账号，请检查账号池": "Không có tài khoản nào dùng được để tạo. Hãy kiểm tra danh sách tài khoản.",
@@ -170,6 +185,7 @@ const I18N_VI = {
 };
 /* 含变量的报错；放在前面的优先 */
 const I18N_VI_PATTERNS = ([
+  ["模型服务返回错误 \\(HTTP (\\d+)\\)：(.*)", "Dịch vụ model báo lỗi (HTTP $1): $2"],
   // 模型自己写的回复里能认出的地区限制：直接给出结论
   ["模型未生成媒体，仅返回文本: .*(?:(?:国家|地区)[^。！？\\n]{0,28}(?:不支持|不提供|不可用|暂不支持|未开放|无法使用)|地区(?:受限|限制)|(?:not (?:supported|available)|unavailable) in (?:your |this )?(?:country|region)).*", "Muse từ chối: tính năng này không dùng được ở quốc gia hoặc khu vực của tài khoản."],
   ["模型未生成媒体，仅返回文本: .*(?:(?:安全|内容)(?:检查|审核|审查|过滤|系统|机制|策略)[^。！？\\n]{0,24}(?:拦截|拦下|拦住|阻止|拒绝|未通过|没通过|没有通过)|(?:未通过|没通过|没有通过|触发)[^。！？\\n]{0,16}(?:安全|审核|审查)|safety (?:check|filter|system)).*", "Muse từ chối: bộ kiểm duyệt của Muse đã chặn yêu cầu này. Hãy đổi prompt hoặc ảnh tham chiếu rồi thử lại."],

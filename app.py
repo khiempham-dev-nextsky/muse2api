@@ -69,6 +69,8 @@ from store import (
     needs_one_tap_renewal,
 )
 from generation_timing import QueuePolicy, QueueSettings, TaskTiming
+from planner import (INSTRUCTIONS, BadPlan, PlannerError, PlannerSettings, PlannerStore,
+                     PlanRequest, complete, correction, describe, read_plan)
 from proxy import normalize_server, request_proxy_context, split_proxy_url
 from thumbnails import (VIDEO_FORMATS, ThumbnailUnavailable, clear_thumbnail,
                         source_version, video_thumbnail)
@@ -2697,6 +2699,67 @@ def save_generation_queue(req: QueueSettings, _=Depends(auth)):
     QUEUE_POLICY.save(req)
     return QUEUE_POLICY.settings()
 
+# ------------------------- 画布：描述想法，自动搭好节点 -------------------------
+PLANNER = PlannerStore(os.path.join(CFG.data_dir, "planner.json"))
+
+
+@app.exception_handler(PlannerError)
+async def _planner_exc(request: Request, exc: PlannerError):
+    return JSONResponse(status_code=exc.status, content={"detail": str(exc)})
+
+
+@app.get("/admin/planner")
+def get_planner(_=Depends(auth)):
+    return PLANNER.public()
+
+
+@app.put("/admin/planner")
+def save_planner(req: PlannerSettings, _=Depends(auth)):
+    PLANNER.save(req)
+    return PLANNER.public()
+
+
+@app.post("/admin/planner/test")
+def test_planner(req: PlannerSettings, _=Depends(auth)):
+    """Try the settings in the form without saving them."""
+    if req.provider == "muse":
+        raise HTTPException(400, "Muse 不需要测试连接")
+    started = time.monotonic()
+    complete(PLANNER.merge(req), "Reply with OK and nothing else.", "Are you there?", [])
+    return {"ok": True, "elapsed": round(time.monotonic() - started, 1)}
+
+
+@app.post("/admin/canvas/plan")
+async def plan_canvas(req: PlanRequest, _=Depends(auth)):
+    """Ask the chosen model for nodes; a plan the canvas cannot use is sent back once for correction."""
+    service = PLANNER.current()
+    images = await asyncio.to_thread(_prepare_reference_images, req.images)
+    if any(not image.startswith("data:image/") for image in images):
+        raise HTTPException(400, "这里需要一张图片")
+
+    async def ask(text: str) -> str:
+        if service["provider"] != "muse":
+            return await asyncio.to_thread(complete, service, INSTRUCTIONS, text, images)
+        content = [{"type": "text", "text": f"{INSTRUCTIONS}\n{text}"},
+                   *({"type": "image_url", "image_url": {"url": image}} for image in images)]
+        try:
+            reply = await chat_completions(ChatRequest(messages=[ChatMessage(role="user", content=content)]), None, True)
+        except HTTPException as exc:
+            # 401 would tell the page that its own key is wrong.
+            raise HTTPException(502 if exc.status_code == 401 else exc.status_code, exc.detail) from exc
+        return reply["choices"][0]["message"]["content"] or ""
+
+    request = text = describe(req.idea, len(images))
+    for _attempt in range(2):
+        answer = await ask(text)
+        try:
+            return read_plan(answer, len(images))
+        except BadPlan as exc:
+            log.warning("Canvas plan from %s rejected: %s", service["provider"], exc)
+            text = correction(request, answer, str(exc))
+    raise HTTPException(502, "模型没有给出可用的方案，请把想法写得更具体，或换一个模型")
+
+
 @app.get("/v1/media/{name}/thumbnail")
 def get_media_thumbnail(name: str):
     try:
@@ -3536,7 +3599,7 @@ REPO_URL = f"https://github.com/{REPO_SLUG}"
 MANAGED_DEPLOYMENT = os.environ.get("MUSE2API_MANAGED_DEPLOYMENT", "0") == "1"
 TRACKED_REPO_PATHS = [
     "app.py", "engine.py", "store.py", "cdp.py", "config.py", "proxy.py",
-    "generation_timing.py", "thumbnails.py", "GENERATION_QUEUE.md", "VERSION_REPORTING.md",
+    "generation_timing.py", "planner.py", "thumbnails.py", "GENERATION_QUEUE.md", "VERSION_REPORTING.md",
     "admin.html", "README.md", "version.json", "requirements.txt",
     "Dockerfile", "docker-compose.yml", ".env.example", ".gitignore",
     "LICENSE", "extension", "deploy", "tools", "web",

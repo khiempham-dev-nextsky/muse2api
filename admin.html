@@ -308,12 +308,12 @@
 
   /* ---------- 表单 ---------- */
   label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
-  input[type=text],input[type=number],.proxy-dialog input[type=password],textarea,select{
+  input[type=text],input[type=number],:is(.proxy-dialog,.field-stack) input[type=password],textarea,select{
     width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:9px;
     padding:9px 12px;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;font-family:inherit
   }
   input::placeholder,textarea::placeholder{color:rgba(147,160,184,.55)}
-  input[type=text]:hover,input[type=number]:hover,.proxy-dialog input[type=password]:hover,textarea:hover,select:hover{border-color:var(--line2)}
+  input[type=text]:hover,input[type=number]:hover,:is(.proxy-dialog,.field-stack) input[type=password]:hover,textarea:hover,select:hover{border-color:var(--line2)}
   input[readonly]{background:rgba(13,19,34,.68);border-style:dashed;color:#cbd5e1;cursor:text}
   textarea{font-family:ui-monospace,monospace;resize:vertical;line-height:1.55}
   input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.16)}
@@ -331,6 +331,8 @@
   .proxy-auth summary:hover{color:var(--accent)}
   .proxy-auth[open] summary{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
   .proxy-summary{max-width:180px;font-size:11px;color:var(--muted);margin-top:4px}
+  .planner-bad:not(:empty){color:var(--bad);margin-top:12px;font-size:13px;overflow-wrap:anywhere}
+  .planner-actions{display:flex;gap:8px;flex-wrap:wrap}
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
   button{
     background:linear-gradient(180deg,#3b82f6 0%,var(--accent2) 100%);color:#fff;border:0;border-radius:9px;
@@ -692,6 +694,7 @@
   }
   .cv-fail{padding:9px 12px;color:#fca5a5;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text;cursor:text}
   .cv-all{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:9px 16px;border-radius:999px;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .cv-body textarea:not(:placeholder-shown)~.cv-make{display:none}
   .cv-vers{
     position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
     font-size:12px;color:#fff;background:rgba(8,12,21,.78);font-variant-numeric:tabular-nums
@@ -756,6 +759,22 @@
   .cv-tpl-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .cv-tpl-group h2{flex-basis:100%;margin:0;font-size:13px;font-weight:600;color:var(--muted)}
   .cv-templates button{border-radius:999px;padding:9px 17px}
+  .cv-plan-open{display:inline-flex;align-items:center;gap:9px;margin-top:10px;padding:11px 22px;border-radius:999px;font-size:15px}
+  .cv-plan-open svg{width:18px;height:18px}
+  dialog.cv-plan{width:min(560px,calc(100% - 32px))}
+  .cv-plan fieldset{border:0;margin:0;padding:0;min-width:0}
+  .cv-plan fieldset:disabled{opacity:.55}
+  .cv-plan label{margin-top:8px}
+  .cv-plan textarea{font-family:inherit;font-size:14px;line-height:1.55}
+  .cv-plan .cv-refs:not(:empty){margin-top:10px}
+  .cv-plan .studio-ref .ref-view{height:72px}
+  .cv-plan .studio-ref .ref-view img{height:72px}
+  .cv-plan-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .cv-plan-model{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+  .cv-plan-busy{display:inline-flex;align-items:center;gap:8px;margin-right:auto;font-size:13px;color:var(--muted)}
+  .cv-all-bar{left:50%;bottom:14px;transform:translateX(-50%);align-items:center;gap:10px;padding:6px 6px 6px 16px;font-size:13.5px;max-width:calc(100% - 28px)}
+  .cv-bar .cv-all-run,.cv-bar .cv-all-run:hover:not(:disabled){background:var(--accent2);color:#fff;padding:0 16px;font-weight:600;white-space:nowrap}
+  @media (max-width:1240px){.cv-all-bar{bottom:72px}}
   @media (max-width:960px){
     main:has(#tab-canvas.active){height:calc(100dvh - var(--header-h,58px) - 56px)}
   }
@@ -1390,6 +1409,7 @@
     <div class="cv-empty" id="cvEmpty" hidden>
       <h1>用节点搭建你的创作流程</h1>
       <p>右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。</p>
+      <button type="button" class="cv-plan-open" data-cv-cmd="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg><span>描述想法，自动搭好节点</span></button>
       <div class="cv-templates" id="cvTemplates"></div>
       <div class="callout-warn studio-notice" id="cvNoAccount" hidden>
         <span>还没有可用的 Muse 账号，暂时无法生成。</span>
@@ -1401,6 +1421,7 @@
 
     <div class="cv-bar cv-side" role="toolbar" aria-label="添加内容">
       <button type="button" id="cvAdd" class="cv-add" title="添加节点" aria-label="添加节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="plan" title="描述想法，自动搭好节点" aria-label="描述想法，自动搭好节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg></button>
       <button type="button" data-cv-cmd="library" title="从媒体库选择" aria-label="从媒体库选择"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <button type="button" data-cv-cmd="clear" title="清空画布" aria-label="清空画布"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
     </div>
@@ -1415,6 +1436,34 @@
       <button type="button" data-cv-cmd="map" title="小地图" aria-label="小地图" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
       <button type="button" data-cv-cmd="fit" title="显示全部节点" aria-label="显示全部节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
+
+    <div class="cv-bar cv-all-bar" id="cvAllBar" role="status" hidden>
+      <span id="cvAllText"></span>
+      <button type="button" class="cv-all-run" id="cvAllRun">全部生成</button>
+    </div>
+
+    <dialog class="proxy-dialog cv-plan" id="cvPlanDialog" aria-labelledby="cvPlanTitle">
+      <form id="cvPlanForm">
+        <h2 id="cvPlanTitle">描述想法，自动搭好节点</h2>
+        <fieldset id="cvPlanFields">
+          <label for="cvPlanIdea">你想做什么？</label>
+          <textarea id="cvPlanIdea" rows="5" maxlength="4000" placeholder="例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频"></textarea>
+          <div class="cv-refs" id="cvPlanPhotos"></div>
+          <div class="cv-plan-add">
+            <button type="button" class="ghost mini" id="cvPlanUpload">添加照片</button>
+            <button type="button" class="ghost mini" id="cvPlanLibrary">从媒体库选择</button>
+            <input type="file" id="cvPlanFile" accept="image/*" multiple hidden>
+          </div>
+          <p class="hint cv-plan-model"><span id="cvPlanModel"></span> <button type="button" class="ghost mini" id="cvPlanChange">更换模型</button></p>
+        </fieldset>
+        <div class="planner-bad" id="cvPlanError" role="alert"></div>
+        <div class="proxy-actions">
+          <span class="cv-plan-busy" id="cvPlanBusy" role="status" hidden><span class="spin"></span><span>正在规划节点</span> <span class="mono" id="cvPlanTime" data-no-i18n></span></span>
+          <button type="button" class="ghost" onclick="$('cvPlanDialog').close()">取消</button>
+          <button type="submit" form="cvPlanForm" id="cvPlanGo">搭建节点</button>
+        </div>
+      </form>
+    </dialog>
 
     <div class="cv-menu" id="cvMenu" role="menu" hidden></div>
     <input type="file" id="cvFile" accept="image/*,video/*,audio/*" multiple hidden>
@@ -1779,7 +1828,7 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
       </div>
       <div>
         <h1>系统设置</h1>
-        <p class="page-sub">管理 API 接入地址、访问密钥与任务排队超时配置。</p>
+        <p class="page-sub">管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。</p>
       </div>
     </div>
 
@@ -1830,6 +1879,49 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
             <div>
               <button id="generationQueueSave" type="submit">保存排队设置</button>
             </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>
+          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg>
+          画布规划模型
+        </h3>
+        <div class="hint">在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。</div>
+        <form id="plannerForm">
+          <div class="field-stack">
+            <div>
+              <label for="plannerProvider">使用哪个模型</label>
+              <select id="plannerProvider">
+                <option value="muse">Muse（免费，不需要 Key）</option>
+                <option value="openai">ChatGPT 或兼容 OpenAI 的服务</option>
+                <option value="claude">Claude</option>
+              </select>
+            </div>
+            <div class="field-stack" id="plannerFields" hidden>
+              <div>
+                <label for="plannerBase">BASE URL（接口地址）</label>
+                <input id="plannerBase" type="text" inputmode="url" autocomplete="off" spellcheck="false" required>
+              </div>
+              <div>
+                <label for="plannerKey">API Key（访问密钥）</label>
+                <div class="copyline">
+                  <input id="plannerKey" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="plannerKeyHelp">
+                  <button type="button" class="danger mini" id="plannerClear" hidden>删除 Key</button>
+                </div>
+              </div>
+              <div>
+                <label for="plannerModel">模型名称</label>
+                <input id="plannerModel" type="text" autocomplete="off" spellcheck="false" required>
+              </div>
+              <div class="hint" id="plannerKeyHelp" style="margin:0">Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。</div>
+            </div>
+            <div class="planner-actions">
+              <button type="submit">保存规划模型</button>
+              <button type="button" class="ghost" id="plannerTest" hidden>测试连接</button>
+            </div>
+            <div class="hint" id="plannerResult" role="status" style="margin:0"></div>
           </div>
         </form>
       </div>
@@ -1888,6 +1980,21 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
  * 界面文案的译文在 i18n-vi-ui.js。
  * 新增中文报错时在此补上译文；tests/test_vietnamese_errors.py 会检查遗漏。 */
 const I18N_VI = {
+  "接口地址无效，请填写以 http:// 或 https:// 开头的地址": "Địa chỉ API không hợp lệ. Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://.",
+  "请填写模型名称": "Hãy nhập tên model",
+  "API Key 格式不正确，请重新复制": "API Key có ký tự không hợp lệ. Hãy copy lại.",
+  "模型服务响应超时，请重试或换一个更快的模型": "Model trả lời quá lâu. Hãy thử lại hoặc chọn model nhanh hơn.",
+  "无法连接模型服务，请检查接口地址和网络": "Không kết nối được tới dịch vụ model. Hãy kiểm tra địa chỉ API và mạng.",
+  "模型服务拒绝了 API Key，请检查 Key 是否正确": "Dịch vụ model không nhận API Key này. Hãy kiểm tra lại key.",
+  "模型服务的额度不足或请求过于频繁，请检查余额或稍后重试": "Tài khoản bên dịch vụ model hết tiền hoặc gọi quá nhiều. Hãy kiểm tra số dư hoặc thử lại sau.",
+  "模型服务返回了无法识别的内容，请检查接口地址和接口类型": "Dịch vụ model trả về dữ liệu không đọc được. Hãy kiểm tra địa chỉ API và loại dịch vụ đã chọn.",
+  "模型拒绝了这个请求，请换一种说法": "Model từ chối yêu cầu này. Hãy mô tả theo cách khác.",
+  "模型的回复太长被截断了，请减少想要的图片或视频数量": "Câu trả lời của model quá dài nên bị cắt. Hãy giảm số ảnh hoặc video.",
+  "模型没有给出可用的方案，请把想法写得更具体，或换一个模型": "Model chưa đưa ra kịch bản dùng được. Hãy mô tả cụ thể hơn hoặc đổi model.",
+  "Muse 不需要测试连接": "Muse không cần thử kết nối",
+  "照片最多 10 张": "Tối đa 10 ảnh",
+  "这里只能添加图片，每张不超过 40 MB": "Chỗ này chỉ nhận ảnh, mỗi ảnh tối đa 40 MB",
+  "请先描述你的想法": "Hãy mô tả ý tưởng trước",
   "API key 无效或缺失 (需提供 x-api-key 或 Authorization: Bearer)": "Thiếu API key hoặc API key không đúng (cần gửi x-api-key hoặc Authorization: Bearer)",
   "API Key 未填写或填写错误": "Chưa nhập API Key hoặc API Key không đúng",
   "没有可用的生成账号，请检查账号池": "Không có tài khoản nào dùng được để tạo. Hãy kiểm tra danh sách tài khoản.",
@@ -2056,6 +2163,7 @@ const I18N_VI = {
 };
 /* 含变量的报错；放在前面的优先 */
 const I18N_VI_PATTERNS = ([
+  ["模型服务返回错误 \\(HTTP (\\d+)\\)：(.*)", "Dịch vụ model báo lỗi (HTTP $1): $2"],
   // 模型自己写的回复里能认出的地区限制：直接给出结论
   ["模型未生成媒体，仅返回文本: .*(?:(?:国家|地区)[^。！？\\n]{0,28}(?:不支持|不提供|不可用|暂不支持|未开放|无法使用)|地区(?:受限|限制)|(?:not (?:supported|available)|unavailable) in (?:your |this )?(?:country|region)).*", "Muse từ chối: tính năng này không dùng được ở quốc gia hoặc khu vực của tài khoản."],
   ["模型未生成媒体，仅返回文本: .*(?:(?:安全|内容)(?:检查|审核|审查|过滤|系统|机制|策略)[^。！？\\n]{0,24}(?:拦截|拦下|拦住|阻止|拒绝|未通过|没通过|没有通过)|(?:未通过|没通过|没有通过|触发)[^。！？\\n]{0,16}(?:安全|审核|审查)|safety (?:check|filter|system)).*", "Muse từ chối: bộ kiểm duyệt của Muse đã chặn yêu cầu này. Hãy đổi prompt hoặc ảnh tham chiếu rồi thử lại."],
@@ -2154,6 +2262,32 @@ const I18N_VI_PATTERNS = ([
  * 报错的译文在 i18n-vi.js。新增中文文案时在此补上越南语；
  * tests/test_vietnamese_ui.py 会检查遗漏。缺少的文案会回退到英文。 */
 const I18N_VI_UI = {
+  "描述想法，自动搭好节点": "Mô tả ý tưởng, tự dựng node",
+  "你想做什么？": "Bạn muốn làm gì?",
+  "例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频": "Ví dụ: từ ảnh đôi giày này làm 5 ảnh sản phẩm, trong đó 1 ảnh ngoài phố, cuối cùng là video 8 giây",
+  "添加照片": "Thêm ảnh",
+  "移除照片": "Bỏ ảnh này",
+  "更换模型": "Đổi model",
+  "正在规划节点": "Đang lên kịch bản",
+  "搭建节点": "Dựng node",
+  "全部生成": "Tạo tất cả",
+  "由 Muse 规划，不需要 API Key": "Muse lên kịch bản, không cần API Key",
+  "管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。": "Địa chỉ API, API Key, thời gian chờ của tác vụ và model lên kịch bản cho Canvas.",
+  "画布规划模型": "Model lên kịch bản cho Canvas",
+  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。": "Khi bạn mô tả ý tưởng trên Canvas, model này dựng node và viết prompt. Ảnh và video vẫn do Muse tạo.",
+  "使用哪个模型": "Dùng model nào",
+  "Muse（免费，不需要 Key）": "Muse (miễn phí, không cần key)",
+  "ChatGPT 或兼容 OpenAI 的服务": "ChatGPT hoặc dịch vụ tương thích OpenAI",
+  "删除 Key": "Xóa key",
+  "模型名称": "Tên model",
+  "Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。": "Key chỉ lưu trên máy chủ và không hiện lại. Đổi địa chỉ API thì phải nhập lại key. Nhà cung cấp tính tiền theo lượt dùng; gói ChatGPT Plus và Claude Pro không kèm API.",
+  "保存规划模型": "Lưu model",
+  "测试连接": "Thử kết nối",
+  "已保存，留空则继续使用": "Đã lưu, để trống để dùng tiếp",
+  "尚未填写": "Chưa nhập",
+  "规划模型已保存": "Đã lưu model lên kịch bản",
+  "API Key 已删除": "Đã xóa API Key",
+  "正在等待模型回复…": "Đang chờ model trả lời…",
   /* 顶栏与导航 */
   "muse2api · 账号池控制台": "muse2api · Quản lý tài khoản",
   "Muse 网页额度 · 反代 API": "Hạn mức web Muse · API trung gian",
@@ -2587,7 +2721,6 @@ const I18N_VI_UI = {
   "✓ 生成成功": "✓ Tạo thành công",
 
   /* 系统设置 */
-  "管理 API 接入地址、访问密钥与任务排队超时配置。": "Địa chỉ API, API Key và thời gian chờ của tác vụ.",
   "接入信息": "Thông tin kết nối",
   "下游项目填这两个值": "Dự án khác chỉ cần hai giá trị này",
   "把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。": "Điền hai mục dưới đây vào dự án của bạn là gọi được. BASE URL là phần đầu của địa chỉ API.",
@@ -2735,6 +2868,10 @@ const I18N_VI_HTML = {
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
+  ["还差 (\\d+) 张照片，补上后就能全部生成", "Còn thiếu $1 ảnh, thêm vào ô trống để tạo tất cả"],
+  ["有 (\\d+) 个节点待生成", "$1 node đang chờ tạo"],
+  ["由 (.*) 规划，描述和照片会发送到 (.*)", "$1 lên kịch bản. Mô tả và ảnh sẽ được gửi tới $2"],
+  ["✓ 连接成功，用时 (.*) 秒", "✓ Kết nối được, mất $1 giây"],
   ["(\\d+) 秒前", "$1 giây trước"],
   ["(\\d+) 分钟前", "$1 phút trước"],
   ["(\\d+) 小时前", "$1 giờ trước"],
@@ -2820,6 +2957,47 @@ function setLang(v){
 }
 /* 整句：中文 → 英文 */
 const I18N_EN = {
+  "描述想法，自动搭好节点": "Describe an idea, get the nodes",
+  "你想做什么？": "What do you want to make?",
+  "例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频": "For example: use this shoe photo to make 5 product pictures, one of them on the street, then an 8-second video",
+  "添加照片": "Add photos",
+  "移除照片": "Remove photo",
+  "更换模型": "Change model",
+  "正在规划节点": "Planning the nodes",
+  "搭建节点": "Build nodes",
+  "全部生成": "Generate all",
+  "由 Muse 规划，不需要 API Key": "Planned by Muse, no API key needed",
+  "管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。": "Configure the API endpoint, access key, queue timeout and the canvas planning model.",
+  "画布规划模型": "Canvas planning model",
+  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。": "When you describe an idea on the canvas, this model builds the nodes and writes the prompts. Muse still makes the pictures and videos.",
+  "使用哪个模型": "Which model to use",
+  "Muse（免费，不需要 Key）": "Muse (free, no key needed)",
+  "ChatGPT 或兼容 OpenAI 的服务": "ChatGPT or an OpenAI-compatible service",
+  "删除 Key": "Delete key",
+  "模型名称": "Model name",
+  "Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。": "The key is stored only on the server and is not shown again. Enter it again after changing the address. Your provider charges for usage; ChatGPT Plus and Claude Pro do not include the API.",
+  "保存规划模型": "Save planning model",
+  "测试连接": "Test connection",
+  "已保存，留空则继续使用": "Saved; leave blank to keep it",
+  "尚未填写": "Not set",
+  "规划模型已保存": "Planning model saved",
+  "API Key 已删除": "API key deleted",
+  "正在等待模型回复…": "Waiting for the model to reply…",
+  "接口地址无效，请填写以 http:// 或 https:// 开头的地址": "The API address is not valid. Enter an address that starts with http:// or https://.",
+  "请填写模型名称": "Enter the model name",
+  "API Key 格式不正确，请重新复制": "The API key contains invalid characters. Copy it again.",
+  "模型服务响应超时，请重试或换一个更快的模型": "The model service took too long to answer. Try again or use a faster model.",
+  "无法连接模型服务，请检查接口地址和网络": "Could not connect to the model service. Check the API address and the network.",
+  "模型服务拒绝了 API Key，请检查 Key 是否正确": "The model service rejected the API key. Check that it is correct.",
+  "模型服务的额度不足或请求过于频繁，请检查余额或稍后重试": "The model service reports no remaining credit or too many requests. Check your balance or try again later.",
+  "模型服务返回了无法识别的内容，请检查接口地址和接口类型": "The model service sent an unexpected reply. Check the API address and the selected service type.",
+  "模型拒绝了这个请求，请换一种说法": "The model declined this request. Describe it differently.",
+  "模型的回复太长被截断了，请减少想要的图片或视频数量": "The model's reply was cut off because it was too long. Ask for fewer pictures or videos.",
+  "模型没有给出可用的方案，请把想法写得更具体，或换一个模型": "The model did not return a usable plan. Describe the idea in more detail or use another model.",
+  "Muse 不需要测试连接": "Muse does not need a connection test",
+  "照片最多 10 张": "Up to 10 photos",
+  "这里只能添加图片，每张不超过 40 MB": "Only images up to 40 MB each can be added here",
+  "请先描述你的想法": "Describe your idea first",
   "主导航": "Main navigation",
   "排队与生成时限": "Queue and generation timeouts",
   "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Queue time does not consume the generation budget. Execution starts after acquiring a slot and account; retry account waits are excluded too.",
@@ -3083,7 +3261,6 @@ const I18N_EN = {
   "接入文档": "Integration Docs",
   "系统设置": "Settings",
   "管理 Muse 账号、Cookie、额度与运行状态。": "Manage Muse accounts, cookies, quotas, and health status.",
-  "管理 API 接入地址、访问密钥与任务排队超时配置。": "Configure API endpoint, access key, and generation queue timeouts.",
   "更多操作": "More actions",
   "点击启用": "Click to enable",
   "点击禁用": "Click to disable",
@@ -3479,6 +3656,11 @@ const I18N_EN_HTML = {
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
+  ["还差 (\\d+) 张照片，补上后就能全部生成", "$1 photo(s) missing; add them to generate everything"],
+  ["有 (\\d+) 个节点待生成", "$1 nodes ready to generate"],
+  ["由 (.*) 规划，描述和照片会发送到 (.*)", "Planned by $1. Your description and photos are sent to $2"],
+  ["✓ 连接成功，用时 (.*) 秒", "✓ Connected in $1 s"],
+  ["模型服务返回错误 \\(HTTP (\\d+)\\)：(.*)", "The model service returned an error (HTTP $1): $2"],
   ["会话 (\\d+d)", "Session $1"],
   ["账号代理请求失败 \\((.*?)\\)；请检查代理连接或认证，未回退直连", "Account proxy request failed ($1); check the proxy connection or credentials. Direct fallback was not used"],
   ["经账号代理唤醒或确认 VM 失败 \\((.*?)\\)；未回退直连", "VM wake or verification through the account proxy failed ($1); direct fallback was not used"],
@@ -3908,6 +4090,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     $('tab-' + b.dataset.t).classList.add('active');
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
+    if (b.dataset.t === 'settings') plannerLoad();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
@@ -5284,6 +5467,7 @@ const CV_ICONS = {
   text: '<path d="M5 6h14M5 12h14M5 18h8"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  plan: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/>',
   template: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
   open: ST_ICONS.open, download: ST_ICONS.download,
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
@@ -5452,7 +5636,7 @@ function cvMake(type, at, more = {}){
   const node = {id: cvId(), type, x: Math.round(at.x), y: Math.round(at.y),
     no: 1 + Math.max(0, ...cvDoc.nodes.filter(n => n.type === type).map(n => n.no)), ...more};
   if (type !== 'asset') node.prompt = node.prompt || '';
-  if (type === 'text') node.text = '';
+  if (type === 'text') node.text = node.text || '';
   if (type === 'image') Object.assign(node, {ratio: node.ratio || '1:1', keep: true});
   if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: node.duration || 6, mode: ''});
   while (cvDoc.nodes.some(n => Math.abs(n.x - node.x) < CV_W && Math.abs(n.y - node.y) < 240)) node.y += 260;
@@ -5509,15 +5693,17 @@ function cvTemplateGroups(){
   CV_TEMPLATES.forEach((tpl, i) => groups.set(tpl.group, [...groups.get(tpl.group) || [], [tpl, i]]));
   return [...groups];
 }
-function cvUseTemplate(index){
+const cvUseTemplate = index => cvPlace(CV_TEMPLATES[index].nodes.map(n => ({...n, prompt: t(n.prompt || '')})));
+/* 按模板格式放入一组节点并连线，返回新节点 */
+function cvPlace(specs){
   cvMark();
-  const specs = CV_TEMPLATES[index].nodes, boxes = cvDoc.nodes.map(cvBox), made = [];
+  const boxes = cvDoc.nodes.map(cvBox), made = [];
   // 画布已有内容时放在最下方
   const at = boxes.length
     ? {x: Math.min(...boxes.map(b => b.x)), y: Math.max(...boxes.map(b => b.y + b.h)) + 120 - Math.min(0, ...specs.map(n => n.row || 0)) * 430}
     : cvCenter();
-  for (const {from = [], prompt = '', col = made.length, row = 0, ...spec} of specs){
-    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, {...spec, prompt: t(prompt)});
+  for (const {from = [], col = made.length, row = 0, ...spec} of specs){
+    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, spec);
     from.forEach(i => cvLink(made[i].id, node.id));
     made.push(node);
   }
@@ -5525,19 +5711,23 @@ function cvUseTemplate(index){
   cvRender();
   cvFit(made);
   cvSave();
+  return made;
 }
 
 /* ---------- 素材 ---------- */
+function cvKeepFile(file){
+  const id = cvId();
+  cvBlobs.set(id, {blob: file, url: URL.createObjectURL(file)});
+  cvStore('blobs', 'readwrite', s => s.put(file, id)).catch(() => toast('画布保存失败，请检查浏览器的存储空间', 'bad'));
+  return {kind: stFileKind(file), name: file.name, blob: id};
+}
 async function cvAddFiles(files, at, {to, into} = {}){
   const items = [];
   for (const file of files){
     const kind = stCheckFile(file);
     if (!kind) continue;
     if (into && cvNode(into)?.want !== kind){ toast('这里需要一张图片', 'warn'); continue; }
-    const id = cvId();
-    cvBlobs.set(id, {blob: file, url: URL.createObjectURL(file)});
-    cvStore('blobs', 'readwrite', s => s.put(file, id)).catch(() => toast('画布保存失败，请检查浏览器的存储空间', 'bad'));
-    items.push({kind, name: file.name, blob: id});
+    items.push(cvKeepFile(file));
     if (into) break;
   }
   cvPlaceMedia(items, at, {to, into});
@@ -5619,13 +5809,36 @@ async function cvGenerate(id){
 /* 一次生成后面的所有步骤：按连线顺序，上一步完成后自动开始下一步 */
 const cvQueue = new Set();
 const cvDone = node => node.type === 'text' ? !!node.text.trim() : !!cvMediaOf(node);
+const cvTodo = ids => ids.filter(x => cvNode(x) && !cvDone(cvNode(x)) && !cvRuns[x]?.busy && !cvQueue.has(x) && cvNode(x).type !== 'asset');
 function cvPending(id){
   const found = new Set([id]);
   for (const from of found) for (const e of cvDoc.edges) if (e.from === from) found.add(e.to);
-  return [...found].filter(x => !cvDone(cvNode(x)) && !cvRuns[x]?.busy && !cvQueue.has(x) && cvNode(x).type !== 'asset');
+  return cvTodo([...found]);
 }
-function cvRunAll(id){
-  const todo = cvPending(id);
+const cvRunAll = id => cvRunMany(cvPending(id));
+/* 生成这个节点所需的全部节点：自己和前面还没完成的步骤 */
+function cvNeeds(id){
+  const need = new Set([id]);
+  for (const to of need) for (const e of cvDoc.edges) if (e.to === to && !cvDone(cvNode(e.from))) need.add(e.from);
+  return [...need];
+}
+/* 画布上还有多个节点没有成品时，在底部显示「全部生成」 */
+let cvAllIds = [];
+function cvShowAll(){
+  const waiting = cvTodo(cvDoc.nodes.map(n => n.id)).filter(id => cvHasPrompt(cvNode(id)));
+  const missing = new Set();
+  cvAllIds = waiting.filter(id => {
+    const stuck = cvNeeds(id).map(cvNode).filter(n => n.type === 'asset' || !cvHasPrompt(n));
+    stuck.filter(n => n.type === 'asset').forEach(n => missing.add(n.id));
+    return !stuck.length;
+  });
+  const ready = cvAllIds.length > 1;
+  $('cvAllBar').hidden = !ready && !(missing.size && waiting.length > 1);
+  $('cvAllText').textContent = t(ready ? `有 ${cvAllIds.length} 个节点待生成` : `还差 ${missing.size} 张照片，补上后就能全部生成`);
+  $('cvAllRun').disabled = !ready;
+}
+function cvRunMany(ids){
+  const todo = cvTodo(ids);
   if (!todo.length) return toast('后面的步骤都已经有成品', 'warn');
   for (const x of todo){ cvQueue.add(x); cvRun(x).error = ''; }
   cvQueueNext();
@@ -5682,7 +5895,7 @@ function cvNodeHtml(node){
   let body;
   if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
   else if (!media) body = node.type === 'asset'
-    ? `<div class="cv-fill">${node.label ? `<b>${node.label}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
+    ? `<div class="cv-fill">${node.label ? `<b>${esc(node.label)}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
        <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
     : cvIcon(node.type).replace('<svg', '<svg class="cv-ph"');
   else if (media.kind === 'audio') body = `<audio controls preload="metadata" src="${esc(media.url)}"></audio>`;
@@ -5694,18 +5907,24 @@ function cvNodeHtml(node){
     : kind === 'video' ? 'aspect-ratio:16/9' : '';
   const vers = run.versions.length > 1 && !run.busy ? `<div class="cv-vers"><button type="button" data-cv-act="prev" title="上一个版本" aria-label="上一个版本">‹</button>
     <span data-no-i18n>${run.cur + 1}/${run.versions.length}</span><button type="button" data-cv-act="next" title="下一个版本" aria-label="下一个版本">›</button></div>` : '';
-  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${node.label}</span>` : ''}</span>
+  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${esc(node.label)}</span>` : ''}</span>
       <span class="cv-node-acts">${media && media.kind !== 'audio' ? act('open', media.kind === 'video' ? '播放视频' : '打开') : ''}
         ${media ? `<a href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${cvIcon('download')}</a>` : ''}
         ${act('copy', '创建副本')}${act('del', '删除节点')}</span></div>
     <div class="cv-body" style="${ratio}">${body}${vers}
       ${run.busy ? '<div class="cv-state" role="status"><span class="spin"></span><span>生成中</span><span class="mono" data-cv-elapsed data-no-i18n></span></div>'
-        : cvQueue.has(node.id) ? '<div class="cv-state" role="status">排队中</div>' : ''}${media && cvAskAll(node) ? '<button type="button" class="cv-all" data-cv-act="all">生成后面的所有步骤</button>' : ''}</div>
+        : cvQueue.has(node.id) ? '<div class="cv-state" role="status">排队中</div>' : ''}${media && cvAskAll(node) ? '<button type="button" class="cv-all" data-cv-act="all">生成后面的所有步骤</button>' : ''}${
+        cvCanMake(node) ? `<button type="button" class="cv-all cv-make" data-cv-act="make">${CV_MAKE[node.type]}</button>` : ''}</div>
     ${run.error ? `<div class="cv-fail" role="alert" data-mt>${esc(run.error)}</div>` : ''}
     ${node.type === 'asset' ? '' : '<button type="button" class="cv-dot in" data-cv-dot="in" title="添加参考" aria-label="添加参考"></button>'}
     <button type="button" class="cv-dot out" data-cv-dot="out" title="用它继续创作" aria-label="用它继续创作"></button>`;
 }
 
+const CV_MAKE = {text: '生成文本', image: '生成图片', video: '生成视频'};
+const cvHasPrompt = node => !!(node.prompt.trim() || cvDoc.edges.some(e => e.to === node.id && cvNode(e.from).type === 'text'));
+/* 已经有提示词、还没有成品的节点直接显示生成按钮；文本节点里已有文字时由样式隐藏，避免打字时重建输入框 */
+const cvCanMake = node => node.type !== 'asset' && !cvRuns[node.id]?.busy && !cvQueue.has(node.id) && (node.type === 'text' || !cvMediaOf(node))
+  && cvHasPrompt(node);
 const cvAskAll = node => node.type === 'asset' && cvPending(node.id).length > 1;
 const cvResize = new ResizeObserver(() => { cvDrawEdges(); cvPlacePanel(); });
 function cvRender(){
@@ -5714,7 +5933,7 @@ function cvRender(){
   for (const [id, c] of cvEls) if (!ids.has(id)){ cvResize.unobserve(c.el); c.el.remove(); cvEls.delete(id); }
   for (const node of cvDoc.nodes){
     const run = cvRuns[node.id];
-    const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node)]);
+    const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node), cvCanMake(node)]);
     let c = cvEls.get(node.id);
     if (!c){
       const el = document.createElement('div');
@@ -5738,6 +5957,7 @@ function cvRender(){
   document.querySelector('[data-cv-cmd=redo]').disabled = !cvRedo.length;
   document.querySelector('[data-cv-cmd=clear]').disabled = !cvDoc.nodes.length;
   cvRenderPanel();
+  cvShowAll();
   cvMove();
   cvTick();
 }
@@ -5869,11 +6089,11 @@ function cvCloseMenu(){
 }
 /* link 为空是普通新建；{from} 从节点往后接；{to} 给节点添加参考 */
 function cvAddMenu(x, y, at, link = {}){
-  const make = type => [type, link.to ? CV_NAMES[type] : {text: '生成文本', image: '生成图片', video: '生成视频'}[type], () => cvAddNode(type, at, link)];
+  const make = type => [type, link.to ? CV_NAMES[type] : CV_MAKE[type], () => cvAddNode(type, at, link)];
   const src = link.from && cvKindOf(cvNode(link.from));
   const types = ['text', 'image', 'video'].filter(type =>
     !(type === 'text' && (src === 'video' || src === 'audio')) && !(type === 'video' && link.to && cvNode(link.to).type === 'text'));
-  cvOpenMenu(x, y, [...(link.from ? [] : [
+  cvOpenMenu(x, y, [...(link.from || link.to ? [] : [['plan', '描述想法，自动搭好节点', planOpen]]), ...(link.from ? [] : [
     ['asset', '上传文件', () => cvPickFiles(at, link)],
     ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make),
     ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y)]])]);
@@ -5891,6 +6111,7 @@ $('cvStage').addEventListener('pointerdown', e => {
   if (e.button > 1 || !e.isPrimary) return;
   const stage = $('cvStage'), dot = e.target.closest('[data-cv-dot]'), nodeEl = e.target.closest('.cv-node'), edge = e.target.closest('[data-edge]');
   const id = nodeEl?.dataset.id, start = {x: e.clientX, y: e.clientY}, view = {...cvView};
+  if (e.target.closest('.cv-all')) return cvSelect();   // 直接生成时不打开面板，免得挡住旁边的节点
   if (id && !dot) cvSelect('node', id);
   if (!dot && e.target.closest('button,a,textarea,audio,.cv-fail')) return;
   if (!id){
@@ -5992,13 +6213,14 @@ $('cvStage').addEventListener('click', e => {
   if (act === 'upload') cvPickFiles(null, {into: id});
   if (act === 'library') cvPickLibrary(null, {into: id});
   if (act === 'all') cvRunAll(id);
+  if (act === 'make') cvRunMany(cvNeeds(id));
   if (act === 'prev' || act === 'next'){
     run.cur = (run.cur + (act === 'next' ? 1 : -1) + run.versions.length) % run.versions.length;
     cvChanged();
   }
 });
 $('cvStage').addEventListener('focusin', e => {
-  const el = e.target.closest('.cv-node');
+  const el = !e.target.closest('.cv-all') && e.target.closest('.cv-node');
   if (el && cvSel?.id !== el.dataset.id) cvSelect('node', el.dataset.id);
 });
 $('cvStage').addEventListener('input', e => {
@@ -6006,6 +6228,7 @@ $('cvStage').addEventListener('input', e => {
   const id = e.target.closest('.cv-node').dataset.id;
   cvMark('text:' + id);
   cvNode(id).text = e.target.value;
+  cvShowAll();
   cvSave();
 });
 
@@ -6044,12 +6267,13 @@ $('cvMenu').addEventListener('keydown', e => {
   items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
+$('cvAllRun').addEventListener('click', () => cvRunMany(cvAllIds));
 $('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 204, b.top, cvCenter()); });
 $('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
 const CV_CMDS = {
   undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
   in: () => cvZoom(cvView.z * 1.25), out: () => cvZoom(cvView.z / 1.25), reset: () => cvZoom(1), fit: cvFit,
-  library: () => cvPickLibrary(cvCenter()),
+  library: () => cvPickLibrary(cvCenter()), plan: planOpen,
   map: () => { cvMapOn = !cvMapOn; document.querySelector('[data-cv-cmd=map]').setAttribute('aria-pressed', cvMapOn); cvDrawMap(); },
   clear: () => { cvMark(); cvDoc = {nodes: [], edges: []}; cvSel = null; cvChanged(); toast('画布已清空，可以撤销', 'ok'); },
 };
@@ -6093,6 +6317,164 @@ new ResizeObserver(() => { if (cvActive()) cvMove(); }).observe($('cvStage'));
 document.addEventListener('visibilitychange', () => { if (document.hidden) cvSaveNow(); else cvPoll(); });
 setInterval(cvPoll, 3000);
 setInterval(() => { if (cvActive() && !document.hidden) cvTick(); }, 1000);
+
+/* ================= 描述想法，自动搭好节点 =================
+ * 方案由「系统设置」里选的模型来写，服务端检查后按模板格式返回；图片和视频仍由 Muse 生成。 */
+const PLAN_MAX_PHOTOS = 10, PLAN_PHOTO_SIDE = 1280;
+let planPhotos = [];                // 与节点素材相同的格式：{kind, name, blob?}
+let planStop = null;                // 正在等待模型时的 AbortController
+let planSettings = null;
+
+/* ---------- 对话框 ---------- */
+function planSay(text){ $('cvPlanError').textContent = text; }
+function planShowPhotos(){
+  $('cvPlanPhotos').innerHTML = planPhotos.map((m, i) => `<div class="studio-ref">
+    <span class="ref-view"><img src="${esc(cvMediaUrl(m))}" alt=""></span>
+    <button type="button" class="ref-del" data-plan-cut="${i}" title="移除照片" aria-label="移除照片">×</button></div>`).join('');
+}
+function planAddPhotos(items){
+  const room = PLAN_MAX_PHOTOS - planPhotos.length;
+  planSay(items.length > room ? '照片最多 10 张' : '');
+  planPhotos.push(...items.slice(0, room));
+  planShowPhotos();
+}
+function planAddFiles(files){
+  const photos = files.filter(file => stFileKind(file) === 'image' && stCheckFile(file));
+  planAddPhotos(photos.map(cvKeepFile));
+  if (photos.length < files.length) planSay('这里只能添加图片，每张不超过 40 MB');
+}
+async function planOpen(){
+  planSay('');
+  planShowPhotos();
+  $('cvPlanDialog').showModal();
+  $('cvPlanIdea').focus();
+  await plannerLoad();
+}
+/* 只用来让模型看懂照片，缩小后再发送 */
+async function planPhotoUrl(media){
+  try{
+    const blob = media.blob ? cvBlobs.get(media.blob).blob : await (await fetch(cvMediaUrl(media))).blob();
+    const image = await createImageBitmap(blob), scale = Math.min(1, PLAN_PHOTO_SIDE / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const pen = canvas.getContext('2d');
+    pen.fillStyle = '#fff';
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', .88);
+  }catch(e){ throw new Error('素材读取失败，请重新添加'); }
+}
+async function planSubmit(){
+  const idea = $('cvPlanIdea').value.trim();
+  if (planStop) return;
+  if (!idea) return planSay('请先描述你的想法');
+  const stop = planStop = new AbortController(), started = Date.now(), fields = $('cvPlanFields');
+  const tick = () => { $('cvPlanTime').textContent = Math.floor((Date.now() - started) / 1000) + 's'; };
+  const timer = setInterval(tick, 1000);
+  tick();
+  planSay('');
+  fields.disabled = true;
+  $('cvPlanBusy').hidden = false;
+  try{
+    const photos = [...planPhotos], images = await Promise.all(photos.map(planPhotoUrl));
+    const plan = await api('/admin/canvas/plan', {method: 'POST', signal: stop.signal, body: JSON.stringify({idea, images})});
+    if (!$('cvPlanDialog').open) return;   // 关闭事件可能晚于回复到达
+    $('cvPlanIdea').value = '';
+    planPhotos = [];
+    cvPlace(plan.nodes.map(({photo, ...spec}) => photo ? {...spec, media: photos[photo - 1]} : spec));
+    $('cvPlanDialog').close();
+  }catch(e){
+    if (!stop.signal.aborted) planSay(e.message);
+  }finally{
+    clearInterval(timer);
+    planStop = null;
+    fields.disabled = false;
+    $('cvPlanBusy').hidden = true;
+  }
+}
+
+/* ---------- 系统设置：规划模型 ---------- */
+function plannerShow(){
+  const provider = $('plannerProvider').value, saved = planSettings[provider];
+  $('plannerFields').hidden = !saved;
+  $('plannerTest').hidden = !saved;
+  $('plannerResult').textContent = '';
+  if (!saved) return;
+  $('plannerBase').value = saved.base_url;
+  $('plannerModel').value = saved.model;
+  $('plannerKey').value = '';
+  $('plannerKey').placeholder = t(saved.has_key ? '已保存，留空则继续使用' : '尚未填写');
+  $('plannerClear').hidden = !saved.has_key;
+}
+function plannerApply(settings){
+  planSettings = settings;
+  const saved = settings[settings.provider];
+  $('plannerProvider').value = settings.provider;
+  plannerShow();
+  $('cvPlanModel').textContent = t(saved ? `由 ${saved.model} 规划，描述和照片会发送到 ${new URL(saved.base_url).host}` : '由 Muse 规划，不需要 API Key');
+}
+async function plannerLoad(){
+  $('plannerProvider').disabled = true;   // 读取完成前的选择会被覆盖
+  try{ plannerApply(await api('/admin/planner')); }
+  catch(e){ toast(e.message, 'bad'); }
+  $('plannerProvider').disabled = !planSettings;
+}
+async function plannerSend(path, method, more = {}){
+  const body = {provider: $('plannerProvider').value, ...more};
+  if (body.provider !== 'muse') Object.assign(body, {base_url: $('plannerBase').value, model: $('plannerModel').value, api_key: $('plannerKey').value});
+  const buttons = $('plannerForm').querySelectorAll('button');
+  buttons.forEach(b => { b.disabled = true; });
+  try{ return await api(path, {method, body: JSON.stringify(body)}); }
+  finally{ buttons.forEach(b => { b.disabled = false; }); }
+}
+async function plannerSave(more, done){
+  try{
+    plannerApply(await plannerSend('/admin/planner', 'PUT', more));
+    toast(done, 'ok');
+  }catch(e){ toast(e.message, 'bad'); }
+}
+async function plannerTest(){
+  const result = $('plannerResult');
+  result.className = 'hint';
+  result.textContent = t('正在等待模型回复…');
+  try{
+    const d = await plannerSend('/admin/planner/test', 'POST');
+    result.textContent = t(`✓ 连接成功，用时 ${d.elapsed} 秒`);
+  }catch(e){
+    result.className = 'hint planner-bad';
+    result.textContent = t(e.message);
+  }
+}
+
+/* ---------- 事件 ---------- */
+$('cvPlanForm').addEventListener('submit', e => { e.preventDefault(); planSubmit(); });
+$('cvPlanIdea').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing){ e.preventDefault(); planSubmit(); }
+});
+$('cvPlanDialog').addEventListener('close', () => planStop?.abort());
+$('cvPlanDialog').addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length && !planStop){ e.preventDefault(); planAddFiles(files); }
+});
+$('cvPlanDialog').addEventListener('dragover', e => e.preventDefault());
+$('cvPlanDialog').addEventListener('drop', e => {
+  e.preventDefault();
+  if (!planStop) planAddFiles([...e.dataTransfer.files]);
+});
+$('cvPlanPhotos').addEventListener('click', e => {
+  const cut = e.target.closest('[data-plan-cut]');
+  if (cut){ planPhotos.splice(Number(cut.dataset.planCut), 1); planSay(''); planShowPhotos(); }
+});
+$('cvPlanUpload').addEventListener('click', () => $('cvPlanFile').click());
+$('cvPlanFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; planAddFiles(files); });
+$('cvPlanLibrary').addEventListener('click', () => stOpenLibrary(({name, kind}) =>
+  kind === 'image' ? planAddPhotos([{kind, name}]) : planSay('这里需要一张图片')));
+$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); });
+$('plannerProvider').addEventListener('change', plannerShow);
+$('plannerForm').addEventListener('submit', e => { e.preventDefault(); plannerSave({}, '规划模型已保存'); });
+$('plannerTest').addEventListener('click', () => { if ($('plannerForm').reportValidity()) plannerTest(); });
+$('plannerClear').addEventListener('click', () => plannerSave({clear_key: true, api_key: ''}, 'API Key 已删除'));
 
 /* ================= 在线测试 ================= */
 async function runImage(){

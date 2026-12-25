@@ -9,6 +9,7 @@ const CV_ICONS = {
   text: '<path d="M5 6h14M5 12h14M5 18h8"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  plan: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/>',
   template: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
   open: ST_ICONS.open, download: ST_ICONS.download,
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
@@ -177,7 +178,7 @@ function cvMake(type, at, more = {}){
   const node = {id: cvId(), type, x: Math.round(at.x), y: Math.round(at.y),
     no: 1 + Math.max(0, ...cvDoc.nodes.filter(n => n.type === type).map(n => n.no)), ...more};
   if (type !== 'asset') node.prompt = node.prompt || '';
-  if (type === 'text') node.text = '';
+  if (type === 'text') node.text = node.text || '';
   if (type === 'image') Object.assign(node, {ratio: node.ratio || '1:1', keep: true});
   if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: node.duration || 6, mode: ''});
   while (cvDoc.nodes.some(n => Math.abs(n.x - node.x) < CV_W && Math.abs(n.y - node.y) < 240)) node.y += 260;
@@ -234,15 +235,17 @@ function cvTemplateGroups(){
   CV_TEMPLATES.forEach((tpl, i) => groups.set(tpl.group, [...groups.get(tpl.group) || [], [tpl, i]]));
   return [...groups];
 }
-function cvUseTemplate(index){
+const cvUseTemplate = index => cvPlace(CV_TEMPLATES[index].nodes.map(n => ({...n, prompt: t(n.prompt || '')})));
+/* 按模板格式放入一组节点并连线，返回新节点 */
+function cvPlace(specs){
   cvMark();
-  const specs = CV_TEMPLATES[index].nodes, boxes = cvDoc.nodes.map(cvBox), made = [];
+  const boxes = cvDoc.nodes.map(cvBox), made = [];
   // 画布已有内容时放在最下方
   const at = boxes.length
     ? {x: Math.min(...boxes.map(b => b.x)), y: Math.max(...boxes.map(b => b.y + b.h)) + 120 - Math.min(0, ...specs.map(n => n.row || 0)) * 430}
     : cvCenter();
-  for (const {from = [], prompt = '', col = made.length, row = 0, ...spec} of specs){
-    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, {...spec, prompt: t(prompt)});
+  for (const {from = [], col = made.length, row = 0, ...spec} of specs){
+    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, spec);
     from.forEach(i => cvLink(made[i].id, node.id));
     made.push(node);
   }
@@ -250,19 +253,23 @@ function cvUseTemplate(index){
   cvRender();
   cvFit(made);
   cvSave();
+  return made;
 }
 
 /* ---------- 素材 ---------- */
+function cvKeepFile(file){
+  const id = cvId();
+  cvBlobs.set(id, {blob: file, url: URL.createObjectURL(file)});
+  cvStore('blobs', 'readwrite', s => s.put(file, id)).catch(() => toast('画布保存失败，请检查浏览器的存储空间', 'bad'));
+  return {kind: stFileKind(file), name: file.name, blob: id};
+}
 async function cvAddFiles(files, at, {to, into} = {}){
   const items = [];
   for (const file of files){
     const kind = stCheckFile(file);
     if (!kind) continue;
     if (into && cvNode(into)?.want !== kind){ toast('这里需要一张图片', 'warn'); continue; }
-    const id = cvId();
-    cvBlobs.set(id, {blob: file, url: URL.createObjectURL(file)});
-    cvStore('blobs', 'readwrite', s => s.put(file, id)).catch(() => toast('画布保存失败，请检查浏览器的存储空间', 'bad'));
-    items.push({kind, name: file.name, blob: id});
+    items.push(cvKeepFile(file));
     if (into) break;
   }
   cvPlaceMedia(items, at, {to, into});
@@ -344,13 +351,36 @@ async function cvGenerate(id){
 /* 一次生成后面的所有步骤：按连线顺序，上一步完成后自动开始下一步 */
 const cvQueue = new Set();
 const cvDone = node => node.type === 'text' ? !!node.text.trim() : !!cvMediaOf(node);
+const cvTodo = ids => ids.filter(x => cvNode(x) && !cvDone(cvNode(x)) && !cvRuns[x]?.busy && !cvQueue.has(x) && cvNode(x).type !== 'asset');
 function cvPending(id){
   const found = new Set([id]);
   for (const from of found) for (const e of cvDoc.edges) if (e.from === from) found.add(e.to);
-  return [...found].filter(x => !cvDone(cvNode(x)) && !cvRuns[x]?.busy && !cvQueue.has(x) && cvNode(x).type !== 'asset');
+  return cvTodo([...found]);
 }
-function cvRunAll(id){
-  const todo = cvPending(id);
+const cvRunAll = id => cvRunMany(cvPending(id));
+/* 生成这个节点所需的全部节点：自己和前面还没完成的步骤 */
+function cvNeeds(id){
+  const need = new Set([id]);
+  for (const to of need) for (const e of cvDoc.edges) if (e.to === to && !cvDone(cvNode(e.from))) need.add(e.from);
+  return [...need];
+}
+/* 画布上还有多个节点没有成品时，在底部显示「全部生成」 */
+let cvAllIds = [];
+function cvShowAll(){
+  const waiting = cvTodo(cvDoc.nodes.map(n => n.id)).filter(id => cvHasPrompt(cvNode(id)));
+  const missing = new Set();
+  cvAllIds = waiting.filter(id => {
+    const stuck = cvNeeds(id).map(cvNode).filter(n => n.type === 'asset' || !cvHasPrompt(n));
+    stuck.filter(n => n.type === 'asset').forEach(n => missing.add(n.id));
+    return !stuck.length;
+  });
+  const ready = cvAllIds.length > 1;
+  $('cvAllBar').hidden = !ready && !(missing.size && waiting.length > 1);
+  $('cvAllText').textContent = t(ready ? `有 ${cvAllIds.length} 个节点待生成` : `还差 ${missing.size} 张照片，补上后就能全部生成`);
+  $('cvAllRun').disabled = !ready;
+}
+function cvRunMany(ids){
+  const todo = cvTodo(ids);
   if (!todo.length) return toast('后面的步骤都已经有成品', 'warn');
   for (const x of todo){ cvQueue.add(x); cvRun(x).error = ''; }
   cvQueueNext();
@@ -407,7 +437,7 @@ function cvNodeHtml(node){
   let body;
   if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
   else if (!media) body = node.type === 'asset'
-    ? `<div class="cv-fill">${node.label ? `<b>${node.label}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
+    ? `<div class="cv-fill">${node.label ? `<b>${esc(node.label)}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
        <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
     : cvIcon(node.type).replace('<svg', '<svg class="cv-ph"');
   else if (media.kind === 'audio') body = `<audio controls preload="metadata" src="${esc(media.url)}"></audio>`;
@@ -419,18 +449,24 @@ function cvNodeHtml(node){
     : kind === 'video' ? 'aspect-ratio:16/9' : '';
   const vers = run.versions.length > 1 && !run.busy ? `<div class="cv-vers"><button type="button" data-cv-act="prev" title="上一个版本" aria-label="上一个版本">‹</button>
     <span data-no-i18n>${run.cur + 1}/${run.versions.length}</span><button type="button" data-cv-act="next" title="下一个版本" aria-label="下一个版本">›</button></div>` : '';
-  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${node.label}</span>` : ''}</span>
+  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${esc(node.label)}</span>` : ''}</span>
       <span class="cv-node-acts">${media && media.kind !== 'audio' ? act('open', media.kind === 'video' ? '播放视频' : '打开') : ''}
         ${media ? `<a href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${cvIcon('download')}</a>` : ''}
         ${act('copy', '创建副本')}${act('del', '删除节点')}</span></div>
     <div class="cv-body" style="${ratio}">${body}${vers}
       ${run.busy ? '<div class="cv-state" role="status"><span class="spin"></span><span>生成中</span><span class="mono" data-cv-elapsed data-no-i18n></span></div>'
-        : cvQueue.has(node.id) ? '<div class="cv-state" role="status">排队中</div>' : ''}${media && cvAskAll(node) ? '<button type="button" class="cv-all" data-cv-act="all">生成后面的所有步骤</button>' : ''}</div>
+        : cvQueue.has(node.id) ? '<div class="cv-state" role="status">排队中</div>' : ''}${media && cvAskAll(node) ? '<button type="button" class="cv-all" data-cv-act="all">生成后面的所有步骤</button>' : ''}${
+        cvCanMake(node) ? `<button type="button" class="cv-all cv-make" data-cv-act="make">${CV_MAKE[node.type]}</button>` : ''}</div>
     ${run.error ? `<div class="cv-fail" role="alert" data-mt>${esc(run.error)}</div>` : ''}
     ${node.type === 'asset' ? '' : '<button type="button" class="cv-dot in" data-cv-dot="in" title="添加参考" aria-label="添加参考"></button>'}
     <button type="button" class="cv-dot out" data-cv-dot="out" title="用它继续创作" aria-label="用它继续创作"></button>`;
 }
 
+const CV_MAKE = {text: '生成文本', image: '生成图片', video: '生成视频'};
+const cvHasPrompt = node => !!(node.prompt.trim() || cvDoc.edges.some(e => e.to === node.id && cvNode(e.from).type === 'text'));
+/* 已经有提示词、还没有成品的节点直接显示生成按钮；文本节点里已有文字时由样式隐藏，避免打字时重建输入框 */
+const cvCanMake = node => node.type !== 'asset' && !cvRuns[node.id]?.busy && !cvQueue.has(node.id) && (node.type === 'text' || !cvMediaOf(node))
+  && cvHasPrompt(node);
 const cvAskAll = node => node.type === 'asset' && cvPending(node.id).length > 1;
 const cvResize = new ResizeObserver(() => { cvDrawEdges(); cvPlacePanel(); });
 function cvRender(){
@@ -439,7 +475,7 @@ function cvRender(){
   for (const [id, c] of cvEls) if (!ids.has(id)){ cvResize.unobserve(c.el); c.el.remove(); cvEls.delete(id); }
   for (const node of cvDoc.nodes){
     const run = cvRuns[node.id];
-    const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node)]);
+    const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error, cvQueue.has(node.id), cvAskAll(node), cvCanMake(node)]);
     let c = cvEls.get(node.id);
     if (!c){
       const el = document.createElement('div');
@@ -463,6 +499,7 @@ function cvRender(){
   document.querySelector('[data-cv-cmd=redo]').disabled = !cvRedo.length;
   document.querySelector('[data-cv-cmd=clear]').disabled = !cvDoc.nodes.length;
   cvRenderPanel();
+  cvShowAll();
   cvMove();
   cvTick();
 }
@@ -594,11 +631,11 @@ function cvCloseMenu(){
 }
 /* link 为空是普通新建；{from} 从节点往后接；{to} 给节点添加参考 */
 function cvAddMenu(x, y, at, link = {}){
-  const make = type => [type, link.to ? CV_NAMES[type] : {text: '生成文本', image: '生成图片', video: '生成视频'}[type], () => cvAddNode(type, at, link)];
+  const make = type => [type, link.to ? CV_NAMES[type] : CV_MAKE[type], () => cvAddNode(type, at, link)];
   const src = link.from && cvKindOf(cvNode(link.from));
   const types = ['text', 'image', 'video'].filter(type =>
     !(type === 'text' && (src === 'video' || src === 'audio')) && !(type === 'video' && link.to && cvNode(link.to).type === 'text'));
-  cvOpenMenu(x, y, [...(link.from ? [] : [
+  cvOpenMenu(x, y, [...(link.from || link.to ? [] : [['plan', '描述想法，自动搭好节点', planOpen]]), ...(link.from ? [] : [
     ['asset', '上传文件', () => cvPickFiles(at, link)],
     ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make),
     ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y)]])]);
@@ -616,6 +653,7 @@ $('cvStage').addEventListener('pointerdown', e => {
   if (e.button > 1 || !e.isPrimary) return;
   const stage = $('cvStage'), dot = e.target.closest('[data-cv-dot]'), nodeEl = e.target.closest('.cv-node'), edge = e.target.closest('[data-edge]');
   const id = nodeEl?.dataset.id, start = {x: e.clientX, y: e.clientY}, view = {...cvView};
+  if (e.target.closest('.cv-all')) return cvSelect();   // 直接生成时不打开面板，免得挡住旁边的节点
   if (id && !dot) cvSelect('node', id);
   if (!dot && e.target.closest('button,a,textarea,audio,.cv-fail')) return;
   if (!id){
@@ -717,13 +755,14 @@ $('cvStage').addEventListener('click', e => {
   if (act === 'upload') cvPickFiles(null, {into: id});
   if (act === 'library') cvPickLibrary(null, {into: id});
   if (act === 'all') cvRunAll(id);
+  if (act === 'make') cvRunMany(cvNeeds(id));
   if (act === 'prev' || act === 'next'){
     run.cur = (run.cur + (act === 'next' ? 1 : -1) + run.versions.length) % run.versions.length;
     cvChanged();
   }
 });
 $('cvStage').addEventListener('focusin', e => {
-  const el = e.target.closest('.cv-node');
+  const el = !e.target.closest('.cv-all') && e.target.closest('.cv-node');
   if (el && cvSel?.id !== el.dataset.id) cvSelect('node', el.dataset.id);
 });
 $('cvStage').addEventListener('input', e => {
@@ -731,6 +770,7 @@ $('cvStage').addEventListener('input', e => {
   const id = e.target.closest('.cv-node').dataset.id;
   cvMark('text:' + id);
   cvNode(id).text = e.target.value;
+  cvShowAll();
   cvSave();
 });
 
@@ -769,12 +809,13 @@ $('cvMenu').addEventListener('keydown', e => {
   items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
+$('cvAllRun').addEventListener('click', () => cvRunMany(cvAllIds));
 $('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 204, b.top, cvCenter()); });
 $('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
 const CV_CMDS = {
   undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
   in: () => cvZoom(cvView.z * 1.25), out: () => cvZoom(cvView.z / 1.25), reset: () => cvZoom(1), fit: cvFit,
-  library: () => cvPickLibrary(cvCenter()),
+  library: () => cvPickLibrary(cvCenter()), plan: planOpen,
   map: () => { cvMapOn = !cvMapOn; document.querySelector('[data-cv-cmd=map]').setAttribute('aria-pressed', cvMapOn); cvDrawMap(); },
   clear: () => { cvMark(); cvDoc = {nodes: [], edges: []}; cvSel = null; cvChanged(); toast('画布已清空，可以撤销', 'ok'); },
 };

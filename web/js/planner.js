@@ -93,7 +93,9 @@ function plannerApply(settings){
   $('plannerProvider').value = settings.provider;
   plannerShow();
   $('cvPlanModel').textContent = t(saved ? `由 ${saved.model} 规划，描述和照片会发送到 ${new URL(saved.base_url).host}` : '由 Muse 规划，不需要 API Key');
+  cvRenderPanel();                  // 文本节点的模型列表来自这里
 }
+function plannerGo(){ goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); }
 async function plannerLoad(){
   $('plannerProvider').disabled = true;   // 读取完成前的选择会被覆盖
   try{ plannerApply(await api('/admin/planner')); }
@@ -150,7 +152,7 @@ $('cvPlanUpload').addEventListener('click', () => $('cvPlanFile').click());
 $('cvPlanFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; planAddFiles(files); });
 $('cvPlanLibrary').addEventListener('click', () => stOpenLibrary(({name, kind}) =>
   kind === 'image' ? planAddPhotos([{kind, name}]) : planSay('这里需要一张图片')));
-$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); });
+$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); plannerGo(); });
 $('plannerProvider').addEventListener('change', plannerShow);
 $('plannerForm').addEventListener('submit', e => { e.preventDefault(); plannerSave({}, '规划模型已保存'); });
 $('plannerTest').addEventListener('click', () => { if ($('plannerForm').reportValidity()) plannerTest(); });

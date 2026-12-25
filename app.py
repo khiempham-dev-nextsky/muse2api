@@ -69,8 +69,8 @@ from store import (
     needs_one_tap_renewal,
 )
 from generation_timing import QueuePolicy, QueueSettings, TaskTiming
-from planner import (INSTRUCTIONS, BadPlan, PlannerError, PlannerSettings, PlannerStore,
-                     PlanRequest, complete, correction, describe, read_plan)
+from planner import (INSTRUCTIONS, TEXT_INSTRUCTIONS, BadPlan, PlannerError, PlannerSettings, PlannerStore,
+                     PlanRequest, TextRequest, complete, correction, describe, read_plan)
 from proxy import normalize_server, request_proxy_context, split_proxy_url
 from thumbnails import (VIDEO_FORMATS, ThumbnailUnavailable, clear_thumbnail,
                         source_version, video_thumbnail)
@@ -2729,13 +2729,29 @@ def test_planner(req: PlannerSettings, _=Depends(auth)):
     return {"ok": True, "elapsed": round(time.monotonic() - started, 1)}
 
 
+async def _canvas_photos(images: list[str]) -> list[str]:
+    images = await asyncio.to_thread(_prepare_reference_images, images)
+    if any(not image.startswith("data:image/") for image in images):
+        raise HTTPException(400, "这里需要一张图片")
+    return images
+
+
+@app.post("/admin/canvas/text")
+async def write_canvas_text(req: TextRequest, _=Depends(auth)):
+    """Text for a node from Claude or an OpenAI-style service; Muse has its own endpoint."""
+    service = PLANNER.service(req.provider)
+    images = await _canvas_photos(req.images)
+    text = (await asyncio.to_thread(complete, service, TEXT_INSTRUCTIONS, req.prompt, images)).strip()
+    if not text:
+        raise HTTPException(502, "没有收到回复，请重试")
+    return {"text": text}
+
+
 @app.post("/admin/canvas/plan")
 async def plan_canvas(req: PlanRequest, _=Depends(auth)):
     """Ask the chosen model for nodes; a plan the canvas cannot use is sent back once for correction."""
     service = PLANNER.current()
-    images = await asyncio.to_thread(_prepare_reference_images, req.images)
-    if any(not image.startswith("data:image/") for image in images):
-        raise HTTPException(400, "这里需要一张图片")
+    images = await _canvas_photos(req.images)
 
     async def ask(text: str) -> str:
         if service["provider"] != "muse":

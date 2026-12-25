@@ -1888,7 +1888,7 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
           <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg>
           画布规划模型
         </h3>
-        <div class="hint">在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。</div>
+        <div class="hint">在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。</div>
         <form id="plannerForm">
           <div class="field-stack">
             <div>
@@ -1989,7 +1989,8 @@ const I18N_VI = {
   "模型服务的额度不足或请求过于频繁，请检查余额或稍后重试": "Tài khoản bên dịch vụ model hết tiền hoặc gọi quá nhiều. Hãy kiểm tra số dư hoặc thử lại sau.",
   "模型服务返回了无法识别的内容，请检查接口地址和接口类型": "Dịch vụ model trả về dữ liệu không đọc được. Hãy kiểm tra địa chỉ API và loại dịch vụ đã chọn.",
   "模型拒绝了这个请求，请换一种说法": "Model từ chối yêu cầu này. Hãy mô tả theo cách khác.",
-  "模型的回复太长被截断了，请减少想要的图片或视频数量": "Câu trả lời của model quá dài nên bị cắt. Hãy giảm số ảnh hoặc video.",
+  "模型的回复太长被截断了，请减少想要的内容": "Câu trả lời của model quá dài nên bị cắt. Hãy yêu cầu ít nội dung hơn.",
+  "请先在系统设置里填写这个模型的接口地址和 API Key": "Hãy điền địa chỉ và API Key của model này trong Cài đặt trước.",
   "模型没有给出可用的方案，请把想法写得更具体，或换一个模型": "Model chưa đưa ra kịch bản dùng được. Hãy mô tả cụ thể hơn hoặc đổi model.",
   "Muse 不需要测试连接": "Muse không cần thử kết nối",
   "照片最多 10 张": "Tối đa 10 ảnh",
@@ -2274,7 +2275,7 @@ const I18N_VI_UI = {
   "由 Muse 规划，不需要 API Key": "Muse lên kịch bản, không cần API Key",
   "管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。": "Địa chỉ API, API Key, thời gian chờ của tác vụ và model lên kịch bản cho Canvas.",
   "画布规划模型": "Model lên kịch bản cho Canvas",
-  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。": "Khi bạn mô tả ý tưởng trên Canvas, model này dựng node và viết prompt. Ảnh và video vẫn do Muse tạo.",
+  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。": "Khi bạn mô tả ý tưởng trên Canvas, model này dựng node và viết prompt. Ảnh và video vẫn do Muse tạo. Claude và ChatGPT đã điền ở đây cũng chọn được trong node văn bản.",
   "使用哪个模型": "Dùng model nào",
   "Muse（免费，不需要 Key）": "Muse (miễn phí, không cần key)",
   "ChatGPT 或兼容 OpenAI 的服务": "ChatGPT hoặc dịch vụ tương thích OpenAI",
@@ -2636,7 +2637,7 @@ const I18N_VI_UI = {
   "拍一张 @Image1 中同一个人的全身背面照，背对镜头，不露脸。服装、发型和体型与 @Image2 一致。自然站立，从头到脚完整入画，画面里只有一个人、一个视角。柔和的影棚光，纯灰背景。": "Chụp toàn thân từ phía sau của đúng người trong @Image1, quay lưng lại máy ảnh, không thấy mặt. Trang phục, kiểu tóc và vóc dáng khớp @Image2. Đứng tự nhiên, thấy trọn từ đầu đến chân, trong ảnh chỉ có một người và một góc chụp. Ánh sáng studio dịu, nền xám trơn.",
   "只输出最终内容，不要解释。": "Chỉ đưa ra nội dung cuối cùng, không giải thích.",
   "文本内容": "Nội dung văn bản",
-  "直接输入，或在下方让 Muse 来写": "Nhập vào đây, hoặc nhờ Muse viết ở bên dưới",
+  "直接输入，或在下方让 AI 来写": "Nhập vào đây, hoặc nhờ AI viết ở bên dưới",
   "上传图片": "Tải ảnh lên",
   "上一个版本": "Phiên bản trước",
   "下一个版本": "Phiên bản sau",
@@ -2645,7 +2646,8 @@ const I18N_VI_UI = {
   "添加参考": "Thêm tham chiếu",
   "用它继续创作": "Tạo tiếp từ node này",
   "断开连接": "Bỏ dây nối",
-  "想让 Muse 写什么？": "Bạn muốn Muse viết gì?",
+  "想写什么？": "Bạn muốn viết gì?",
+  "添加或更换模型…": "Thêm hoặc đổi model…",
   "描述镜头里发生的事；点击素材可插入标记": "Mô tả điều diễn ra trong cảnh quay. Bấm vào file để chèn thẻ.",
   "描述你想要的画面；点击素材可插入标记": "Mô tả hình ảnh bạn muốn. Bấm vào file để chèn thẻ.",
   "秒": "giây",
@@ -2969,7 +2971,7 @@ const I18N_EN = {
   "由 Muse 规划，不需要 API Key": "Planned by Muse, no API key needed",
   "管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。": "Configure the API endpoint, access key, queue timeout and the canvas planning model.",
   "画布规划模型": "Canvas planning model",
-  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。": "When you describe an idea on the canvas, this model builds the nodes and writes the prompts. Muse still makes the pictures and videos.",
+  "在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。": "When you describe an idea on the canvas, this model builds the nodes and writes the prompts. Muse still makes the pictures and videos. Once set up, Claude and ChatGPT can also be picked in text nodes.",
   "使用哪个模型": "Which model to use",
   "Muse（免费，不需要 Key）": "Muse (free, no key needed)",
   "ChatGPT 或兼容 OpenAI 的服务": "ChatGPT or an OpenAI-compatible service",
@@ -2992,7 +2994,8 @@ const I18N_EN = {
   "模型服务的额度不足或请求过于频繁，请检查余额或稍后重试": "The model service reports no remaining credit or too many requests. Check your balance or try again later.",
   "模型服务返回了无法识别的内容，请检查接口地址和接口类型": "The model service sent an unexpected reply. Check the API address and the selected service type.",
   "模型拒绝了这个请求，请换一种说法": "The model declined this request. Describe it differently.",
-  "模型的回复太长被截断了，请减少想要的图片或视频数量": "The model's reply was cut off because it was too long. Ask for fewer pictures or videos.",
+  "模型的回复太长被截断了，请减少想要的内容": "The model's reply was cut off because it was too long. Ask for less.",
+  "请先在系统设置里填写这个模型的接口地址和 API Key": "Enter this model's address and API key in the settings first",
   "模型没有给出可用的方案，请把想法写得更具体，或换一个模型": "The model did not return a usable plan. Describe the idea in more detail or use another model.",
   "Muse 不需要测试连接": "Muse does not need a connection test",
   "照片最多 10 张": "Up to 10 photos",
@@ -3205,7 +3208,7 @@ const I18N_EN = {
   "参考素材已被删除，请重新选择": "A reference was deleted. Choose it again.",
   "任务记录已被删除，请重新生成": "The task record was deleted. Generate again.",
   "文本内容": "Text content",
-  "直接输入，或在下方让 Muse 来写": "Type here, or ask Muse to write it below",
+  "直接输入，或在下方让 AI 来写": "Type here, or let AI write it below",
   "上传图片": "Upload image",
   "上一个版本": "Previous version",
   "下一个版本": "Next version",
@@ -3214,7 +3217,8 @@ const I18N_EN = {
   "添加参考": "Add reference",
   "用它继续创作": "Continue from this node",
   "断开连接": "Disconnect",
-  "想让 Muse 写什么？": "What should Muse write?",
+  "想写什么？": "What should it write?",
+  "添加或更换模型…": "Add or change a model…",
   "描述镜头里发生的事；点击素材可插入标记": "Describe what happens in the shot. Click a reference to insert its tag.",
   "描述你想要的画面；点击素材可插入标记": "Describe the image you want. Click a reference to insert its tag.",
   "秒": "s",
@@ -4090,7 +4094,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     $('tab-' + b.dataset.t).classList.add('active');
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
-    if (b.dataset.t === 'settings') plannerLoad();
+    if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
@@ -5624,10 +5628,16 @@ function cvLink(from, to){
   if (error) toast(error, 'warn');
   else cvDoc.edges.push({id: cvId(), from, to});
 }
+/* 断开的素材仍留着标记，编号排到最后；下一个接上的同类素材正好用这个编号，换素材不必改提示词 */
+function cvFreeTag(text, tag, count){
+  const [, name, digits] = tag.match(/^@(\D+)(\d+)$/), freed = Number(digits), find = new RegExp('@' + name + '(\\d+)', 'gi');
+  const last = Math.max(count, ...[...text.matchAll(find)].map(m => Number(m[1])));
+  return text.replace(find, (all, n) => '@' + name + (Number(n) === freed ? last : Number(n) > freed ? n - 1 : n));
+}
 function cvUnlink(edgeId){
   const edge = cvDoc.edges.find(e => e.id === edgeId);
-  const node = cvNode(edge.to), ref = cvInputs(node).refs.find(r => r.edge.id === edgeId);
-  if (ref) node.prompt = stDropTag(node.prompt, ref.tag);
+  const node = cvNode(edge.to), {refs} = cvInputs(node), ref = refs.find(r => r.edge.id === edgeId);
+  if (ref) node.prompt = cvFreeTag(node.prompt, ref.tag, refs.filter(r => r.kind === ref.kind).length);
   cvDoc.edges = cvDoc.edges.filter(e => e.id !== edgeId);
   cvPanelSig = '';
 }
@@ -5785,13 +5795,15 @@ async function cvGenerate(id){
       return res.blob();
     }));
     if (stTooBig(blobs)) throw new Error('参考素材合计不能超过 100 MB');
-    const urls = await Promise.all(blobs.map(stDataUrl));
+    const urls = await Promise.all(node.model ? refs.map(r => planPhotoUrl(r.media)) : blobs.map(stDataUrl));
     if (node.type === 'text'){
       const content = [{type: 'text', text: prompt + '\n\n' + t('只输出最终内容，不要解释。')},
         ...urls.map(url => ({type: 'image_url', image_url: {url}}))];
-      const d = await api('/v1/chat/completions', {method: 'POST',
-        body: JSON.stringify({model: 'muse-spark', messages: [{role: 'user', content}]})});
-      const text = (d.choices?.[0]?.message?.content || '').trim();
+      const d = node.model
+        ? await api('/admin/canvas/text', {method: 'POST', body: JSON.stringify({provider: node.model, prompt, images: urls})})
+        : await api('/v1/chat/completions', {method: 'POST',
+          body: JSON.stringify({model: 'muse-spark', messages: [{role: 'user', content}]})});
+      const text = (node.model ? d.text : d.choices?.[0]?.message?.content || '').trim();
       if (!text) throw new Error('没有收到回复，请重试');
       const target = cvNode(id);
       if (target){ cvMark(); target.text = text; }
@@ -5893,7 +5905,7 @@ function cvNodeHtml(node){
   const run = cvRuns[node.id] || {versions: [], cur: 0}, media = cvMediaOf(node), kind = cvKindOf(node);
   const act = (name, tip) => `<button type="button" data-cv-act="${name}" title="${tip}" aria-label="${tip}">${cvIcon(name)}</button>`;
   let body;
-  if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
+  if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 AI 来写')}"></textarea>`;
   else if (!media) body = node.type === 'asset'
     ? `<div class="cv-fill">${node.label ? `<b>${esc(node.label)}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
        <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
@@ -6024,13 +6036,19 @@ function cvTick(){
 }
 
 /* ---------- 参数面板 ---------- */
+/* 文本节点可用的模型：Muse，以及「系统设置」里填好的服务 */
+function cvTextModels(node){
+  const names = ['claude', 'openai'].filter(name => planSettings?.[name].ready || node.model === name);
+  return [['', 'Muse'], ...names.map(name => [name, esc(planSettings?.[name].model || name)]), ['setup', '添加或更换模型…']];
+}
 function cvRenderPanel(){
   const node = cvSel?.kind === 'node' ? cvNode(cvSel.id) : null, panel = $('cvPanel');
   panel.hidden = !node || node.type === 'asset';
   if (panel.hidden){ cvPanelSig = ''; return; }
   const {refs, texts} = cvInputs(node), busy = !!cvRuns[node.id]?.busy;
   const has = kind => refs.some(r => r.kind === kind);
-  const sig = JSON.stringify([node.id, busy, refs.map(r => [r.edge.id, r.tag, r.media?.url]), texts.map(i => i.edge.id)]);
+  const models = node.type === 'text' ? cvTextModels(node) : [];
+  const sig = JSON.stringify([node.id, busy, models, refs.map(r => [r.edge.id, r.tag, r.media?.url]), texts.map(i => i.edge.id)]);
   if (sig === cvPanelSig) return;
   cvPanelSig = sig;
   const chip = (edge, view, name, tag) => `<div class="studio-ref">
@@ -6043,9 +6061,9 @@ function cvRenderPanel(){
   panel.innerHTML = `<div class="cv-refs">${refs.map(r => chip(r.edge, view(r), r.tag, r.tag)).join('')}
       ${texts.map(i => chip(i.edge, cvIcon('text'), '文本')).join('')}
       <button type="button" class="ghost ref-add" data-cv-ref title="添加参考" aria-label="添加参考">+</button></div>
-    <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想让 Muse 写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
+    <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
     <div class="cv-opts">
-      ${node.type === 'text' ? '' : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
+      ${node.type === 'text' ? `<select data-cv-field="model" aria-label="使用哪个模型">${options(models, node.model || '')}</select>` : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
       ${isVideo ? `<label><input type="number" data-cv-field="duration" value="${node.duration}" min="4" max="30" step="1" required aria-label="时长(秒)"><span>秒</span></label>` : ''}
       ${isVideo && has('video') ? `<select data-cv-field="mode" aria-label="参考视频用途">${options([['', '按提示词理解'], ['edit', '修改参考视频'], ['extend', '接着参考视频往下拍']], node.mode)}</select>` : ''}
       ${node.type === 'image' && has('image') ? `<label><span class="switch"><input type="checkbox" data-cv-field="keep" ${node.keep ? 'checked' : ''}><span class="slider"></span></span><span>保留文字和 Logo</span></label>` : ''}
@@ -6236,6 +6254,7 @@ $('cvStage').addEventListener('input', e => {
 $('cvPanel').addEventListener('input', e => {
   const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
   if (!field || !node) return;
+  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return plannerGo(); }
   cvMark(field + ':' + node.id);
   node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;
   cvChanged();
@@ -6413,7 +6432,9 @@ function plannerApply(settings){
   $('plannerProvider').value = settings.provider;
   plannerShow();
   $('cvPlanModel').textContent = t(saved ? `由 ${saved.model} 规划，描述和照片会发送到 ${new URL(saved.base_url).host}` : '由 Muse 规划，不需要 API Key');
+  cvRenderPanel();                  // 文本节点的模型列表来自这里
 }
+function plannerGo(){ goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); }
 async function plannerLoad(){
   $('plannerProvider').disabled = true;   // 读取完成前的选择会被覆盖
   try{ plannerApply(await api('/admin/planner')); }
@@ -6470,7 +6491,7 @@ $('cvPlanUpload').addEventListener('click', () => $('cvPlanFile').click());
 $('cvPlanFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; planAddFiles(files); });
 $('cvPlanLibrary').addEventListener('click', () => stOpenLibrary(({name, kind}) =>
   kind === 'image' ? planAddPhotos([{kind, name}]) : planSay('这里需要一张图片')));
-$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); });
+$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); plannerGo(); });
 $('plannerProvider').addEventListener('change', plannerShow);
 $('plannerForm').addEventListener('submit', e => { e.preventDefault(); plannerSave({}, '规划模型已保存'); });
 $('plannerTest').addEventListener('click', () => { if ($('plannerForm').reportValidity()) plannerTest(); });

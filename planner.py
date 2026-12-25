@@ -110,6 +110,11 @@ steam rises past her face, the camera tilts up with the cup. 6-8 s: she looks ou
 holds still until the end. Sound: coffee pouring, a quiet street outside, no music, no speech. The cup never changes its shape. \
 No cuts, no text."
 """
+TEXT_INSTRUCTIONS = """\
+Write the text the user asks for. Reply with the finished text only: no introduction, no explanation and no Markdown, unless \
+the user asks for them. Write in the language of the request, unless it names another one. Attached pictures are numbered in \
+order: @Image1 is the first one.
+"""
 
 
 class PlannerError(Exception):
@@ -138,6 +143,12 @@ class PlanRequest(BaseModel):
     images: list[str] = Field(default=[], max_length=MAX_REFS)
 
 
+class TextRequest(BaseModel):
+    provider: Literal["openai", "claude"]
+    prompt: str = Field(min_length=1, max_length=40000)
+    images: list[str] = Field(default=[], max_length=MAX_REFS)
+
+
 # ------------------------- settings -------------------------
 def clean_base_url(provider: str, url: str) -> str:
     """Accept the address with or without the endpoint path."""
@@ -155,6 +166,11 @@ def clean_base_url(provider: str, url: str) -> str:
     return url if urlsplit(url).path else url + "/v1"
 
 
+def _ready(name: str, saved: dict) -> bool:
+    """Whether the user has set this service up. A service at another address may need no key."""
+    return bool(saved["model"] and (saved["api_key"] or saved["base_url"] != DEFAULTS[name]["base_url"]))
+
+
 class PlannerStore:
     def __init__(self, path: str):
         self.path = path
@@ -169,12 +185,21 @@ class PlannerStore:
         with self.lock:
             return {"provider": self.value["provider"],
                     **{name: {"base_url": self.value[name]["base_url"], "model": self.value[name]["model"],
-                              "has_key": bool(self.value[name]["api_key"])} for name in DEFAULTS}}
+                              "has_key": bool(self.value[name]["api_key"]), "ready": _ready(name, self.value[name])}
+                       for name in DEFAULTS}}
 
     def current(self) -> dict:
         with self.lock:
             name = self.value["provider"]
             return {"provider": name, **self.value.get(name, {})}
+
+    def service(self, name: str) -> dict:
+        """A saved service, whether or not it is the one that plans."""
+        with self.lock:
+            saved = dict(self.value[name])
+        if not _ready(name, saved):
+            raise PlannerError("请先在系统设置里填写这个模型的接口地址和 API Key", 400)
+        return {"provider": name, **saved}
 
     def merge(self, req: PlannerSettings) -> dict:
         """The service described by the form. A blank key keeps the saved one only for the same
@@ -277,7 +302,7 @@ def complete(service: dict, system: str, text: str, images: list[str]) -> str:
     if stop in ("refusal", "content_filter"):
         raise PlannerError("模型拒绝了这个请求，请换一种说法")
     if stop in ("max_tokens", "length"):
-        raise PlannerError("模型的回复太长被截断了，请减少想要的图片或视频数量")
+        raise PlannerError("模型的回复太长被截断了，请减少想要的内容")
     return answer
 
 

@@ -166,10 +166,16 @@ function cvLink(from, to){
   if (error) toast(error, 'warn');
   else cvDoc.edges.push({id: cvId(), from, to});
 }
+/* 断开的素材仍留着标记，编号排到最后；下一个接上的同类素材正好用这个编号，换素材不必改提示词 */
+function cvFreeTag(text, tag, count){
+  const [, name, digits] = tag.match(/^@(\D+)(\d+)$/), freed = Number(digits), find = new RegExp('@' + name + '(\\d+)', 'gi');
+  const last = Math.max(count, ...[...text.matchAll(find)].map(m => Number(m[1])));
+  return text.replace(find, (all, n) => '@' + name + (Number(n) === freed ? last : Number(n) > freed ? n - 1 : n));
+}
 function cvUnlink(edgeId){
   const edge = cvDoc.edges.find(e => e.id === edgeId);
-  const node = cvNode(edge.to), ref = cvInputs(node).refs.find(r => r.edge.id === edgeId);
-  if (ref) node.prompt = stDropTag(node.prompt, ref.tag);
+  const node = cvNode(edge.to), {refs} = cvInputs(node), ref = refs.find(r => r.edge.id === edgeId);
+  if (ref) node.prompt = cvFreeTag(node.prompt, ref.tag, refs.filter(r => r.kind === ref.kind).length);
   cvDoc.edges = cvDoc.edges.filter(e => e.id !== edgeId);
   cvPanelSig = '';
 }
@@ -327,13 +333,15 @@ async function cvGenerate(id){
       return res.blob();
     }));
     if (stTooBig(blobs)) throw new Error('参考素材合计不能超过 100 MB');
-    const urls = await Promise.all(blobs.map(stDataUrl));
+    const urls = await Promise.all(node.model ? refs.map(r => planPhotoUrl(r.media)) : blobs.map(stDataUrl));
     if (node.type === 'text'){
       const content = [{type: 'text', text: prompt + '\n\n' + t('只输出最终内容，不要解释。')},
         ...urls.map(url => ({type: 'image_url', image_url: {url}}))];
-      const d = await api('/v1/chat/completions', {method: 'POST',
-        body: JSON.stringify({model: 'muse-spark', messages: [{role: 'user', content}]})});
-      const text = (d.choices?.[0]?.message?.content || '').trim();
+      const d = node.model
+        ? await api('/admin/canvas/text', {method: 'POST', body: JSON.stringify({provider: node.model, prompt, images: urls})})
+        : await api('/v1/chat/completions', {method: 'POST',
+          body: JSON.stringify({model: 'muse-spark', messages: [{role: 'user', content}]})});
+      const text = (node.model ? d.text : d.choices?.[0]?.message?.content || '').trim();
       if (!text) throw new Error('没有收到回复，请重试');
       const target = cvNode(id);
       if (target){ cvMark(); target.text = text; }
@@ -435,7 +443,7 @@ function cvNodeHtml(node){
   const run = cvRuns[node.id] || {versions: [], cur: 0}, media = cvMediaOf(node), kind = cvKindOf(node);
   const act = (name, tip) => `<button type="button" data-cv-act="${name}" title="${tip}" aria-label="${tip}">${cvIcon(name)}</button>`;
   let body;
-  if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
+  if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 AI 来写')}"></textarea>`;
   else if (!media) body = node.type === 'asset'
     ? `<div class="cv-fill">${node.label ? `<b>${esc(node.label)}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
        <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
@@ -566,13 +574,19 @@ function cvTick(){
 }
 
 /* ---------- 参数面板 ---------- */
+/* 文本节点可用的模型：Muse，以及「系统设置」里填好的服务 */
+function cvTextModels(node){
+  const names = ['claude', 'openai'].filter(name => planSettings?.[name].ready || node.model === name);
+  return [['', 'Muse'], ...names.map(name => [name, esc(planSettings?.[name].model || name)]), ['setup', '添加或更换模型…']];
+}
 function cvRenderPanel(){
   const node = cvSel?.kind === 'node' ? cvNode(cvSel.id) : null, panel = $('cvPanel');
   panel.hidden = !node || node.type === 'asset';
   if (panel.hidden){ cvPanelSig = ''; return; }
   const {refs, texts} = cvInputs(node), busy = !!cvRuns[node.id]?.busy;
   const has = kind => refs.some(r => r.kind === kind);
-  const sig = JSON.stringify([node.id, busy, refs.map(r => [r.edge.id, r.tag, r.media?.url]), texts.map(i => i.edge.id)]);
+  const models = node.type === 'text' ? cvTextModels(node) : [];
+  const sig = JSON.stringify([node.id, busy, models, refs.map(r => [r.edge.id, r.tag, r.media?.url]), texts.map(i => i.edge.id)]);
   if (sig === cvPanelSig) return;
   cvPanelSig = sig;
   const chip = (edge, view, name, tag) => `<div class="studio-ref">
@@ -585,9 +599,9 @@ function cvRenderPanel(){
   panel.innerHTML = `<div class="cv-refs">${refs.map(r => chip(r.edge, view(r), r.tag, r.tag)).join('')}
       ${texts.map(i => chip(i.edge, cvIcon('text'), '文本')).join('')}
       <button type="button" class="ghost ref-add" data-cv-ref title="添加参考" aria-label="添加参考">+</button></div>
-    <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想让 Muse 写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
+    <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
     <div class="cv-opts">
-      ${node.type === 'text' ? '' : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
+      ${node.type === 'text' ? `<select data-cv-field="model" aria-label="使用哪个模型">${options(models, node.model || '')}</select>` : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
       ${isVideo ? `<label><input type="number" data-cv-field="duration" value="${node.duration}" min="4" max="30" step="1" required aria-label="时长(秒)"><span>秒</span></label>` : ''}
       ${isVideo && has('video') ? `<select data-cv-field="mode" aria-label="参考视频用途">${options([['', '按提示词理解'], ['edit', '修改参考视频'], ['extend', '接着参考视频往下拍']], node.mode)}</select>` : ''}
       ${node.type === 'image' && has('image') ? `<label><span class="switch"><input type="checkbox" data-cv-field="keep" ${node.keep ? 'checked' : ''}><span class="slider"></span></span><span>保留文字和 Logo</span></label>` : ''}
@@ -778,6 +792,7 @@ $('cvStage').addEventListener('input', e => {
 $('cvPanel').addEventListener('input', e => {
   const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
   if (!field || !node) return;
+  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return plannerGo(); }
   cvMark(field + ':' + node.id);
   node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;
   cvChanged();

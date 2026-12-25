@@ -175,13 +175,13 @@ class Server(unittest.TestCase):
         return self.call("POST", "/admin/canvas/plan", {"idea": "Shoe pictures", "images": list(images)})
 
     def test_admin_key_is_required(self):
-        for method, path in [("GET", "/admin/planner"), ("PUT", "/admin/planner"), ("POST", "/admin/planner/test"), ("POST", "/admin/canvas/plan")]:
+        for method, path in [("GET", "/admin/planner"), ("PUT", "/admin/planner"), ("POST", "/admin/planner/test"), ("POST", "/admin/canvas/plan"), ("POST", "/admin/canvas/text")]:
             self.assertEqual(self.call(method, path, {}, key="").status_code, 401)
 
     def test_key_is_stored_privately_and_never_returned(self):
         saved = self.use("openai")
         self.assertEqual(saved.status_code, 200)
-        self.assertEqual(saved.json()["openai"], {"base_url": self.upstream + "/v1", "model": "model-x", "has_key": True})
+        self.assertEqual(saved.json()["openai"], {"base_url": self.upstream + "/v1", "model": "model-x", "has_key": True, "ready": True})
         for r in (saved, self.call("GET", "/admin/planner")):
             self.assertNotIn(SECRET, r.text)
         path = Path(HOME, "data", "planner.json")
@@ -268,6 +268,32 @@ class Server(unittest.TestCase):
         self.assertNotIn("/elsewhere", [path for path, *_ in Service.seen])
         self.use("openai", base_url="http://127.0.0.1:9")
         self.assertIn("无法连接", self.plan(images=()).json()["detail"])
+
+    def test_text_node_uses_a_saved_service_even_when_muse_plans(self):
+        self.use("openai")
+        self.use("claude")
+        self.call("PUT", "/admin/planner", {"provider": "muse"})
+        for provider in ("openai", "claude"):
+            Service.seen.clear()
+            Service.replies.append((200, answer(provider, " A slogan\n"), {}))
+            r = self.call("POST", "/admin/canvas/text", {"provider": provider, "prompt": "Slogan for @Image1", "images": [PNG]})
+            self.assertEqual((r.status_code, r.json()), (200, {"text": "A slogan"}))
+            body = json.dumps(Service.seen[0][2])
+            self.assertIn("Slogan for @Image1", body)
+            self.assertIn(PNG.split(",")[1], body)
+            self.assertNotIn("workflows for a node canvas", body)
+        Service.replies.append((200, answer("claude", " "), {}))
+        r = self.call("POST", "/admin/canvas/text", {"provider": "claude", "prompt": "x"})
+        self.assertEqual((r.status_code, r.json()["detail"]), (502, "没有收到回复，请重试"))
+
+    def test_text_node_needs_a_service_that_is_set_up(self):
+        store = p.PlannerStore(os.path.join(HOME, "none.json"))
+        self.assertEqual([store.public()[name]["ready"] for name in ("openai", "claude")], [False, False])
+        with self.assertRaisesRegex(p.PlannerError, "系统设置"):
+            store.service("claude")
+        self.use("openai", api_key="", clear_key=True)
+        self.assertTrue(self.call("GET", "/admin/planner").json()["openai"]["ready"], "a local service may need no key")
+        self.assertEqual(self.call("POST", "/admin/canvas/text", {"provider": "muse", "prompt": "x"}).status_code, 422)
 
     def test_connection_test_uses_the_form_without_saving(self):
         self.call("PUT", "/admin/planner", {"provider": "muse"})

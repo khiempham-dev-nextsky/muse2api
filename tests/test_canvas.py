@@ -238,7 +238,7 @@ try:
     assert js(f"cvLinkError('{ids[1]}','{ids[0]}')") == "不能连成循环"
     assert js(f"cvLinkError('{ids[0]}','{ids[1]}')") == "这两个节点已经连接"
 
-    # Uploads: dropping a wire on a node connects them, and removing a reference renumbers the tags.
+    # Uploads: dropping a wire on a node connects them. A removed reference leaves its tag for the one that replaces it.
     add_file("bottle.png", "image/png", PNG)
     wait("cvDoc.nodes.length===3")
     js("cvFit()")
@@ -246,8 +246,20 @@ try:
     wait(count + ".join()==='3,2'")
     assert js("cvSel.id===cvDoc.nodes[1].id && document.querySelectorAll('#cvPanel [data-cv-tag]').length===2")
     field("prompt", "put @Image2 next to @Image1")
+    sources = "cvInputs(cvDoc.nodes[1]).refs.map(r=>r.tag+'='+cvDoc.nodes.indexOf(r.src)).join()"
+    assert js(sources) == "@Image1=0,@Image2=2"
     js("document.querySelector('[data-cv-cut]').click()")
-    assert js("cvDoc.nodes[1].prompt") == "put @Image1 next to "
+    assert js("cvDoc.nodes[1].prompt") == "put @Image1 next to @Image2" and js(sources) == "@Image1=2"
+    js("$('cvPanel').requestSubmit()")
+    time.sleep(.3)
+    assert len(calls) == 2, "a tag that waits for a new picture must not be submitted"
+    js(f"cvLink('{ids[0]}','{ids[1]}');cvChanged()")
+    assert js(sources) == "@Image1=2,@Image2=0"
+    js("[...document.querySelectorAll('[data-cv-cut]')].at(-1).click()")
+    js("document.querySelector('[data-cv-cut]').click()")
+    assert js("cvDoc.nodes[1].prompt") == "put @Image2 next to @Image1" and js(sources) == ""
+    js("CV_CMDS.undo()")
+    assert js("cvDoc.nodes[1].prompt") == "put @Image1 next to @Image2" and js(sources) == "@Image1=2"
     field("prompt", "use @Image3")
     js("$('cvPanel').requestSubmit()")
     time.sleep(.3)
@@ -543,6 +555,31 @@ try:
     js("$('cvPlanIdea').value='x';$('cvPlanGo').click()")
     wait("$('cvPlanError').textContent.startsWith('Could not connect')")
     js("$('cvPlanDialog').close()")
+
+    # A text node can be written by Muse or by a model from the settings.
+    asked = []
+    m.complete = lambda service, system, text, images: (asked.append((service["provider"], text, len(images))), "Light for the late hours")[1]
+    models = "[...document.querySelectorAll('[data-cv-field=model] option')].map(o=>o.textContent)"
+    js("cvPlace([{type:'image',label:'Lamp',from:[],ratio:'1:1',prompt:'x',col:0,row:0},"
+       "{type:'text',label:'Slogan',from:[0],prompt:'Slogan for @Image1',col:1,row:0}])")
+    js("(()=>{const [lamp,slogan]=cvDoc.nodes.slice(-2);cvRun(lamp.id).versions.push(Object.values(cvRuns).flatMap(r=>r.versions).find(v=>v.kind==='image'));"
+       "cvChanged();cvSelect('node',slogan.id)})()")
+    wait("document.querySelector('[data-cv-field=model]')")
+    assert js(models) == ["Muse", "claude-opus-5-6", "Add or change a model…"], js(models)
+    assert js("document.querySelector('[data-cv-field=model]').value") == ""
+    field("model", "claude")
+    shot("text-model")
+    assert js(han) == [], js(han)
+    js("$('cvPanel').requestSubmit()")
+    wait("cvNode(cvSel.id).text==='Light for the late hours'")
+    assert asked == [("claude", "Slogan for @Image1", 1)], asked
+    reload()
+    js("cvSelect('node',cvDoc.nodes.at(-1).id)")
+    wait("document.querySelector('[data-cv-field=model]')?.value==='claude'")
+    field("model", "setup")
+    wait("$('tab-settings').classList.contains('active')")
+    js("goTab('canvas')")
+    assert js("cvDoc.nodes.at(-1).model") == "claude"
     assert js("__errors") == [], js("__errors")
     print("PASS: canvas creates, connects, generates, undoes and restores nodes")
 finally:

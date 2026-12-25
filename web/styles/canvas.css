@@ -63,6 +63,7 @@
     padding:14px;font-size:13px;color:var(--text);background:rgba(8,12,21,.76)
   }
   .cv-fail{padding:9px 12px;color:#fca5a5;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text;cursor:text}
+  .cv-all{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 20px);padding:9px 16px;border-radius:999px;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
   .cv-vers{
     position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
     font-size:12px;color:#fff;background:rgba(8,12,21,.78);font-variant-numeric:tabular-nums

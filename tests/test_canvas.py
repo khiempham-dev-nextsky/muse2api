@@ -395,6 +395,35 @@ try:
         assert js("(()=>{const p=$('cvPanel').getBoundingClientRect(),s=cvStageBox();return p.left>=s.left&&p.right<=s.right&&p.top>=s.top&&p.bottom<=s.bottom})()"), f"panel leaves the canvas at {width}px"
         if width == 390:
             shot("mobile")
+
+    # One click on the photo runs every following step in order, and a failed step stops the ones after it.
+    viewport(1440)
+    def fill_photo():
+        js("cvEls.get(cvDoc.nodes[0].id).el.querySelector('[data-cv-act=library]').click()")
+        wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
+        js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
+        wait("cvDoc.nodes[0].media")
+    js("CV_CMDS.clear()")
+    use("商品图集")
+    fill_photo()
+    before, asked = len(calls), len(chats)
+    js("cvFit()")
+    shot("gallery")
+    js("document.querySelector('.cv-all').click()")
+    assert js("cvQueue.size") == 6 and js("document.querySelectorAll('.cv-state').length") == 7
+    assert js("document.querySelector('.cv-all')") is None
+    wait("cvDoc.nodes.slice(2).every(n=>cvRuns[n.id]?.versions.length===1)", 40)
+    assert len(chats) == asked + 1 and len(calls) == before + 6
+    assert all("A keeper climbs the stairs." in c["prompt"] and c["mimes"] == ["image/png"] for c in calls[before:])
+    assert js("document.querySelector('.cv-all')") is None and js("cvQueue.size") == 0
+    shot("gallery-done")
+    js("CV_CMDS.clear()")
+    use("角色多视角")
+    fill_photo()
+    js("cvDoc.nodes[1].prompt+=' FAIL';document.querySelector('.cv-all').click()")
+    wait("cvRuns[cvDoc.nodes[1].id]?.error", 15)
+    time.sleep(.5)
+    assert len(calls) == before + 7 and js("cvQueue.size") == 0
     assert js("__errors") == [], js("__errors")
     print("PASS: canvas creates, connects, generates, undoes and restores nodes")
 finally:

@@ -3299,7 +3299,8 @@ function closeMediaPreview(){
   if ($('mediaDialog').open) $('mediaDialog').close();
 }
 
-$('mediaDialog').addEventListener('close', releaseMediaPlayer);
+// The close event arrives late; skip it if another preview has already been opened.
+$('mediaDialog').addEventListener('close', () => { if (!$('mediaDialog').open) releaseMediaPlayer(); });
 $('mediaDialog').addEventListener('click', e => {
   if (e.target === $('mediaDialog')) closeMediaPreview();
 });

@@ -175,8 +175,9 @@ try:
     card = "document.querySelector('#stGrid .tile:has(.%s) [data-st-act=%s]').click()"
     js(card % ("play-icon", "open"))
     wait("$('mediaDialog').open && document.querySelector('#mediaPlayer video')")
-    js("closeMediaPreview()")
-    js("[...document.querySelectorAll('#stGrid .tile')].find(e=>e.textContent.includes('bicycle')).querySelector('[data-st-act=open]').click()")
+    # Reopening at once must survive the late "close" event of the previous preview.
+    js("closeMediaPreview();[...document.querySelectorAll('#stGrid .tile')].find(e=>e.textContent.includes('bicycle')).querySelector('[data-st-act=open]').click()")
+    time.sleep(.3)
     wait("$('mediaDialog').open && document.querySelector('#mediaPlayer img')?.naturalWidth>0")
     js("closeMediaPreview()")
     js("[...document.querySelectorAll('#stGrid .tile')].find(e=>e.textContent.includes('bicycle')).querySelector('[data-st-act=reuse]').click()")

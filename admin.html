@@ -5245,6 +5245,12 @@ async function cvSaveNow(){
 }
 function cvSave(){ clearTimeout(cvSaveTimer); cvSaveTimer = setTimeout(cvSaveNow, 250); }
 
+/* 没改过的模板提示词跟随当前界面语言；用户改过的保持原样 */
+function cvLocalizePrompts(){
+  const known = new Map(CV_TEMPLATES.flatMap(tpl => tpl.nodes).filter(n => n.prompt)
+    .flatMap(({prompt}) => [prompt, I18N_EN[prompt], I18N_VI_UI[prompt]].map(text => [text, prompt])));
+  for (const node of cvDoc.nodes) if (known.has(node.prompt)) node.prompt = t(known.get(node.prompt));
+}
 async function cvReadBoard(keepView){
   const saved = await cvStore('board', 'readonly', s => s.get('main'));
   for (const id of await cvStore('blobs', 'readonly', s => s.getAllKeys())){
@@ -5261,7 +5267,7 @@ async function cvReadBoard(keepView){
     if (local[id]?.busy) cvRuns[id] = local[id];
     else if (!keepView) Object.assign(run, {busy: false, error: '页面已刷新，请重新生成'});
   }
-  if (!keepView) cvView = saved.view;
+  if (!keepView){ cvView = saved.view; cvLocalizePrompts(); }
   cvUndo = []; cvRedo = []; cvUndoKey = '';
 }
 

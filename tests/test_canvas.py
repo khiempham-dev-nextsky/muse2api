@@ -355,6 +355,9 @@ try:
     assert js("$('cvMap').getBoundingClientRect().width") == 0
     js("CV_CMDS.map()")
     shot("map")
+    # Template prompts saved in another language follow the page language on load; edited ones stay.
+    js("(()=>{const p=CV_TEMPLATES.find(x=>x.name==='电影海报').nodes[1].prompt;"
+       "cvDoc.nodes[0].prompt=p+'!';cvDoc.nodes[1].prompt=p;cvDoc.nodes[2].prompt=I18N_VI_UI[p];cvSave()})()")
     js("cvSaveNow()")
     other = requests.put(f"http://127.0.0.1:{debug}/json/new?http://127.0.0.1:{port}/admin", timeout=5).json()
     second = CDP(other["webSocketDebuggerUrl"], timeout=15)
@@ -366,6 +369,9 @@ try:
         second.js("goTab('canvas')")
         while second.js("cvDoc.nodes.length") != 4 and time.monotonic() < end:
             time.sleep(.1)
+        prompts = second.js("cvDoc.nodes.slice(0,3).map(n=>n.prompt)")
+        assert prompts[0].startswith("以 @Image1") and prompts[0].endswith("!")
+        assert all(p.startswith("Design a mystery movie poster") for p in prompts[1:])
         second.js("cvMark();cvDoc.nodes[0].text='from the other tab';cvChanged();cvSaveNow()")
         wait("cvDoc.nodes[0].text==='from the other tab'")
     finally:

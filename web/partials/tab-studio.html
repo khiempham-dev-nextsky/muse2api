@@ -1,0 +1,71 @@
+  <!-- ==================== 创作工作室 ==================== -->
+  <section class="tab" id="tab-studio">
+    <div class="page-head">
+      <div class="page-head-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
+      </div>
+      <div>
+        <h1>创作工作室</h1>
+        <p class="page-sub">用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。</p>
+      </div>
+    </div>
+
+    <div class="callout-warn studio-notice" id="stNoAccount" hidden>
+      <span>还没有可用的 Muse 账号，暂时无法生成。</span>
+      <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+    </div>
+
+    <div class="studio">
+      <form class="card studio-form" id="stForm">
+        <div class="media-seg" role="group" aria-label="生成类型">
+          <button type="button" class="seg-btn active" data-st-kind="image" aria-pressed="true">图片</button>
+          <button type="button" class="seg-btn" data-st-kind="video" aria-pressed="false">视频</button>
+        </div>
+
+        <div>
+          <label for="stPrompt">提示词</label>
+          <textarea id="stPrompt" rows="4" placeholder="描述你想要的画面"></textarea>
+        </div>
+
+        <div>
+          <div class="studio-refs-head">
+            <label id="stRefsLabel">参考素材</label>
+            <span class="hint" id="stRefCount">0 / 10</span>
+          </div>
+          <div class="studio-refs" id="stRefs" role="group" aria-labelledby="stRefsLabel"></div>
+          <div class="studio-refs-add">
+            <button type="button" class="ghost mini" id="stPick">上传文件</button>
+            <button type="button" class="ghost mini" id="stLibrary">从媒体库选择</button>
+            <input type="file" id="stFile" accept="image/*,video/*,audio/*" multiple hidden>
+          </div>
+          <p class="hint" id="stRefHint"></p>
+        </div>
+
+        <div class="row">
+          <div><label for="stRatio">比例</label><select id="stRatio"></select></div>
+          <div id="stDurBox" hidden><label for="stDur">时长(秒)</label>
+            <input type="number" id="stDur" value="6" min="4" max="30" step="1"></div>
+        </div>
+
+        <div id="stModeBox" hidden>
+          <label for="stMode">参考视频用途</label>
+          <select id="stMode">
+            <option value="">按提示词理解</option>
+            <option value="edit">修改参考视频</option>
+            <option value="extend">接着参考视频往下拍</option>
+          </select>
+        </div>
+
+        <button type="submit" class="primary-lg" id="stSubmit">生成图片</button>
+      </form>
+
+      <div class="studio-results">
+        <div class="grid" id="stGrid" aria-live="polite"><div class="empty">还没有作品，写一段提示词开始创作</div></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="stLibDialog" class="media-dialog" aria-labelledby="stLibTitle">
+    <header><h2 id="stLibTitle">从媒体库选择</h2><button class="btn" type="button" id="stLibClose">关闭</button></header>
+    <div class="grid studio-lib" id="stLibGrid"></div>
+  </dialog>

@@ -569,6 +569,60 @@
   .updpill-alert{border-color:rgba(251,191,36,.8)!important;background:rgba(251,191,36,.15)!important;color:var(--warn)!important;animation:pulse 1.6s infinite}
   footer a:hover{text-decoration:underline;text-underline-offset:3px}
 
+  /* ---------- 创作工作室 ---------- */
+  #tab-studio [hidden]{display:none!important}
+  .studio{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:18px;align-items:start}
+  .studio-form{
+    display:flex;flex-direction:column;gap:16px;margin:0;
+    position:sticky;top:calc(var(--header-h,58px) + 14px);
+    max-height:calc(100vh - var(--header-h,58px) - 28px);overflow-y:auto
+  }
+  .studio-form.is-drop{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+  .studio-form .media-seg{display:flex}
+  .studio-form .media-seg .seg-btn{flex:1}
+  .studio-form textarea{font-family:inherit;font-size:14px}
+  .studio-form .row>div{min-width:120px}
+  .studio-form .hint{margin:8px 0 0}
+  .studio-form .primary-lg{width:100%;justify-content:center}
+  .studio-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .studio-refs-head{display:flex;justify-content:space-between;align-items:baseline}
+  .studio-refs-head .hint{margin:0;font-variant-numeric:tabular-nums}
+  .studio-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .studio-refs:not(:empty){margin-bottom:10px}
+  .studio-refs-add{display:flex;gap:8px;flex-wrap:wrap}
+  .studio-ref{position:relative;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:#050810}
+  .studio-ref .ref-tag{
+    display:block;width:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+    color:var(--text);font-size:11px;font-weight:600;cursor:pointer
+  }
+  .studio-ref .ref-tag:hover{background:rgba(79,140,255,.2)}
+  .studio-ref .ref-tag:active{transform:none}
+  .studio-ref .ref-tag:focus-visible{outline-offset:-2px}
+  .studio-ref .ref-view{height:64px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:20px}
+  .studio-ref .ref-view img,.studio-ref .ref-view video{width:100%;height:64px;object-fit:cover;display:block}
+  .studio-ref .ref-name{display:block;padding:4px 6px}
+  .studio-ref .ref-del{
+    position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border-radius:6px;line-height:1;
+    display:grid;place-items:center;font-size:15px;color:#fff;box-shadow:none;
+    background:rgba(8,12,21,.82);border:1px solid var(--line2)
+  }
+  .studio-ref .ref-del:hover{background:rgba(248,113,113,.75)}
+  .studio-results .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .studio-results .thumb{height:230px}
+  .studio-results .thumb.is-wait{flex-direction:column;gap:8px;color:var(--muted);font-size:13px}
+  .studio-results .thumb.is-fail{padding:40px 14px 14px;align-items:flex-start;overflow:auto;color:#fca5a5;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
+  .studio-prompt{
+    color:var(--text);font-size:12.5px;line-height:1.5;margin-bottom:5px;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden
+  }
+  .studio-lib{max-height:70dvh;overflow-y:auto}
+  .media-dialog img{max-width:100%}
+  #mediaPlayer img{display:block;margin:0 auto;max-height:75dvh;border-radius:8px}
+  @media (max-width:1180px){
+    .studio{grid-template-columns:minmax(0,1fr)}
+    .studio-form{position:static;max-height:none}
+  }
+
   /* ---------- 移动端 / 窄屏适配 ---------- */
   @media (max-width:1480px){
     aside.sidebar{flex:0 0 184px;width:184px;padding:14px 10px 20px}
@@ -674,6 +728,10 @@
       </button>
 
       <div class="nav-group">生成与资产</div>
+      <button data-t="studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
+        <span>创作工作室</span>
+      </button>
       <button data-t="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         <span>任务记录</span>
@@ -1095,6 +1153,78 @@
       <div class="hint" style="margin:12px 0 0;line-height:1.85" data-i18n="lifetime-hint">登录会话是否有效以上游认证为准。hatch_vml 是可选工作区令牌，可能缺失或重新签发，不能仅凭缺少它或其到期时间判断账号失效。导入后请点击“测试”；收到 HTTP 401 时再重新登录并导入。</div>
     </div>
   </section>
+
+  <!-- ==================== 创作工作室 ==================== -->
+  <section class="tab" id="tab-studio">
+    <div class="page-head">
+      <div class="page-head-ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
+      </div>
+      <div>
+        <h1>创作工作室</h1>
+        <p class="page-sub">用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。</p>
+      </div>
+    </div>
+
+    <div class="callout-warn studio-notice" id="stNoAccount" hidden>
+      <span>还没有可用的 Muse 账号，暂时无法生成。</span>
+      <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+    </div>
+
+    <div class="studio">
+      <form class="card studio-form" id="stForm">
+        <div class="media-seg" role="group" aria-label="生成类型">
+          <button type="button" class="seg-btn active" data-st-kind="image" aria-pressed="true">图片</button>
+          <button type="button" class="seg-btn" data-st-kind="video" aria-pressed="false">视频</button>
+        </div>
+
+        <div>
+          <label for="stPrompt">提示词</label>
+          <textarea id="stPrompt" rows="4" placeholder="描述你想要的画面"></textarea>
+        </div>
+
+        <div>
+          <div class="studio-refs-head">
+            <label id="stRefsLabel">参考素材</label>
+            <span class="hint" id="stRefCount">0 / 10</span>
+          </div>
+          <div class="studio-refs" id="stRefs" role="group" aria-labelledby="stRefsLabel"></div>
+          <div class="studio-refs-add">
+            <button type="button" class="ghost mini" id="stPick">上传文件</button>
+            <button type="button" class="ghost mini" id="stLibrary">从媒体库选择</button>
+            <input type="file" id="stFile" accept="image/*,video/*,audio/*" multiple hidden>
+          </div>
+          <p class="hint" id="stRefHint"></p>
+        </div>
+
+        <div class="row">
+          <div><label for="stRatio">比例</label><select id="stRatio"></select></div>
+          <div id="stDurBox" hidden><label for="stDur">时长(秒)</label>
+            <input type="number" id="stDur" value="6" min="4" max="30" step="1"></div>
+        </div>
+
+        <div id="stModeBox" hidden>
+          <label for="stMode">参考视频用途</label>
+          <select id="stMode">
+            <option value="">按提示词理解</option>
+            <option value="edit">修改参考视频</option>
+            <option value="extend">接着参考视频往下拍</option>
+          </select>
+        </div>
+
+        <button type="submit" class="primary-lg" id="stSubmit">生成图片</button>
+      </form>
+
+      <div class="studio-results">
+        <div class="grid" id="stGrid" aria-live="polite"><div class="empty">还没有作品，写一段提示词开始创作</div></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="stLibDialog" class="media-dialog" aria-labelledby="stLibTitle">
+    <header><h2 id="stLibTitle">从媒体库选择</h2><button class="btn" type="button" id="stLibClose">关闭</button></header>
+    <div class="grid studio-lib" id="stLibGrid"></div>
+  </dialog>
 
   <!-- ==================== 任务记录 ==================== -->
   <section class="tab" id="tab-tasks">
@@ -1664,6 +1794,40 @@ const I18N_EN = {
   "获取 Cookie": "Get Cookies",
   "任务记录": "Tasks",
   "媒体库": "Media Library",
+  "创作工作室": "Studio",
+  "用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。": "Create images and videos from a prompt and references, then reuse any result as the next reference.",
+  "还没有可用的 Muse 账号，暂时无法生成。": "No Muse account is available yet, so nothing can be generated.",
+  "生成类型": "Output type",
+  "描述你想要的画面": "Describe what you want to see",
+  "参考素材": "References",
+  "上传文件": "Upload files",
+  "从媒体库选择": "Choose from library",
+  "参考视频用途": "How to use the reference video",
+  "按提示词理解": "Follow the prompt",
+  "修改参考视频": "Edit the reference video",
+  "接着参考视频往下拍": "Continue from where it ends",
+  "生成图片": "Generate image",
+  "生成视频": "Generate video",
+  "生成中": "Generating",
+  "生成失败": "Generation failed",
+  "关闭": "Close",
+  "正在提交…": "Submitting…",
+  "正在压缩视频并提交…": "Compressing video and submitting…",
+  "参考视频压缩超时，请先缩短或压缩后再上传": "Compressing the reference video took too long. Shorten or compress it, then upload it again.",
+  "参考视频压缩失败，请换用可正常播放的 MP4/MOV/WebM 文件": "Could not compress the reference video. Use an MP4, MOV or WebM file that plays correctly.",
+  "还没有作品，写一段提示词开始创作": "Nothing here yet. Write a prompt to create your first image or video.",
+  "可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。": "Drop or paste images, videos or audio. Up to 40 MB each. Videos can run up to 120 seconds; those over 40 MB are compressed automatically (150 MB max).",
+  "只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。": "A single image becomes the first frame of the video. Click it to insert its tag and use it as a content reference instead.",
+  "点击素材，把它的标记插入提示词。": "Click a reference to insert its tag into the prompt.",
+  "移除素材": "Remove reference",
+  "用作参考素材": "Use as reference",
+  "再次使用提示词": "Reuse prompt",
+  "参考素材最多 10 个": "You can add up to 10 references",
+  "参考素材合计不能超过 100 MB": "References cannot exceed 100 MB in total",
+  "素材读取失败，请重新添加": "Could not read a reference. Remove it and add it again.",
+  "无法确认参考视频时长，请提供带有效时长信息的 MP4/MOV/WebM/3GP 文件": "Could not read the reference video's duration. Use an MP4, MOV, WebM or 3GP file with valid duration metadata.",
+  "已加入参考素材": "Added to references",
+  "已提交，可以继续创作下一个": "Submitted. You can start the next one now.",
   "接口测试": "API Playground",
   "接入文档": "Integration Docs",
   "系统设置": "Settings",
@@ -2110,6 +2274,15 @@ const I18N_EN_PATTERNS = ([
   ["已成功删除 (\\d+) 个文件", "Deleted $1 file(s)"],
   ["读取失败：(.*)", "Failed to load: $1"],
   ["生成失败：(.*)", "Generation failed: $1"],
+  ["提交失败：(.*)", "Submission failed: $1"],
+  ["images\\[\\d+\\]: (.*)", "$1"],
+  ["参考视频时长 (\\d+) 秒，超过 (\\d+) 秒限制", "The reference video is $1 seconds long; the limit is $2 seconds"],
+  ["不支持的素材类型：(.*)", "Unsupported reference type: $1"],
+  ["素材超过 (\\d+) MB：(.*)", "Reference is larger than $1 MB: $2"],
+  ["单个参考素材超过 (\\d+) MiB 限制", "A reference is larger than the $1 MiB limit"],
+  ["参考视频超过 (\\d+) MiB，自动压缩需要先在服务器安装 ffmpeg", "The reference video is larger than $1 MiB. Install ffmpeg on the server to compress it automatically."],
+  ["参考视频压缩后仍超过 (\\d+) MiB，请先缩短或压缩后再上传", "The reference video is still larger than $1 MiB after compression. Shorten or compress it, then upload it again."],
+  ["提示词里的 (.*) 没有对应的素材", "$1 in the prompt has no matching reference"],
   ["额度查询失败：(.*)", "Quota check failed: $1"],
   ["加载失败：(.*)", "Failed to load: $1"],
   ["导入失败：(.*)", "Import failed: $1"],
@@ -2421,6 +2594,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     $('tab-' + b.dataset.t).classList.add('active');
+    if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
@@ -3132,9 +3306,20 @@ $('mediaDialog').addEventListener('click', e => {
 
 function openMediaPreview(name){
   const media = _allMedia.find(m => m.name === name && m.kind === 'video');
-  if (!media) return;
+  if (media) showMediaPreview(media);
+}
+
+function showMediaPreview(media){
   releaseMediaPlayer();
-  $('mediaPreviewTitle').textContent = name;
+  $('mediaPreviewTitle').textContent = media.name;
+  if (media.kind === 'image'){
+    const img = document.createElement('img');
+    img.src = media.url;
+    img.alt = media.name;
+    $('mediaPlayer').appendChild(img);
+    if (!$('mediaDialog').open) $('mediaDialog').showModal();
+    return;
+  }
   const video = document.createElement('video');
   video.controls = true;
   video.playsInline = true;
@@ -3363,6 +3548,311 @@ async function loadMedia(){
     renderMedia();
   }catch(e){ $('mediaGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
 }
+
+/* ================= 创作工作室 ================= */
+const ST_MAX_REFS = 10, ST_MIB = 1024 * 1024;
+// 超过 40 MB 的视频由服务端自动压缩，合计大小按压缩后的上限计算
+const ST_MAX_FILE = 40 * ST_MIB, ST_MAX_VIDEO = 150 * ST_MIB, ST_MAX_TOTAL = 100 * ST_MIB;
+const ST_TAGS = {image:'Image', video:'Video', audio:'Audio'};
+const ST_RATIOS = {
+  image: ['1:1', '16:9', '9:16', '4:3', '3:4'],
+  video: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
+};
+const ST_ICONS = {
+  open: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  ref: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>',
+  reuse: '<path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/>',
+};
+let stKind = 'image';
+let stRefs = [];            // [{name, kind, blob, url}]，顺序即上传顺序
+let stTasks = [];
+let stLoading = false;
+const stCards = new Map();  // 任务 id -> {sig, el}；状态没变就不重建卡片
+
+function stFileKind(file){
+  const head = (file.type || '').split('/')[0];
+  if (ST_TAGS[head]) return head;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if (['heic', 'heif', 'avif'].includes(ext)) return 'image';
+  if (['mp4', 'mov', 'webm', '3gp', 'm4v'].includes(ext)) return 'video';
+  if (['mp3', 'wav', 'm4a', 'ogg', 'flac', 'aac', 'opus'].includes(ext)) return 'audio';
+  return '';
+}
+
+/* 与服务端一致：按类型、按上传顺序编号 */
+function stTagOf(index){
+  const kind = stRefs[index].kind;
+  return '@' + ST_TAGS[kind] + stRefs.slice(0, index + 1).filter(r => r.kind === kind).length;
+}
+
+function stAddRefs(files){
+  for (const file of files){
+    const kind = stFileKind(file);
+    if (!kind){ toast(`不支持的素材类型：${file.name}`, 'warn'); continue; }
+    if (stRefs.length >= ST_MAX_REFS){ toast('参考素材最多 10 个', 'warn'); break; }
+    const limit = kind === 'video' ? ST_MAX_VIDEO : ST_MAX_FILE;
+    if (file.size > limit){ toast(`素材超过 ${limit / ST_MIB} MB：${file.name}`, 'warn'); continue; }
+    if ([file, ...stRefs.map(r => r.blob)].reduce((n, b) => n + Math.min(b.size, ST_MAX_FILE), 0) > ST_MAX_TOTAL){
+      toast('参考素材合计不能超过 100 MB', 'warn'); break;
+    }
+    stRefs.push({name: file.name, kind, blob: file, url: URL.createObjectURL(file)});
+  }
+  stRenderForm();
+}
+
+/* 删除素材后其余素材会重新编号，提示词里的标记同步改写 */
+function stRemoveRef(index){
+  const kind = stRefs[index].kind;
+  const removed = Number(stTagOf(index).match(/\d+$/)[0]);
+  URL.revokeObjectURL(stRefs[index].url);
+  stRefs.splice(index, 1);
+  $('stPrompt').value = $('stPrompt').value.replace(new RegExp('@' + ST_TAGS[kind] + '(\\d+)', 'gi'), (all, n) => {
+    n = Number(n);
+    return n === removed ? '' : '@' + ST_TAGS[kind] + (n > removed ? n - 1 : n);
+  });
+  stRenderForm();
+}
+
+function stInsertTag(tag){
+  const box = $('stPrompt');
+  const before = box.value.slice(0, box.selectionStart), after = box.value.slice(box.selectionEnd);
+  const text = (before && !/\s$/.test(before) ? ' ' : '') + tag + (/^\s/.test(after) ? '' : ' ');
+  box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end');
+  box.focus();
+}
+
+function stRenderForm(){
+  document.querySelectorAll('[data-st-kind]').forEach(b => {
+    const on = b.dataset.stKind === stKind;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const isVideo = stKind === 'video';
+  const ratio = $('stRatio').value;
+  $('stRatio').innerHTML = ST_RATIOS[stKind].map(r => `<option>${r}</option>`).join('');
+  if (ST_RATIOS[stKind].includes(ratio)) $('stRatio').value = ratio;
+  $('stDurBox').hidden = !isVideo;
+  $('stModeBox').hidden = !isVideo || !stRefs.some(r => r.kind === 'video');
+  $('stSubmit').textContent = isVideo ? '生成视频' : '生成图片';
+  $('stRefCount').textContent = `${stRefs.length} / ${ST_MAX_REFS}`;
+  $('stRefHint').textContent = !stRefs.length
+    ? '可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。'
+    : isVideo && stRefs.length === 1 && stRefs[0].kind === 'image'
+      ? '只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。'
+      : '点击素材，把它的标记插入提示词。';
+  $('stRefs').innerHTML = stRefs.map((r, i) => {
+    const view = r.kind === 'image' ? `<img src="${esc(r.url)}" alt="">`
+      : r.kind === 'video' ? `<video src="${esc(r.url)}" muted playsinline preload="metadata"></video>` : '♪';
+    return `<div class="studio-ref">
+      <button type="button" class="ref-tag" data-st-tag="${i}" title="${esc(r.name)}">
+        <span class="ref-view">${view}</span><span class="ref-name">${stTagOf(i)}</span></button>
+      <button type="button" class="ref-del" data-st-del="${i}" title="移除素材" aria-label="移除素材">×</button>
+    </div>`;
+  }).join('');
+}
+
+function stDataUrl(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('素材读取失败，请重新添加'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function stSubmit(){
+  const prompt = $('stPrompt').value.trim();
+  if (!prompt){ $('stPrompt').focus(); return toast('请输入提示词', 'warn'); }
+  const known = new Set(stRefs.map((_, i) => stTagOf(i).toLowerCase()));
+  const missing = (prompt.match(/@(?:Image|Video|Audio)\d+/gi) || []).find(tag => !known.has(tag.toLowerCase()));
+  if (missing) return toast(`提示词里的 ${missing} 没有对应的素材`, 'warn');
+
+  const isVideo = stKind === 'video';
+  const body = {prompt, size: $('stRatio').value};
+  if (isVideo){
+    if (!$('stDur').reportValidity()) return;
+    body.duration = Number($('stDur').value) || 6;
+    if (!$('stModeBox').hidden && $('stMode').value) body.video_mode = $('stMode').value;
+  }
+  const refs = stRefs.map(r => r.blob);
+  const btn = $('stSubmit');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin"></span>${refs.some(b => b.size > ST_MAX_FILE) ? '正在压缩视频并提交…' : '正在提交…'}`;
+  try{
+    if (refs.length) body.images = await Promise.all(refs.map(stDataUrl));
+    await api(isVideo ? '/v1/videos' : '/v1/images/tasks', {method:'POST', body: JSON.stringify(body)});
+    toast('已提交，可以继续创作下一个', 'ok');
+    await loadStudio();
+  }catch(e){
+    toast('提交失败：' + e.message, 'bad');
+  }finally{
+    btn.disabled = false;
+    btn.textContent = stKind === 'video' ? '生成视频' : '生成图片';
+  }
+}
+
+/* ---------- 作品 ---------- */
+function stMediaOf(task){
+  const url = task.url || (task.result && task.result.url) || '';
+  const name = (task.result && task.result.filename) || url.split('?')[0].split('/').pop();
+  // 同源地址：配置了 PUBLIC_BASE 时，返回的绝对地址可能跨域
+  return name ? {name, kind: task.kind, url: '/v1/media/' + encodeURIComponent(name)} : null;
+}
+
+function stCardHtml(task){
+  const status = _normTaskStatus(task.status);
+  const media = status === 'succeeded' ? stMediaOf(task) : null;
+  const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_ICONS[name]}</svg>`;
+  const act = (name, tip) => `<button type="button" class="tile-ic-btn" data-st-act="${name}" title="${tip}" aria-label="${tip}">${icon(name)}</button>`;
+  let thumb;
+  if (media){
+    const isVideo = media.kind === 'video';
+    const tip = isVideo ? '播放视频' : '打开';
+    thumb = `<button type="button" class="thumb" data-st-act="open" title="${tip}" aria-label="${tip}">
+      <img src="${esc(media.url + (isVideo ? '/thumbnail' : ''))}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">
+      ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>`;
+  } else if (status === 'failed' || status === 'succeeded'){
+    thumb = `<div class="thumb is-fail">${esc(task.error || '生成失败')}</div>`;
+  } else {
+    thumb = `<div class="thumb is-wait"><span class="spin"></span><span>${status === 'queued' ? '排队中' : '生成中'}</span><span class="mono" data-st-elapsed></span></div>`;
+  }
+  return `<span class="tile-kind ${task.kind === 'video' ? 'is-vid' : 'is-img'}">${task.kind === 'video' ? '视频' : '图片'}</span>
+    ${thumb}
+    <div class="meta">
+      <div class="studio-prompt" data-no-i18n title="${esc(task.prompt)}">${esc(task.prompt)}</div>
+      <div>${fmtTime(task.created_at)}</div>
+      <div class="ac">
+        ${media ? `<a class="tile-ic-btn" href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${icon('download')}</a>${act('ref', '用作参考素材')}` : ''}
+        ${act('reuse', '再次使用提示词')}
+      </div>
+    </div>`;
+}
+
+function stRenderTasks(){
+  const grid = $('stGrid');
+  if (!stTasks.length){
+    stCards.clear();
+    grid.innerHTML = '<div class="empty">还没有作品，写一段提示词开始创作</div>';
+    return;
+  }
+  grid.querySelector(':scope>.empty')?.remove();
+  const ids = new Set(stTasks.map(task => task.id));
+  for (const [id, card] of stCards) if (!ids.has(id)){ card.el.remove(); stCards.delete(id); }
+  stTasks.forEach((task, i) => {
+    const sig = JSON.stringify([task.status, task.url, task.error]);
+    let card = stCards.get(task.id);
+    if (!card || card.sig !== sig){
+      const el = document.createElement('div');
+      el.className = 'tile';
+      el.dataset.stTask = task.id;
+      el.innerHTML = stCardHtml(task);
+      if (card) card.el.replaceWith(el);
+      card = {sig, el};
+      stCards.set(task.id, card);
+    }
+    if (grid.children[i] !== card.el) grid.insertBefore(card.el, grid.children[i] || null);
+    const elapsed = card.el.querySelector('[data-st-elapsed]');
+    if (elapsed) elapsed.textContent = Math.max(0, Math.floor(Date.now() / 1000 - task.created_at)) + 's';
+  });
+}
+
+async function loadStudio(){
+  if (stLoading) return;
+  stLoading = true;
+  try{
+    const d = await api('/admin/tasks');
+    stTasks = (d.tasks || []).filter(task => task.kind === 'image' || task.kind === 'video');
+    stRenderTasks();
+  }catch(e){
+    if (!stTasks.length) $('stGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
+  }finally{ stLoading = false; }
+  $('stNoAccount').hidden = authOK !== true || accounts.some(a => a.enabled);
+}
+
+async function stAddFromMedia(media){
+  try{
+    const r = await fetch(media.url);
+    if (!r.ok) throw new Error();
+    const blob = await r.blob();
+    const count = stRefs.length;
+    stAddRefs([new File([blob], media.name, {type: blob.type})]);
+    if (stRefs.length > count) toast('已加入参考素材', 'ok');
+  }catch(e){ toast('文件不存在或已被删除', 'warn'); }
+}
+
+async function stOpenLibrary(){
+  const grid = $('stLibGrid');
+  grid.innerHTML = '<div class="empty">读取中…</div>';
+  $('stLibDialog').showModal();
+  try{
+    const media = (await api('/admin/media')).media || [];
+    grid.innerHTML = media.map(m => {
+      const url = '/v1/media/' + encodeURIComponent(m.name);
+      return `<div class="tile"><span class="tile-kind ${m.kind === 'video' ? 'is-vid' : 'is-img'}">${m.kind === 'video' ? '视频' : '图片'}</span>
+        <button type="button" class="thumb" data-name="${esc(m.name)}" data-url="${esc(url)}" title="用作参考素材" aria-label="用作参考素材">
+          <img src="${esc(m.kind === 'video' ? m.thumbnail_url : url)}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true"></button></div>`;
+    }).join('') || '<div class="empty">还没有生成任何媒体文件</div>';
+  }catch(e){ grid.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
+}
+
+/* ---------- 事件 ---------- */
+$('stForm').addEventListener('submit', e => { e.preventDefault(); stSubmit(); });
+$('stForm').addEventListener('click', e => {
+  const kind = e.target.closest('[data-st-kind]'), tag = e.target.closest('[data-st-tag]'), del = e.target.closest('[data-st-del]');
+  if (kind){ stKind = kind.dataset.stKind; stRenderForm(); }
+  else if (tag) stInsertTag(stTagOf(Number(tag.dataset.stTag)));
+  else if (del) stRemoveRef(Number(del.dataset.stDel));
+});
+$('stPrompt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing && !$('stSubmit').disabled){ e.preventDefault(); stSubmit(); }
+});
+$('stPick').addEventListener('click', () => $('stFile').click());
+$('stFile').addEventListener('change', e => { stAddRefs([...e.target.files]); e.target.value = ''; });
+$('stForm').addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length){ e.preventDefault(); stAddRefs(files); }
+});
+$('stForm').addEventListener('dragover', e => {
+  if (![...e.dataTransfer.types].includes('Files')) return;
+  e.preventDefault();
+  $('stForm').classList.add('is-drop');
+});
+$('stForm').addEventListener('dragleave', e => {
+  if (!$('stForm').contains(e.relatedTarget)) $('stForm').classList.remove('is-drop');
+});
+$('stForm').addEventListener('drop', e => {
+  $('stForm').classList.remove('is-drop');
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault();
+  stAddRefs([...e.dataTransfer.files]);
+});
+$('stLibrary').addEventListener('click', stOpenLibrary);
+$('stLibClose').addEventListener('click', () => $('stLibDialog').close());
+$('stLibDialog').addEventListener('click', e => {
+  const pick = e.target.closest('[data-url]');
+  if (pick) stAddFromMedia(pick.dataset);
+  if (pick || e.target === $('stLibDialog')) $('stLibDialog').close();
+});
+$('stGrid').addEventListener('click', e => {
+  const act = e.target.closest('[data-st-act]')?.dataset.stAct;
+  if (!act) return;
+  const task = stTasks.find(x => x.id === e.target.closest('[data-st-task]').dataset.stTask);
+  if (!task) return;
+  if (act === 'open') showMediaPreview(stMediaOf(task));
+  if (act === 'ref') stAddFromMedia(stMediaOf(task));
+  if (act === 'reuse'){
+    stKind = task.kind;
+    $('stPrompt').value = task.prompt;
+    stRenderForm();
+    $('stPrompt').focus();
+  }
+});
+stRenderForm();
+setInterval(() => {
+  if (!$('tab-studio').classList.contains('active') || document.hidden) return;
+  if (stTasks.some(task => ['queued', 'processing'].includes(_normTaskStatus(task.status)))) loadStudio();
+}, 3000);
 
 /* ================= 在线测试 ================= */
 async function runImage(){

@@ -27,9 +27,20 @@ $('mediaDialog').addEventListener('click', e => {
 
 function openMediaPreview(name){
   const media = _allMedia.find(m => m.name === name && m.kind === 'video');
-  if (!media) return;
+  if (media) showMediaPreview(media);
+}
+
+function showMediaPreview(media){
   releaseMediaPlayer();
-  $('mediaPreviewTitle').textContent = name;
+  $('mediaPreviewTitle').textContent = media.name;
+  if (media.kind === 'image'){
+    const img = document.createElement('img');
+    img.src = media.url;
+    img.alt = media.name;
+    $('mediaPlayer').appendChild(img);
+    if (!$('mediaDialog').open) $('mediaDialog').showModal();
+    return;
+  }
   const video = document.createElement('video');
   video.controls = true;
   video.playsInline = true;

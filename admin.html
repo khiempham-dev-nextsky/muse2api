@@ -74,7 +74,6 @@
   }
   .app-content{flex:1;min-width:0;display:flex;flex-direction:column}
   main{flex:1;width:100%;max-width:none;margin:0;padding:18px clamp(14px,1.8vw,28px)}
-  .app-content footer{width:100%;max-width:none!important;margin:8px 0 0!important;padding:14px 24px 22px!important}
 
   nav.tabs{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border-bottom:0}
   .nav-group{
@@ -552,7 +551,6 @@
     border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer
   }
   .langsel:hover{border-color:#3d5078;background:#162036}
-  footer a:hover{text-decoration:underline;text-underline-offset:3px}
 
   /* ---------- 创作工作室 ---------- */
   #tab-studio [hidden]{display:none!important}
@@ -617,7 +615,6 @@
     display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h,58px));min-height:480px
   }
   main:has(#tab-canvas.active)>:not(.tab,dialog){margin:10px 14px;flex:none}
-  main:has(#tab-canvas.active)+footer{display:none}
   #tab-canvas.active{position:relative;flex:1;min-height:0;overflow:hidden;animation:none}
   body:has(#tab-canvas.active) #toasts{bottom:74px}
   .cv-stage{
@@ -1863,10 +1860,6 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
     </div>
   </section>
 </main>
-
-<footer style="max-width:1280px;margin:18px auto 32px;padding:12px 24px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line)">
-  <span>开源仓库：<a href="https://github.com/czg86389-hub/muse2api" target="_blank" style="color:var(--acc);text-decoration:none">GitHub · muse2api</a></span>
-</footer>
   </div>
 </div>
 
@@ -2718,7 +2711,6 @@ const I18N_VI_UI = {
   "视频生成客户端": "App tạo video",
   "POST /v1/videos（异步轮询）": "POST /v1/videos (chạy ở nền, hỏi kết quả)",
   "需要「工具调用」的自主 Agent 模式": "Agent tự động cần gọi công cụ (tool calling)",
-  "开源仓库：": "Mã nguồn: ",
   "缺少 Authorization: Bearer <key>": "Thiếu Authorization: Bearer <key>",
   "任务总等待时限已到，停止重试": "Đã hết tổng thời gian chờ, ngừng thử lại",
   "找不到设置入口（Settings／設定／设置）": "Không tìm thấy mục cài đặt của Muse (Settings)",
@@ -3294,7 +3286,6 @@ const I18N_EN = {
   "POST /v1/videos（异步轮询）": "POST /v1/videos (async polling)",
   "需要「工具调用」的自主 Agent 模式": "Autonomous agent modes that need \"tool calling\"",
   "⚠️ 不可用": "⚠️ Not supported",
-  "开源仓库：": "Source code: ",
   "一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景": "A Shiba Inu wearing a space helmet, cyberpunk style, neon background",
   "一只橙色小猫在草地上慢慢走动，阳光明媚": "An orange kitten slowly walking on the grass on a sunny day",
   "✓ 已登录": "✓ Logged in",

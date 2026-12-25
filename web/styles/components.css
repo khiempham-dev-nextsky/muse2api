@@ -433,5 +433,4 @@
     border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer
   }
   .langsel:hover{border-color:#3d5078;background:#162036}
-  footer a:hover{text-decoration:underline;text-underline-offset:3px}
 

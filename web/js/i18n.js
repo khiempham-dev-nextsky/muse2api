@@ -480,7 +480,6 @@ const I18N_EN = {
   "POST /v1/videos（异步轮询）": "POST /v1/videos (async polling)",
   "需要「工具调用」的自主 Agent 模式": "Autonomous agent modes that need \"tool calling\"",
   "⚠️ 不可用": "⚠️ Not supported",
-  "开源仓库：": "Source code: ",
   "一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景": "A Shiba Inu wearing a space helmet, cyberpunk style, neon background",
   "一只橙色小猫在草地上慢慢走动，阳光明媚": "An orange kitten slowly walking on the grass on a sunny day",
   "✓ 已登录": "✓ Logged in",

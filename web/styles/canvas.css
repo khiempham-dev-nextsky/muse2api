@@ -5,7 +5,6 @@
     display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h,58px));min-height:480px
   }
   main:has(#tab-canvas.active)>:not(.tab,dialog){margin:10px 14px;flex:none}
-  main:has(#tab-canvas.active)+footer{display:none}
   #tab-canvas.active{position:relative;flex:1;min-height:0;overflow:hidden;animation:none}
   body:has(#tab-canvas.active) #toasts{bottom:74px}
   .cv-stage{

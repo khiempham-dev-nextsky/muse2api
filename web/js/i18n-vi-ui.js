@@ -531,7 +531,6 @@ const I18N_VI_UI = {
   "视频生成客户端": "App tạo video",
   "POST /v1/videos（异步轮询）": "POST /v1/videos (chạy ở nền, hỏi kết quả)",
   "需要「工具调用」的自主 Agent 模式": "Agent tự động cần gọi công cụ (tool calling)",
-  "开源仓库：": "Mã nguồn: ",
   "缺少 Authorization: Bearer <key>": "Thiếu Authorization: Bearer <key>",
   "任务总等待时限已到，停止重试": "Đã hết tổng thời gian chờ, ngừng thử lại",
   "找不到设置入口（Settings／設定／设置）": "Không tìm thấy mục cài đặt của Muse (Settings)",

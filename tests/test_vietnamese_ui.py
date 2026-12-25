@@ -44,7 +44,7 @@ COMPOSED = {
 }
 
 # Words Vietnamese users also say in English.
-SAME_IN_ENGLISH = {"创作工作室", "创作画布", "视频", "提示词", "代理", "正常"}
+SAME_IN_ENGLISH = {"创作工作室", "创作画布", "视频", "提示词", "代理", "正常", "1 段视频"}
 
 # Strings in the page scripts, without comparisons and regular expressions.
 SCRIPT_TEXTS = r"""

@@ -90,10 +90,11 @@ function stRatioOf(size){
   const [, w, h] = /^(\d+)[:x](\d+)$/i.exec(size || '') || [];
   return Number(h) ? w / h : 0;
 }
-function stRenderRatio(){
-  const ratio = stRatioOf($('stRatio').value) || 1;
-  $('stRatioIc').style.setProperty('--r', ratio);
-  $('stRatioIc').classList.toggle('is-wide', ratio > 1);
+/* 比例下拉框前面的小方框跟着所选比例变形 */
+function stShowRatio(select){
+  const icon = select.previousElementSibling, ratio = stRatioOf(select.value) || 1;
+  icon.style.setProperty('--r', ratio);
+  icon.classList.toggle('is-wide', ratio > 1);
 }
 
 function stRenderForm(){
@@ -106,7 +107,7 @@ function stRenderForm(){
   const ratio = $('stRatio').value;
   $('stRatio').innerHTML = ST_RATIOS[stKind].map(r => `<option>${r}</option>`).join('');
   if (ST_RATIOS[stKind].includes(ratio)) $('stRatio').value = ratio;
-  stRenderRatio();
+  stShowRatio($('stRatio'));
   $('stDurBox').hidden = !isVideo;
   $('stModeBox').hidden = !isVideo || !stRefs.some(r => r.kind === 'video');
   $('stKeepBox').hidden = isVideo || !stRefs.some(r => r.kind === 'image');
@@ -281,7 +282,7 @@ async function stOpenLibrary(onPick){
 }
 
 /* ---------- 事件 ---------- */
-$('stRatio').addEventListener('change', stRenderRatio);
+$('stRatio').addEventListener('change', e => stShowRatio(e.target));
 $('stForm').addEventListener('submit', e => { e.preventDefault(); stSubmit(); });
 $('stForm').addEventListener('click', e => {
   const kind = e.target.closest('[data-st-kind]'), tag = e.target.closest('[data-st-tag]'), del = e.target.closest('[data-st-del]');

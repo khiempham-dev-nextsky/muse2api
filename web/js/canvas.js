@@ -1,7 +1,7 @@
 /* ================= 创作画布 =================
  * cvDoc 是画布结构（可撤销）；cvRuns 是各节点的生成状态与成品，撤销不会丢掉已经生成的内容。
  * 两者连同上传的素材都存在本机浏览器的 IndexedDB 里。 */
-const CV_W = 300, CV_GAP = 110;
+const CV_W = 300, CV_GAP = 110, CV_ROW = 450, CV_HEAD = 42;   // CV_HEAD 是节点标题的高度
 const CV_NAMES = {asset:'素材', text:'文本', image:'图片', video:'视频'};
 const CV_ICONS = {
   asset: '<path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
@@ -10,11 +10,13 @@ const CV_ICONS = {
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
   plan: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/>',
+  time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   template: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
   open: ST_ICONS.open, download: ST_ICONS.download,
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
   del: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
 };
+CV_TEMPLATES.forEach((tpl, i) => { CV_ICONS['tpl' + i] = tpl.icon; });
 let cvDoc = {nodes: [], edges: []};
 let cvRuns = {};                    // 节点 id -> {versions, cur, task, busy, started, error}
 let cvView = {x: 0, y: 0, z: 1};
@@ -187,7 +189,8 @@ function cvMake(type, at, more = {}){
   if (type === 'text') node.text = node.text || '';
   if (type === 'image') Object.assign(node, {ratio: node.ratio || '1:1', keep: true});
   if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: node.duration || 6, mode: ''});
-  while (cvDoc.nodes.some(n => Math.abs(n.x - node.x) < CV_W && Math.abs(n.y - node.y) < 240)) node.y += 260;
+  const under = n => n.y + cvBox(n).h + CV_HEAD + 20;
+  for (let hit; hit = cvDoc.nodes.find(n => Math.abs(n.x - node.x) < CV_W && node.y < under(n) && n.y < node.y + 240);) node.y = Math.round(under(hit));
   cvDoc.nodes.push(node);
   return node;
 }
@@ -228,7 +231,7 @@ function cvDelete(){
 function cvDuplicate(id){
   const src = cvNode(id);
   cvMark();
-  const copy = cvMake(src.type, {x: src.x, y: src.y + 260}, {});
+  const copy = cvMake(src.type, src);
   Object.assign(copy, {...JSON.parse(JSON.stringify(src)), id: copy.id, x: copy.x, y: copy.y, no: copy.no});
   cvDoc.edges.filter(e => e.to === id).forEach(e => cvLink(e.from, copy.id));
   cvReveal(copy);
@@ -241,6 +244,31 @@ function cvTemplateGroups(){
   CV_TEMPLATES.forEach((tpl, i) => groups.set(tpl.group, [...groups.get(tpl.group) || [], [tpl, i]]));
   return [...groups];
 }
+/* 模板缩略图：按真实的节点和连线画一张小图，成品节点填亮，里面是模板图标 */
+function cvTemplateArt({nodes, icon}){
+  const boxes = nodes.map((n, i) => {
+    const r = n.type === 'text' ? 1.2 : stRatioOf(n.ratio) || 4 / 3, w = 84 * Math.min(1, r), h = w / r;
+    return {x: (n.col ?? i) * 132 + 42 - w / 2, y: (n.row || 0) * 100 - h / 2, w, h, n};
+  });
+  const used = new Set(nodes.flatMap(n => n.from || [])), wires = [], done = boxes.filter((b, i) => !used.has(i));
+  for (const b of boxes) for (const i of b.n.from || []){
+    const a = boxes[i], x = a.x + a.w, y = a.y + a.h / 2, y2 = b.y + b.h / 2, mid = (x + b.x) / 2;
+    wires.push(`<path class="wire" d="M${x},${y}C${mid},${y} ${mid},${y2} ${b.x},${y2}"/>`);
+  }
+  const left = Math.min(...boxes.map(b => b.x)), top = Math.min(...boxes.map(b => b.y));
+  const w = Math.max(...boxes.map(b => b.x + b.w)) - left, h = Math.max(...boxes.map(b => b.y + b.h)) - top;
+  const vw = Math.max(330, w + 40, (h + 36) * 1.9), vh = vw / 1.9;
+  const put = (body, b, size) => `<svg x="${b.x + (b.w - size) / 2}" y="${b.y + (b.h - size) / 2}" width="${size}" height="${size}" viewBox="0 0 24 24">${body}</svg>`;
+  return `<svg class="tpl-art" viewBox="${left - (vw - w) / 2} ${top - (vh - h) / 2} ${vw} ${vh}" aria-hidden="true">${wires.join('')}${boxes.map(b =>
+    `<g class="${done.includes(b) ? 'done' : b.n.type}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="11"/>${
+      b === done[0] ? put(icon, b, 36) : done.includes(b) ? '' : put(CV_ICONS[b.n.type], b, 26)}</g>`).join('')}</svg>`;
+}
+function cvTemplateCard(tpl, i){
+  const count = type => tpl.nodes.filter(n => n.type === type).length;
+  const bits = [['asset', n => `需要 ${n} 张照片`], ['image', n => `生成 ${n} 张图`], ['video', n => `${n} 段视频`]]
+    .filter(([type]) => count(type)).map(([type, say]) => `<span>${say(count(type))}</span>`).join('');
+  return `<button type="button" class="tpl" data-cv-template="${i}">${cvTemplateArt(tpl)}<b>${tpl.name}</b><small>${bits}</small></button>`;
+}
 const cvUseTemplate = index => cvPlace(CV_TEMPLATES[index].nodes.map(n => ({...n, prompt: t(n.prompt || '')})));
 /* 按模板格式放入一组节点并连线，返回新节点 */
 function cvPlace(specs){
@@ -248,10 +276,10 @@ function cvPlace(specs){
   const boxes = cvDoc.nodes.map(cvBox), made = [];
   // 画布已有内容时放在最下方
   const at = boxes.length
-    ? {x: Math.min(...boxes.map(b => b.x)), y: Math.max(...boxes.map(b => b.y + b.h)) + 120 - Math.min(0, ...specs.map(n => n.row || 0)) * 430}
+    ? {x: Math.min(...boxes.map(b => b.x)), y: Math.max(...boxes.map(b => b.y + b.h)) + 120 - Math.min(0, ...specs.map(n => n.row || 0)) * CV_ROW}
     : cvCenter();
   for (const {from = [], col = made.length, row = 0, ...spec} of specs){
-    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, spec);
+    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * CV_ROW}, spec);
     from.forEach(i => cvLink(made[i].id, node.id));
     made.push(node);
   }
@@ -350,6 +378,7 @@ async function cvGenerate(id){
       if (urls.length) body.images = urls;
       const task = await api(node.type === 'video' ? '/v1/videos' : '/v1/images/tasks', {method: 'POST', body: JSON.stringify(body)});
       Object.assign(cvRun(id), {busy: true, task: task.id, type: node.type});
+      loadStatus();
     }
   }catch(e){ Object.assign(cvRun(id), {busy: false, error: e.message}); }
   cvQueueNext();
@@ -435,7 +464,7 @@ async function cvPoll(){
     changed = true;
   }));
   cvPolling = false;
-  if (changed){ cvQueueNext(); cvChanged(); }
+  if (changed){ cvQueueNext(); cvChanged(); loadStatus(); }
 }
 
 /* ---------- 渲染 ---------- */
@@ -457,12 +486,12 @@ function cvNodeHtml(node){
     : kind === 'video' ? 'aspect-ratio:16/9' : '';
   const vers = run.versions.length > 1 && !run.busy ? `<div class="cv-vers"><button type="button" data-cv-act="prev" title="上一个版本" aria-label="上一个版本">‹</button>
     <span data-no-i18n>${run.cur + 1}/${run.versions.length}</span><button type="button" data-cv-act="next" title="下一个版本" aria-label="下一个版本">›</button></div>` : '';
-  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${esc(node.label)}</span>` : ''}</span>
+  return `<div class="cv-node-head"><span class="cv-node-ic">${cvIcon(node.type)}</span><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span>${node.label && node.type !== 'asset' ? ` · <span>${esc(node.label)}</span>` : ''}</span>
       <span class="cv-node-acts">${media && media.kind !== 'audio' ? act('open', media.kind === 'video' ? '播放视频' : '打开') : ''}
         ${media ? `<a href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${cvIcon('download')}</a>` : ''}
         ${act('copy', '创建副本')}${act('del', '删除节点')}</span></div>
     <div class="cv-body" style="${ratio}">${body}${vers}
-      ${run.busy ? '<div class="cv-state" role="status"><span class="spin"></span><span>生成中</span><span class="mono" data-cv-elapsed data-no-i18n></span></div>'
+      ${run.busy ? '<div class="cv-state is-busy" role="status"><span>生成中</span> <span data-cv-elapsed data-no-i18n></span><div class="job-bar"></div></div>'
         : cvQueue.has(node.id) ? '<div class="cv-state" role="status">排队中</div>' : ''}${media && cvAskAll(node) ? '<button type="button" class="cv-all" data-cv-act="all">生成后面的所有步骤</button>' : ''}${
         cvCanMake(node) ? `<button type="button" class="cv-all cv-make" data-cv-act="make">${CV_MAKE[node.type]}</button>` : ''}</div>
     ${run.error ? `<div class="cv-fail" role="alert" data-mt>${esc(run.error)}</div>` : ''}
@@ -499,6 +528,7 @@ function cvRender(){
     if (box && box.value !== node.text) box.value = node.text;
     c.el.classList.toggle('is-tall', ['9:16', '3:4'].includes(node.ratio));
     c.el.classList.toggle('on', cvSel?.id === node.id);
+    c.el.classList.toggle('is-busy', !!run?.busy);
     c.el.style.transform = `translate(${node.x}px,${node.y}px)`;
   }
   $('cvEmpty').hidden = cvDoc.nodes.length > 0;
@@ -535,7 +565,7 @@ function cvDrawEdges(){
 }
 function cvBounds(nodes = cvDoc.nodes){
   const boxes = nodes.map(cvBox);
-  const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y)) - 34;
+  const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y)) - CV_HEAD;
   return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
 }
 function cvDrawMap(){
@@ -600,29 +630,32 @@ function cvRenderPanel(){
       ${texts.map(i => chip(i.edge, cvIcon('text'), '文本')).join('')}
       <button type="button" class="ghost ref-add" data-cv-ref title="添加参考" aria-label="添加参考">+</button></div>
     <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
-    <div class="cv-opts">
-      ${node.type === 'text' ? `<select data-cv-field="model" aria-label="使用哪个模型">${options(models, node.model || '')}</select>` : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
-      ${isVideo ? `<label><input type="number" data-cv-field="duration" value="${node.duration}" min="4" max="30" step="1" required aria-label="时长(秒)"><span>秒</span></label>` : ''}
-      ${isVideo && has('video') ? `<select data-cv-field="mode" aria-label="参考视频用途">${options([['', '按提示词理解'], ['edit', '修改参考视频'], ['extend', '接着参考视频往下拍']], node.mode)}</select>` : ''}
-      ${node.type === 'image' && has('image') ? `<label><span class="switch"><input type="checkbox" data-cv-field="keep" ${node.keep ? 'checked' : ''}><span class="slider"></span></span><span>保留文字和 Logo</span></label>` : ''}
-      <button type="submit" ${busy ? 'disabled' : ''}>${busy ? '生成中' : node.type === 'text' ? '生成文本' : isVideo ? '生成视频' : '生成图片'}</button>
+    <div class="composer-bar">
+      ${node.type === 'text' ? `<label class="chip" title="使用哪个模型">${cvIcon('plan')}<select data-cv-field="model" aria-label="使用哪个模型">${options(models, node.model || '')}</select></label>`
+        : `<label class="chip" title="比例"><i class="ratio-ic"></i><select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select></label>`}
+      ${isVideo ? `<label class="chip chip-time" title="时长(秒)">${cvIcon('time')}<input type="number" data-cv-field="duration" value="${node.duration}" min="4" max="30" step="1" required aria-label="时长(秒)">s</label>` : ''}
+      ${isVideo && has('video') ? `<label class="chip" title="参考视频用途"><select data-cv-field="mode" aria-label="参考视频用途">${options([['', '按提示词理解'], ['edit', '修改参考视频'], ['extend', '接着参考视频往下拍']], node.mode)}</select></label>` : ''}
+      ${node.type === 'image' && has('image') ? `<label class="studio-keep"><span class="switch"><input type="checkbox" data-cv-field="keep" ${node.keep ? 'checked' : ''}><span class="slider"></span></span><span>保留文字和 Logo</span></label>` : ''}
+      <button type="submit" class="primary-lg" ${busy ? 'disabled' : ''}>${busy ? '生成中' : CV_MAKE[node.type]}</button>
     </div>`;
   panel.querySelector('textarea').value = node.prompt;
+  if (node.ratio) stShowRatio(panel.querySelector('[data-cv-field=ratio]'));
 }
 /* 在节点的下、右、左、上四个位置里，选遮住节点最少的一个 */
 function cvPlacePanel(){
   const panel = $('cvPanel');
   if (panel.hidden || !cvSel) return;
-  const s = cvStageBox(), z = cvView.z, w = panel.offsetWidth, h = panel.offsetHeight, gap = 14, head = 34 * z;
+  const s = cvStageBox(), z = cvView.z, w = panel.offsetWidth, h = panel.offsetHeight, gap = 20, head = CV_HEAD * z;
   const onScreen = node => { const b = cvBox(node); return {x: cvView.x + b.x * z, y: cvView.y + b.y * z, w: b.w * z, h: b.h * z}; };
   const n = onScreen(cvNode(cvSel.id)), boxes = cvDoc.nodes.map(onScreen), mid = n.x + n.w / 2 - w / 2;
   const span = (a, aw, b, bw) => Math.max(0, Math.min(a + aw, b + bw) - Math.max(a, b));
-  const spots = [[mid, n.y + n.h + gap], [n.x + n.w + 30, n.y], [n.x - w - 30, n.y], [mid, n.y - h - head - gap]].map(([x, y]) => {
+  const spots = [[mid, n.y + n.h + gap], [n.x + n.w + 34, n.y], [n.x - w - 34, n.y], [mid, n.y - h - head - gap]].map(([x, y]) => {
     x = Math.max(12, Math.min(s.width - w - 76, x));
     y = Math.max(12, Math.min(s.height - h - 12, y));
     return {x, y, cover: boxes.reduce((sum, b) => sum + span(x, w, b.x, b.w) * span(y, h, b.y - head, b.h + head), 0)};
   });
-  const best = spots.reduce((a, b) => b.cover < a.cover ? b : a);
+  // 窄屏放不下时固定在底部，上方留给画布
+  const best = s.width < 600 ? {x: 12, y: s.height - h - 12} : spots.reduce((a, b) => b.cover < a.cover ? b : a);
   panel.style.left = best.x + 'px';
   panel.style.top = best.y + 'px';
 }
@@ -656,7 +689,7 @@ function cvAddMenu(x, y, at, link = {}){
 }
 function cvTemplateMenu(x, y){
   cvOpenMenu(x, y, cvTemplateGroups().flatMap(([group, list]) =>
-    [['', group], ...list.map(([tpl, i]) => ['template', tpl.name, () => cvUseTemplate(i)])]));
+    [['', group], ...list.map(([tpl, i]) => ['tpl' + i, tpl.name, () => cvUseTemplate(i)])]));
 }
 const cvBeside = (id, side) => { const n = cvNode(id); return {x: n.x + (side === 'out' ? 1 : -1) * (CV_W + CV_GAP), y: n.y}; };
 function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side), side === 'out' ? {from: id} : {to: id}); }
@@ -664,7 +697,7 @@ function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side)
 /* ---------- 指针操作 ---------- */
 $('cvStage').addEventListener('pointerdown', e => {
   cvCloseMenu();
-  if (e.button > 1 || !e.isPrimary) return;
+  if (e.button > 1 || !e.isPrimary || e.target.closest('.cv-empty')) return;
   const stage = $('cvStage'), dot = e.target.closest('[data-cv-dot]'), nodeEl = e.target.closest('.cv-node'), edge = e.target.closest('[data-edge]');
   const id = nodeEl?.dataset.id, start = {x: e.clientX, y: e.clientY}, view = {...cvView};
   if (e.target.closest('.cv-all')) return cvSelect();   // 直接生成时不打开面板，免得挡住旁边的节点
@@ -731,6 +764,7 @@ $('cvStage').addEventListener('pointerdown', e => {
 $('cvStage').addEventListener('wheel', e => {
   // 正在编辑的文本框自己滚动；其余位置：滚动平移，捏合或按住 Ctrl/⌘ 缩放
   if (!e.ctrlKey && !e.metaKey && e.target === document.activeElement && e.target.matches('textarea')) return;
+  if (e.target.closest('.cv-empty')) return;   // 模板列表自己滚动
   e.preventDefault();
   const unit = e.deltaMode === 1 ? 16 : 1;
   if (e.ctrlKey || e.metaKey) return cvZoom(cvView.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY * unit)) * .008), e.clientX, e.clientY);
@@ -793,6 +827,7 @@ $('cvPanel').addEventListener('input', e => {
   const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
   if (!field || !node) return;
   if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return plannerGo(); }
+  if (field === 'ratio') stShowRatio(e.target);
   cvMark(field + ':' + node.id);
   node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;
   cvChanged();
@@ -825,7 +860,8 @@ $('cvMenu').addEventListener('keydown', e => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
 $('cvAllRun').addEventListener('click', () => cvRunMany(cvAllIds));
-$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 204, b.top, cvCenter()); });
+$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 214, b.top, cvCenter()); });
+$('cvEmptyAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left, b.bottom + 8, cvCenter()); });
 $('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
 const CV_CMDS = {
   undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
@@ -842,7 +878,7 @@ $('cvMap').addEventListener('click', e => {
   cvSave();
 });
 $('cvTemplates').innerHTML = cvTemplateGroups().map(([group, list]) => `<div class="cv-tpl-group"><h2>${group}</h2>${
-  list.map(([tpl, i]) => `<button type="button" class="ghost" data-cv-template="${i}">${tpl.name}</button>`).join('')}</div>`).join('');
+  list.map(([tpl, i]) => cvTemplateCard(tpl, i)).join('')}</div>`).join('');
 $('cvTemplates').addEventListener('click', e => { const b = e.target.closest('[data-cv-template]'); if (b) cvUseTemplate(Number(b.dataset.cvTemplate)); });
 
 const cvActive = () => $('tab-canvas').classList.contains('active') && !document.querySelector('dialog[open]');

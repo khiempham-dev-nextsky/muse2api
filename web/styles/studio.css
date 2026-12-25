@@ -1,11 +1,12 @@
   /* ---------- 创作工作室 ---------- */
   #tab-studio [hidden]{display:none!important}
-  .studio-title{margin:clamp(4px,2.4vh,28px) 0 clamp(16px,2.6vh,26px);font-size:clamp(28px,3vw,42px);font-weight:300;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+  .hero-title{margin:clamp(4px,2.4vh,28px) 0 clamp(16px,2.6vh,26px);font-size:clamp(28px,3vw,42px);font-weight:300;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
   .studio-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .studio{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
   .studio-form{min-width:0}
   .studio-form>.hint{margin:10px 6px 0}
 
+  /* 输入框样式，画布的参数面板和「描述想法」窗口也用它 */
   .composer{
     display:flex;flex-direction:column;padding:8px;border:1px solid var(--line2);border-radius:24px;
     background:rgba(28,21,19,.82);transition:border-color .15s,box-shadow .15s
@@ -39,8 +40,8 @@
   .chip select option{background:#1d1613}
   .chip input[type=number]{width:2.4ch;min-width:2.4ch;cursor:text;appearance:textfield;-moz-appearance:textfield;text-align:right}
   .chip input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
-  #stDurBox{gap:4px}
-  #stDurBox svg{margin-right:4px}
+  .chip-time{gap:4px}
+  .chip-time svg{margin-right:4px}
   .ratio-ic{flex:none;height:14px;aspect-ratio:var(--r,1);max-width:24px;border:1.6px solid var(--muted);border-radius:3px}
   .ratio-ic.is-wide{height:auto;width:18px}
   .composer-bar .primary-lg{margin-left:auto;height:42px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:600}

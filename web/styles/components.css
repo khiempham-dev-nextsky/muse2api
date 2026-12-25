@@ -195,7 +195,7 @@
   .planner-actions{display:flex;gap:8px;flex-wrap:wrap}
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
   button{
-    background:var(--fill);color:var(--on-fill);border:0;border-radius:9px;
+    background:var(--fill);color:var(--on-fill);border:0;border-radius:12px;
     padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;font-family:inherit;white-space:nowrap;
     box-shadow:none
   }
@@ -210,7 +210,7 @@
   button.ghost:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
   button.danger{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.38);color:var(--bad);box-shadow:none}
   button.danger:hover{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.65)}
-  button.mini{padding:4px 9px;font-size:12px;border-radius:7px}
+  button.mini{padding:5px 11px;font-size:12px;border-radius:10px}
   button.primary-lg{padding:11px 24px;font-size:13.5px}
 
   /* ---------- 表格 ---------- */

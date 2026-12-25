@@ -1,6 +1,6 @@
   <!-- ==================== 创作工作室 ==================== -->
   <section class="tab active" id="tab-studio">
-    <h1 class="studio-title">今天做点什么？</h1>
+    <h1 class="hero-title">今天做点什么？</h1>
 
     <div class="callout-warn studio-notice" id="stNoAccount" hidden>
       <span>还没有可用的 Muse 账号，暂时无法生成。</span>
@@ -27,8 +27,8 @@
               <button type="button" class="seg-btn active" data-st-kind="image" aria-pressed="true">图片</button>
               <button type="button" class="seg-btn" data-st-kind="video" aria-pressed="false">视频</button>
             </div>
-            <label class="chip" title="比例"><i class="ratio-ic" id="stRatioIc"></i><select id="stRatio" aria-label="比例"></select></label>
-            <label class="chip" id="stDurBox" title="时长(秒)" hidden>
+            <label class="chip" title="比例"><i class="ratio-ic"></i><select id="stRatio" aria-label="比例"></select></label>
+            <label class="chip chip-time" id="stDurBox" title="时长(秒)" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <input type="number" id="stDur" value="6" min="4" max="30" step="1" aria-label="时长(秒)">s</label>
             <label class="chip" id="stModeBox" title="参考视频用途" hidden>

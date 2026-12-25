@@ -145,6 +145,9 @@ const I18N_EN = {
   "媒体库": "Media Library",
   "创作画布": "Canvas",
   "用节点搭建你的创作流程": "Build your workflow with nodes",
+  "需要 1 张照片": "Needs 1 photo",
+  "生成 1 张图": "makes 1 image",
+  "1 段视频": "1 video",
   "右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。": "Right-click an empty spot to add a node, then drag from the dot on its right side to pass the result to the next step.",
   "添加内容": "Add content",
   "添加节点": "Add node",
@@ -272,7 +275,6 @@ const I18N_EN = {
   "添加或更换模型…": "Add or change a model…",
   "描述镜头里发生的事；点击素材可插入标记": "Describe what happens in the shot. Click a reference to insert its tag.",
   "描述你想要的画面；点击素材可插入标记": "Describe the image you want. Click a reference to insert its tag.",
-  "秒": "s",
   "保留文字和 Logo": "Keep text and logos",
   "生成文本": "Generate text",
   "画布已清空，可以撤销": "Canvas cleared. You can undo this.",
@@ -686,6 +688,9 @@ const I18N_EN_HTML = {
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
+  ["需要 (\\d+) 张照片", "Needs $1 photos"],
+  ["生成 (\\d+) 张图", "makes $1 images"],
+  ["(\\d+) 段视频", "$1 videos"],
   ["还差 (\\d+) 张照片，补上后就能全部生成", "$1 photo(s) missing; add them to generate everything"],
   ["有 (\\d+) 个节点待生成", "$1 nodes ready to generate"],
   ["由 (.*) 规划，描述和照片会发送到 (.*)", "Planned by $1. Your description and photos are sent to $2"],

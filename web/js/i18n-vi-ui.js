@@ -393,7 +393,6 @@ const I18N_VI_UI = {
   "添加或更换模型…": "Thêm hoặc đổi model…",
   "描述镜头里发生的事；点击素材可插入标记": "Mô tả điều diễn ra trong cảnh quay. Bấm vào file để chèn thẻ.",
   "描述你想要的画面；点击素材可插入标记": "Mô tả hình ảnh bạn muốn. Bấm vào file để chèn thẻ.",
-  "秒": "giây",
 
   /* 任务记录 */
   "查看图片与视频生成任务的执行状态、耗时与结果。": "Xem trạng thái, thời gian và kết quả của các tác vụ tạo ảnh và video.",
@@ -572,6 +571,9 @@ const I18N_VI_HTML = {
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
+  ["需要 (\\d+) 张照片", "Cần $1 ảnh"],
+  ["生成 (\\d+) 张图", "tạo $1 ảnh"],
+  ["(\\d+) 段视频", "$1 video"],
   ["还差 (\\d+) 张照片，补上后就能全部生成", "Còn thiếu $1 ảnh, thêm vào ô trống để tạo tất cả"],
   ["有 (\\d+) 个节点待生成", "$1 node đang chờ tạo"],
   ["由 (.*) 规划，描述和照片会发送到 (.*)", "$1 lên kịch bản. Mô tả và ảnh sẽ được gửi tới $2"],

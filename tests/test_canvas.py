@@ -177,6 +177,15 @@ try:
     js("goTab('canvas')")
     wait("!$('cvEmpty').hidden && !$('cvNoAccount').hidden")
     assert js(han) == [], js(han)
+    # The template list scrolls by itself, and the zoom bar waits until there is something to zoom.
+    assert js("document.querySelectorAll('#cvTemplates .tpl-art .done').length") >= js("CV_TEMPLATES.length")
+    assert js("getComputedStyle(document.querySelector('.cv-view')).display") == "none"
+    viewport(1440, 600)
+    page.send("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": 700, "y": 400, "deltaX": 0, "deltaY": 200})
+    wait("$('cvEmpty').scrollTop>0")
+    assert js("cvView.y") == 0
+    js("$('cvEmpty').scrollTop=0")
+    viewport(1440)
     shot("empty")
 
     # Right-click creates a node where the pointer is; dragging moves it and can be undone.
@@ -470,6 +479,9 @@ try:
     assert js("$('cvAllBar').hidden"), "one node has its own button"
     js("cvAddNode('image',cvCenter());cvNode(cvSel.id).prompt='B';cvChanged()")
     assert js("[$('cvAllBar').hidden,$('cvAllText').textContent]") == [False, "2 nodes ready to generate"], "separate nodes count too"
+    js("CV_CMDS.clear();cvAddNode('image',cvCenter());cvDuplicate(cvSel.id);cvDuplicate(cvDoc.nodes[0].id)")
+    assert js("cvDoc.nodes.every((a,i)=>cvDoc.nodes.slice(i+1).every(b=>{const p=cvBox(a),q=cvBox(b);"
+              "return p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.h<q.y||q.y+q.h<p.y}))"), "copies never cover each other"
     js("CV_CMDS.clear();cvAddNode('image',cvCenter())")
     assert js(make + ".length") == 0, "nothing to generate without a prompt"
     field("prompt", "A red door")

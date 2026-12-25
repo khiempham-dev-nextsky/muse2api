@@ -54,9 +54,10 @@ from pydantic import model_validator, BaseModel, Field, SecretStr, field_validat
 from config import API_KEY_FROM_ENV, CFG
 from engine import (ESSENTIAL_COOKIES, MAX_REFERENCE_IMAGE_BYTES,
                     MAX_REFERENCE_IMAGES, MAX_REFERENCE_TOTAL_BYTES,
+                    MAX_REFERENCE_VIDEO_SOURCE_BYTES,
                     REFERENCE_MIME_EXT, MuseAttachmentRejectedError, MuseAuthError,
                     MuseEngine, MuseGenerationError,
-                    MuseModelRefusalError, RefImageSafetyError, reference_kind)
+                    MuseModelRefusalError, RefImageSafetyError, is_oversized_video, reference_kind)
 from engine import MuseDeliveryError, MuseProxyError, MuseQuotaExhaustedError, MuseServiceBusyError, MuseSessionUnavailable
 import shutil
 from store import (
@@ -1964,9 +1965,14 @@ async def images_edits(request: Request, _=Depends(auth)):
                 if ref_mime and ref_mime not in REFERENCE_MIME_EXT and not _generic_upload_mime(ref_mime):
                     raise HTTPException(400, f"{name}[{index}] 文件类型不受支持（{ref_mime}）")
                 content = await img_field.read(MAX_REFERENCE_IMAGE_BYTES + 1)
-                if len(content) > MAX_REFERENCE_IMAGE_BYTES:
-                    raise HTTPException(400, f"{name}[{index}] 超过 {MAX_REFERENCE_IMAGE_BYTES // mib} MiB 限制")
-                total_upload_bytes += len(content)
+                max_bytes = MAX_REFERENCE_IMAGE_BYTES
+                if is_oversized_video(content):
+                    max_bytes = MAX_REFERENCE_VIDEO_SOURCE_BYTES
+                    content += await img_field.read(max_bytes + 1 - len(content))
+                if len(content) > max_bytes:
+                    raise HTTPException(400, f"{name}[{index}] 超过 {max_bytes // mib} MiB 限制")
+                # 超限视频稍后会压缩到单个上限以内，合计按上限计
+                total_upload_bytes += min(len(content), MAX_REFERENCE_IMAGE_BYTES)
                 if total_upload_bytes > MAX_REFERENCE_TOTAL_BYTES:
                     raise HTTPException(400, f"参考素材总大小超过 {MAX_REFERENCE_TOTAL_BYTES // mib} MiB 限制")
                 ref_mime = ref_mime or "application/octet-stream"

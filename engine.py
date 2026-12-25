@@ -46,6 +46,13 @@ MAX_REFERENCE_IMAGE_BYTES = 40 * 1024 * 1024
 MAX_REFERENCE_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_REFERENCE_VIDEO_SECONDS = 120
 _MIB = 1024 * 1024
+# 超过单个素材上限的参考视频先用 ffmpeg 压缩再上传；原片最大允许 150 MiB。
+# Muse 自己的成片约 16 Mbps，20 秒以上就会超过 40 MiB。
+MAX_REFERENCE_VIDEO_SOURCE_BYTES = 150 * _MIB
+_VIDEO_COMPRESS_TARGET_BYTES = 36 * _MIB
+_VIDEO_COMPRESS_MAX_BPS = 20_000_000
+_VIDEO_COMPRESS_AUDIO_BPS = 192_000
+_VIDEO_COMPRESS_TIMEOUT = 300
 # muse.ai 网页端聊天输入框所有图片附件共享 8 MiB（8,388,608 字节）总内联预算，
 # 且前端仅支持自动压缩 JPEG/PNG（超预算的 WEBP 会直接报错拒收）。
 # 上传前按 7 MiB 预算做公平分配并预转码为 JPEG，留出 1 MiB 安全余量。
@@ -335,6 +342,51 @@ def _compress_image_to_budget(
                     os.unlink(tmp)
             except OSError:
                 pass
+
+
+def _compress_video(data: bytes, mime: str, seconds: float) -> bytes:
+    """Re-encode an oversized reference video to an MP4 below the per-file upload limit."""
+    ffmpeg = shutil.which("ffmpeg")
+    limit = MAX_REFERENCE_IMAGE_BYTES // _MIB
+    if not ffmpeg:
+        raise MuseGenerationError(f"参考视频超过 {limit} MiB，自动压缩需要先在服务器安装 ffmpeg")
+    video_bps = int(min(_VIDEO_COMPRESS_MAX_BPS,
+                        _VIDEO_COMPRESS_TARGET_BYTES * 8 / seconds - _VIDEO_COMPRESS_AUDIO_BPS))
+    with tempfile.TemporaryDirectory(prefix="muse2api-video-") as work_dir:
+        src, dst = os.path.join(work_dir, "source"), os.path.join(work_dir, "out.mp4")
+        with open(src, "wb") as f:
+            f.write(data)
+        try:
+            # The demuxer is forced so a crafted upload cannot be read as a playlist
+            # that points at other server files.
+            proc = subprocess.run(
+                [ffmpeg, "-nostdin", "-y", "-hide_banner", "-loglevel", "error",
+                 "-f", "matroska" if mime == "video/webm" else "mov", "-i", src,
+                 "-map", "0:v:0", "-map", "0:a:0?",
+                 "-vf", "scale=min(1920\\,iw):min(1920\\,ih)"
+                        ":force_original_aspect_ratio=decrease:force_divisible_by=2,format=yuv420p",
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                 "-maxrate", str(video_bps), "-bufsize", str(video_bps),
+                 "-c:a", "aac", "-b:a", str(_VIDEO_COMPRESS_AUDIO_BPS),
+                 "-t", f"{seconds:.3f}", "-movflags", "+faststart", dst],
+                capture_output=True, text=True, timeout=_VIDEO_COMPRESS_TIMEOUT, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise MuseGenerationError("参考视频压缩超时，请先缩短或压缩后再上传") from exc
+        if proc.returncode != 0:
+            log.warning("ffmpeg 压缩参考视频失败: %s", (proc.stderr or "").strip()[:300])
+            raise MuseGenerationError("参考视频压缩失败，请换用可正常播放的 MP4/MOV/WebM 文件")
+        with open(dst, "rb") as f:
+            out = f.read()
+    if not out or len(out) > MAX_REFERENCE_IMAGE_BYTES:
+        raise MuseGenerationError(f"参考视频压缩后仍超过 {limit} MiB，请先缩短或压缩后再上传")
+    log.info("参考视频已自动压缩：%.1f MiB → %.1f MiB", len(data) / _MIB, len(out) / _MIB)
+    return out
+
+
+def is_oversized_video(data: bytes) -> bool:
+    """True when a read stopped at the per-file limit but the content is a compressible video."""
+    return (len(data) > MAX_REFERENCE_IMAGE_BYTES
+            and (_sniff_mime(data) or "").startswith("video/"))
 
 
 class MuseServiceBusyError(MuseGenerationError):
@@ -2693,16 +2745,19 @@ class MuseEngine:
                 raise MuseGenerationError(
                     f"参考文件类型不受支持（{mime or 'unknown'}）；"
                     "支持图片、视频(mp4/mov/webm/3gp)、音频(mp3/wav/m4a/ogg/flac/aac/opus)与 PDF/Word")
-            if len(data) > MAX_REFERENCE_IMAGE_BYTES:
-                raise MuseGenerationError(
-                    f"单个参考素材超过 {MAX_REFERENCE_IMAGE_BYTES // _MIB} MiB 限制")
-            if mime.startswith("video/"):
+            is_video = mime.startswith("video/")
+            max_bytes = MAX_REFERENCE_VIDEO_SOURCE_BYTES if is_video else MAX_REFERENCE_IMAGE_BYTES
+            if len(data) > max_bytes:
+                raise MuseGenerationError(f"单个参考素材超过 {max_bytes // _MIB} MiB 限制")
+            if is_video:
                 seconds = _webm_duration(data) if mime == "video/webm" else _mp4_duration(data)
                 if seconds is None or not math.isfinite(seconds) or seconds <= 0:
                     raise MuseGenerationError("无法确认参考视频时长，请提供带有效时长信息的 MP4/MOV/WebM/3GP 文件")
                 if seconds > MAX_REFERENCE_VIDEO_SECONDS:
                     raise MuseGenerationError(
                         f"参考视频时长 {seconds:.0f} 秒，超过 {MAX_REFERENCE_VIDEO_SECONDS} 秒限制")
+                if len(data) > MAX_REFERENCE_IMAGE_BYTES:
+                    data, mime = _compress_video(data, mime, seconds), "video/mp4"
             return base64.b64encode(data).decode("ascii"), mime
 
         if img.startswith("data:"):
@@ -2728,6 +2783,8 @@ class MuseEngine:
                     declared = resp.headers.get("Content-Type")
                     mime = resp.headers.get_content_type() if declared else ""
                     data = resp.read(MAX_REFERENCE_IMAGE_BYTES + 1)
+                    if is_oversized_video(data):
+                        data += resp.read(MAX_REFERENCE_VIDEO_SOURCE_BYTES + 1 - len(data))
                 return checked(data, mime, name=urllib.parse.urlsplit(img).path)
             except (RefImageSafetyError, MuseGenerationError):
                 raise
@@ -2747,12 +2804,11 @@ class MuseEngine:
                 "MUSE2API_REF_IMAGE_LOCAL_FILES=1")
         if os.path.isfile(img):
             try:
-                if os.path.getsize(img) > MAX_REFERENCE_IMAGE_BYTES:
-                    raise MuseGenerationError(
-                        f"单个参考素材超过 {MAX_REFERENCE_IMAGE_BYTES // _MIB} MiB 限制")
                 with open(img, "rb") as f:
-                    return checked(f.read(MAX_REFERENCE_IMAGE_BYTES + 1),
-                                   mimetypes.guess_type(img)[0] or "", name=img)
+                    data = f.read(MAX_REFERENCE_IMAGE_BYTES + 1)
+                    if is_oversized_video(data):
+                        data += f.read(MAX_REFERENCE_VIDEO_SOURCE_BYTES + 1 - len(data))
+                return checked(data, mimetypes.guess_type(img)[0] or "", name=img)
             except MuseGenerationError:
                 raise
             except Exception as exc:

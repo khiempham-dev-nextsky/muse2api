@@ -577,7 +577,7 @@ curl -X POST "http://localhost:18610/v1/images/edits" \
 | 项目 | 限制 |
 |---|---|
 | 数量 | 每次最多 10 个（所有字段合计） |
-| 单个大小 | 40 MiB；合计 100 MiB |
+| 单个大小 | 40 MiB；合计 100 MiB。超过 40 MiB 的视频（最大 150 MiB）会先用 FFmpeg 自动压缩为 MP4，合计按压缩后计算 |
 | 图片 | jpg / png / gif / webp / heic / heif / avif |
 | 视频 | mp4 / mov / webm / 3gp，时长不超过 120 秒（mp4/mov 会预先校验） |
 | 音频 | mp3 / wav / m4a / ogg / flac / aac / opus |

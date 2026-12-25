@@ -256,7 +256,7 @@ async function stOpenLibrary(onPick){
     grid.innerHTML = media.map(m => {
       const url = '/v1/media/' + encodeURIComponent(m.name);
       return `<div class="tile"><span class="tile-kind ${m.kind === 'video' ? 'is-vid' : 'is-img'}">${m.kind === 'video' ? '视频' : '图片'}</span>
-        <button type="button" class="thumb" data-name="${esc(m.name)}" data-url="${esc(url)}" title="用作参考素材" aria-label="用作参考素材">
+        <button type="button" class="thumb" data-name="${esc(m.name)}" data-kind="${esc(m.kind)}" data-url="${esc(url)}" title="用作参考素材" aria-label="用作参考素材">
           <img src="${esc(m.kind === 'video' ? m.thumbnail_url : url)}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true"></button></div>`;
     }).join('') || '<div class="empty">还没有生成任何媒体文件</div>';
   }catch(e){ grid.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }

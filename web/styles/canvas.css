@@ -4,7 +4,7 @@
   main:has(#tab-canvas.active){
     display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h,58px));min-height:480px
   }
-  main:has(#tab-canvas.active)>:not(.tab){margin:10px 14px;flex:none}
+  main:has(#tab-canvas.active)>:not(.tab,dialog){margin:10px 14px;flex:none}
   main:has(#tab-canvas.active)+footer{display:none}
   #tab-canvas.active{position:relative;flex:1;min-height:0;overflow:hidden;animation:none}
   body:has(#tab-canvas.active) #toasts{bottom:74px}
@@ -56,6 +56,7 @@
     position:absolute;width:48px;height:48px;padding:0 0 0 3px;border-radius:50%;font-size:17px;color:#fff;
     background:rgba(8,12,21,.72);border:1px solid rgba(255,255,255,.3);box-shadow:none
   }
+  .cv-fill b{font-size:14px}
   .cv-fill{display:flex;flex-direction:column;gap:8px;padding:14px;align-items:center}
   .cv-state{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
@@ -113,6 +114,8 @@
   .cv-menu{position:absolute;z-index:5;min-width:190px;padding:6px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
   .cv-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;font-size:13.5px;font-weight:500;background:transparent;border:0;border-radius:8px;color:var(--text);box-shadow:none}
   .cv-menu button:is(:hover,:focus-visible){background:rgba(79,140,255,.2)}
+  .cv-menu{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .cv-menu-head{padding:8px 10px 4px;font-size:12px;font-weight:600;color:var(--muted)}
   .cv-menu svg{width:16px;height:16px;flex:none;color:var(--muted)}
 
   .cv-empty{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 70px;text-align:center;pointer-events:none}
@@ -120,7 +123,9 @@
   .cv-empty h1{font-size:clamp(20px,2.6vw,32px);line-height:1.25;letter-spacing:-.4px;text-wrap:balance}
   .cv-empty p{max-width:54ch;color:var(--muted)}
   .cv-empty button{pointer-events:auto}
-  .cv-templates{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:14px}
+  .cv-templates{display:flex;flex-direction:column;gap:14px;max-width:880px;padding-top:14px}
+  .cv-tpl-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .cv-tpl-group h2{flex-basis:100%;margin:0;font-size:13px;font-weight:600;color:var(--muted)}
   .cv-templates button{border-radius:999px;padding:9px 17px}
   @media (max-width:960px){
     main:has(#tab-canvas.active){height:calc(100dvh - var(--header-h,58px) - 56px)}

@@ -9,28 +9,11 @@ const CV_ICONS = {
   text: '<path d="M5 6h14M5 12h14M5 18h8"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  template: '<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/>',
   open: ST_ICONS.open, download: ST_ICONS.download,
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
   del: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
 };
-/* 模板里的 from 是前面节点的序号 */
-const CV_TEMPLATES = [
-  {name: '故事短片', nodes: [
-    {type: 'text', prompt: '写一个 15 秒短片的画面描述：一位守塔人在暴风雨夜点亮灯塔。只写一个镜头，包含主体、动作、光线和镜头运动。'},
-    {type: 'image', from: [0], ratio: '16:9', prompt: '根据下面的描述，生成这个镜头的电影感画面。'},
-    {type: 'video', from: [1], ratio: '16:9', prompt: '让 @Image1 动起来：海浪拍打礁石，灯光缓缓扫过，镜头慢慢推近。'}]},
-  {name: '商品广告', nodes: [
-    {type: 'asset', want: 'image'},
-    {type: 'image', from: [0], ratio: '1:1', prompt: '把 @Image1 里的商品放在干净的石质台面上，柔和侧光，浅景深，商业产品摄影。'},
-    {type: 'video', from: [1], ratio: '9:16', prompt: '以 @Image1 为主体，镜头环绕商品缓慢移动，光线从左到右扫过，背景保持简洁。'}]},
-  {name: '角色多视角', nodes: [
-    {type: 'asset', want: 'image'},
-    {type: 'image', from: [0], ratio: '16:9', prompt: '参考 @Image1，生成角色设定图：正面、四分之三侧面、侧面、背面四个全身视角，服装和五官保持一致，纯灰背景。'}]},
-  {name: '九宫格分镜', nodes: [
-    {type: 'asset', want: 'image'},
-    {type: 'image', from: [0], ratio: '1:1', prompt: '参考 @Image1，生成 3×3 九宫格分镜：同一场景的九个不同景别和机位，人物、服装和光线保持一致。'}]},
-];
-
 let cvDoc = {nodes: [], edges: []};
 let cvRuns = {};                    // 节点 id -> {versions, cur, task, busy, started, error}
 let cvView = {x: 0, y: 0, z: 1};
@@ -190,7 +173,7 @@ function cvMake(type, at, more = {}){
   if (type !== 'asset') node.prompt = node.prompt || '';
   if (type === 'text') node.text = '';
   if (type === 'image') Object.assign(node, {ratio: node.ratio || '1:1', keep: true});
-  if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: 6, mode: ''});
+  if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: node.duration || 6, mode: ''});
   while (cvDoc.nodes.some(n => Math.abs(n.x - node.x) < CV_W && Math.abs(n.y - node.y) < 240)) node.y += 260;
   cvDoc.nodes.push(node);
   return node;
@@ -239,17 +222,27 @@ function cvDuplicate(id){
   cvSel = {kind: 'node', id: copy.id};
   cvChanged();
 }
+/* [[分组, [[模板, 序号], …]], …] */
+function cvTemplateGroups(){
+  const groups = new Map();
+  CV_TEMPLATES.forEach((tpl, i) => groups.set(tpl.group, [...groups.get(tpl.group) || [], [tpl, i]]));
+  return [...groups];
+}
 function cvUseTemplate(index){
   cvMark();
-  const at = cvCenter(), made = [];
-  for (const {from = [], prompt = '', ...spec} of CV_TEMPLATES[index].nodes){
-    const node = cvMake(spec.type, {x: at.x + made.length * (CV_W + CV_GAP), y: at.y}, {...spec, prompt: t(prompt)});
+  const specs = CV_TEMPLATES[index].nodes, boxes = cvDoc.nodes.map(cvBox), made = [];
+  // 画布已有内容时放在最下方
+  const at = boxes.length
+    ? {x: Math.min(...boxes.map(b => b.x)), y: Math.max(...boxes.map(b => b.y + b.h)) + 120 - Math.min(0, ...specs.map(n => n.row || 0)) * 430}
+    : cvCenter();
+  for (const {from = [], prompt = '', col = made.length, row = 0, ...spec} of specs){
+    const node = cvMake(spec.type, {x: at.x + col * (CV_W + CV_GAP), y: at.y + row * 430}, {...spec, prompt: t(prompt)});
     from.forEach(i => cvLink(made[i].id, node.id));
     made.push(node);
   }
   cvSel = null;
   cvRender();
-  cvFit();
+  cvFit(made);
   cvSave();
 }
 
@@ -288,8 +281,7 @@ function cvPickFiles(at, opts){
   $('cvFile').click();
 }
 function cvPickLibrary(at, opts = {}){
-  stOpenLibrary(({name}) => {
-    const kind = stFileKind({type: '', name});
+  stOpenLibrary(({name, kind}) => {
     if (opts.into && cvNode(opts.into)?.want !== kind) return toast('这里需要一张图片', 'warn');
     cvPlaceMedia([{kind, name}], at, opts);
   });
@@ -376,7 +368,7 @@ function cvNodeHtml(node){
   let body;
   if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
   else if (!media) body = node.type === 'asset'
-    ? `<div class="cv-fill"><button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
+    ? `<div class="cv-fill">${node.label ? `<b>${node.label}</b>` : ''}<button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
        <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
     : cvIcon(node.type).replace('<svg', '<svg class="cv-ph"');
   else if (media.kind === 'audio') body = `<audio controls preload="metadata" src="${esc(media.url)}"></audio>`;
@@ -455,8 +447,8 @@ function cvDrawEdges(){
     return `<path class="hit" data-edge="${e.id}" d="${d}"/><path class="${cvRuns[e.to]?.busy ? 'busy' : on ? 'on' : ''}" d="${d}"/>`;
   }).join('') + (cvWire ? `<path class="on" d="${cvCurve(cvWire.a, cvWire.b)}"/>` : '');
 }
-function cvBounds(){
-  const boxes = cvDoc.nodes.map(cvBox);
+function cvBounds(nodes = cvDoc.nodes){
+  const boxes = nodes.map(cvBox);
   const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y)) - 34;
   return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
 }
@@ -480,9 +472,9 @@ function cvZoom(z, cx, cy){
   cvMove();
   cvSave();
 }
-function cvFit(){
-  if (!cvDoc.nodes.length) return;
-  const s = cvStageBox(), b = cvBounds();
+function cvFit(nodes = cvDoc.nodes){
+  if (!nodes.length) return;
+  const s = cvStageBox(), b = cvBounds(nodes);
   const z = Math.min(1, Math.max(.15, Math.min((s.width - 150) / b.w, (s.height - 130) / b.h)));
   cvView = {z, x: (s.width - b.w * z) / 2 - b.x * z, y: (s.height - b.h * z) / 2 - b.y * z};
   cvMove();
@@ -547,7 +539,7 @@ function cvPlacePanel(){
 function cvOpenMenu(x, y, items){
   const menu = $('cvMenu'), b = $('tab-canvas').getBoundingClientRect();
   cvMenuDo = items.map(i => i[2]);
-  menu.innerHTML = items.map(([icon, label], i) => `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${label}</span></button>`).join('');
+  menu.innerHTML = items.map(([icon, label], i) => !icon ? `<div class="cv-menu-head" role="presentation">${label}</div>` : `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${label}</span></button>`).join('');
   menu.hidden = false;
   menu.style.left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)) + 'px';
   menu.style.top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8)) + 'px';
@@ -567,7 +559,12 @@ function cvAddMenu(x, y, at, link = {}){
     !(type === 'text' && (src === 'video' || src === 'audio')) && !(type === 'video' && link.to && cvNode(link.to).type === 'text'));
   cvOpenMenu(x, y, [...(link.from ? [] : [
     ['asset', '上传文件', () => cvPickFiles(at, link)],
-    ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make)]);
+    ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make),
+    ...(link.from || link.to ? [] : [['template', '使用模板', () => cvTemplateMenu(x, y)]])]);
+}
+function cvTemplateMenu(x, y){
+  cvOpenMenu(x, y, cvTemplateGroups().flatMap(([group, list]) =>
+    [['', group], ...list.map(([tpl, i]) => ['template', tpl.name, () => cvUseTemplate(i)])]));
 }
 const cvBeside = (id, side) => { const n = cvNode(id); return {x: n.x + (side === 'out' ? 1 : -1) * (CV_W + CV_GAP), y: n.y}; };
 function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side), side === 'out' ? {from: id} : {to: id}); }
@@ -723,7 +720,7 @@ $('cvMenu').addEventListener('click', e => {
   cvMenuDo[item.dataset.cvItem]();
 });
 $('cvMenu').addEventListener('keydown', e => {
-  const step = {ArrowDown: 1, ArrowUp: -1}[e.key], items = [...$('cvMenu').children];
+  const step = {ArrowDown: 1, ArrowUp: -1}[e.key], items = [...$('cvMenu').querySelectorAll('button')];
   if (!step) return;
   e.preventDefault();
   items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
@@ -745,7 +742,8 @@ $('cvMap').addEventListener('click', e => {
   cvMove();
   cvSave();
 });
-$('cvTemplates').innerHTML = CV_TEMPLATES.map((x, i) => `<button type="button" class="ghost" data-cv-template="${i}">${x.name}</button>`).join('');
+$('cvTemplates').innerHTML = cvTemplateGroups().map(([group, list]) => `<div class="cv-tpl-group"><h2>${group}</h2>${
+  list.map(([tpl, i]) => `<button type="button" class="ghost" data-cv-template="${i}">${tpl.name}</button>`).join('')}</div>`).join('');
 $('cvTemplates').addEventListener('click', e => { const b = e.target.closest('[data-cv-template]'); if (b) cvUseTemplate(Number(b.dataset.cvTemplate)); });
 
 const cvActive = () => $('tab-canvas').classList.contains('active') && !document.querySelector('dialog[open]');

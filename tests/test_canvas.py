@@ -272,8 +272,60 @@ try:
     # Text written by Muse feeds the next node; a template lays out a whole chain.
     js("CV_CMDS.clear()")
     assert js(count) == [0, 0]
-    js("document.querySelector('[data-cv-template=\"0\"]').click()")
-    assert js(count) == [3, 2]
+    # Character views: every step refers to the original photo first, and no nodes overlap.
+    shot("templates")
+    # Every template: tags match the wired references, photos are labelled, nothing overlaps.
+    names = js("CV_TEMPLATES.map(x=>x.name)")
+    assert len(set(names)) == len(names) >= 14
+    for i, name in enumerate(names):
+        js("cvDoc={nodes:[],edges:[]};cvChanged()")
+        js(f"document.querySelector('[data-cv-template=\"{i}\"]').click()")
+        problems = js('''(()=>{const bad=[];
+          cvDoc.nodes.forEach((n,i)=>{
+            if(n.type==='asset'){if(!n.label)bad.push('label '+i);return}
+            const tags=cvInputs(n).refs.map(r=>r.tag);
+            if(stMissingTag(n.prompt,tags))bad.push('unknown tag '+i);
+            tags.forEach(x=>{if(!n.prompt.includes(x))bad.push('unused '+x+' '+i)});
+            if(!ST_RATIOS[n.type]?.includes(n.ratio)&&n.type!=='text')bad.push('ratio '+i);
+            if(n.type==='video'&&n.duration!==CV_TEMPLATES[IDX].nodes[i].duration)bad.push('duration '+i);
+          });
+          // Photo nodes grow to 560px once a tall photo is in.
+          const box=cvDoc.nodes.map(n=>({...cvBox(n),...(n.type==='asset'?{h:560}:{})}));
+          box.forEach((p,i)=>box.slice(i+1).forEach(q=>{
+            if(!(p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.h<=q.y||q.y+q.h<=p.y))bad.push('overlap '+i)}));
+          return bad})()'''.replace("IDX", str(i)))
+        assert problems == [], (name, problems)
+    use = lambda name: js(f"document.querySelector('[data-cv-template=\"{names.index(name)}\"]').click()")
+    # A library image fills the empty photo node; the dialog opens in the middle of the window.
+    use("商品广告")
+    js("cvEls.get(cvDoc.nodes.at(-4).id).el.querySelector('[data-cv-act=library]').click()")
+    wait("document.querySelector('#stLibGrid .thumb[data-name$=png]')")
+    assert abs(js("(()=>{const b=$('stLibDialog').getBoundingClientRect();return b.left+b.width/2-document.documentElement.clientWidth/2})()")) < 2
+    js("document.querySelector('#stLibGrid .thumb[data-name$=png]').click()")
+    wait("cvDoc.nodes.at(-4).media?.kind==='image'")
+    js("CV_CMDS.clear()")
+    use("角色多视角")
+    assert js(count) == [6, 9]
+    assert js("cvDoc.nodes.slice(1).every(n=>cvInputs(n).refs[0].src===cvDoc.nodes[0]"
+              "&&!stMissingTag(n.prompt,cvInputs(n).refs.map(r=>r.tag)))")
+    assert js("""cvDoc.nodes.every((a,i)=>cvDoc.nodes.slice(i+1).every(b=>{const p=cvBox(a),q=cvBox(b);
+              return p.x+p.w<=q.x||q.x+q.w<=p.x||p.y+p.h<=q.y||q.y+q.h<=p.y}))""")
+    shot("character-template")
+    # On a canvas in use, the add menu places a template below everything else.
+    js("$('cvAdd').click()")
+    pick = "[...document.querySelectorAll('#cvMenu button')].find(b=>b.textContent==='%s').click()"
+    js(pick % "Use a template")
+    shot("template-menu")
+    js(pick % "Character turnaround")
+    assert js(count) == [12, 18]
+    assert js("Math.min(...cvDoc.nodes.slice(6).map(n=>n.y))>Math.max(...cvDoc.nodes.slice(0,6).map(n=>{const b=cvBox(n);return b.y+b.h}))")
+    # The view moves to the template that was just added.
+    assert js("cvDoc.nodes.slice(6).every(n=>{const b=cvEls.get(n.id).el.getBoundingClientRect(),s=$('cvStage').getBoundingClientRect();"
+              "return b.left>=s.left&&b.right<=s.right&&b.top>=s.top&&b.bottom<=s.bottom})")
+    shot("character-template-added")
+    js("CV_CMDS.clear()")
+    use("故事短片")
+    assert js(count) == [3, 3]
     shot("template")
     js("cvSelect('node',cvDoc.nodes[1].id);$('cvPanel').requestSubmit()")
     time.sleep(.3)
@@ -285,7 +337,7 @@ try:
     assert "lighthouse keeper" in chats[0]
     js("cvSelect('node',cvDoc.nodes[1].id);$('cvPanel').requestSubmit()")
     wait("cvRuns[cvDoc.nodes[1].id]?.versions.length===1")
-    assert "cinematic still" in calls[-1]["prompt"] and "A keeper climbs the stairs." in calls[-1]["prompt"]
+    assert "film still" in calls[-1]["prompt"] and "A keeper climbs the stairs." in calls[-1]["prompt"]
 
     # Library media, zooming at the pointer, the minimap, and a second tab showing the same canvas.
     js("cvPickLibrary(cvCenter())")

@@ -8,6 +8,7 @@
 <!-- @style styles/layout.css -->
 <!-- @style styles/components.css -->
 <!-- @style styles/studio.css -->
+<!-- @style styles/canvas.css -->
 <!-- @style styles/responsive.css -->
 </head>
 <body>
@@ -37,6 +38,7 @@
       <select id="langSel" class="langsel" data-no-i18n onchange="setLang(this.value)" title="Language / 语言">
         <option value="zh">中文</option>
         <option value="en">English</option>
+        <option value="vi">Tiếng Việt</option>
       </select>
     </div>
   </div>
@@ -59,6 +61,10 @@
       <button data-t="studio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
         <span>创作工作室</span>
+      </button>
+      <button data-t="canvas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg>
+        <span>创作画布</span>
       </button>
       <button data-t="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -145,6 +151,8 @@
 
   <!-- @include partials/tab-studio.html -->
 
+  <!-- @include partials/tab-canvas.html -->
+
   <!-- @include partials/tab-tasks.html -->
 
   <!-- @include partials/tab-media.html -->
@@ -202,12 +210,15 @@
   </form>
 </dialog>
 
+<!-- @script js/i18n-vi.js -->
+<!-- @script js/i18n-vi-ui.js -->
 <!-- @script js/i18n.js -->
 <!-- @script js/core.js -->
 <!-- @script js/pool.js -->
 <!-- @script js/tasks.js -->
 <!-- @script js/media.js -->
 <!-- @script js/studio.js -->
+<!-- @script js/canvas.js -->
 <!-- @script js/playground.js -->
 <!-- @script js/updater.js -->
 </body>

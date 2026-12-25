@@ -30,19 +30,40 @@ function stFileKind(file){
 }
 
 /* 与服务端一致：按类型、按上传顺序编号 */
-function stTagOf(index){
-  const kind = stRefs[index].kind;
-  return '@' + ST_TAGS[kind] + stRefs.slice(0, index + 1).filter(r => r.kind === kind).length;
+function stTagAt(kinds, index){
+  return '@' + ST_TAGS[kinds[index]] + kinds.slice(0, index + 1).filter(k => k === kinds[index]).length;
 }
+const stTagOf = index => stTagAt(stRefs.map(r => r.kind), index);
+
+/* 去掉一个素材的标记，同类型后面的标记依次前移 */
+function stDropTag(text, tag){
+  const [, name, removed] = tag.match(/^@(\D+)(\d+)$/);
+  return text.replace(new RegExp('@' + name + '(\\d+)', 'gi'), (all, n) =>
+    Number(n) === Number(removed) ? '' : '@' + name + (Number(n) > Number(removed) ? n - 1 : n));
+}
+
+/* 提示词里第一个没有对应素材的标记 */
+function stMissingTag(prompt, tags){
+  const known = new Set(tags.map(tag => tag.toLowerCase()));
+  return (prompt.match(/@(?:Image|Video|Audio)\d+/gi) || []).find(tag => !known.has(tag.toLowerCase()));
+}
+
+/* 可用的素材返回其类型；类型不支持或超过大小时提示并返回空 */
+function stCheckFile(file){
+  const kind = stFileKind(file);
+  const limit = kind === 'video' ? ST_MAX_VIDEO : ST_MAX_FILE;
+  if (kind && file.size <= limit) return kind;
+  toast(kind ? `素材超过 ${limit / ST_MIB} MB：${file.name}` : `不支持的素材类型：${file.name}`, 'warn');
+  return '';
+}
+const stTooBig = blobs => blobs.reduce((n, b) => n + Math.min(b.size, ST_MAX_FILE), 0) > ST_MAX_TOTAL;
 
 function stAddRefs(files){
   for (const file of files){
-    const kind = stFileKind(file);
-    if (!kind){ toast(`不支持的素材类型：${file.name}`, 'warn'); continue; }
+    const kind = stCheckFile(file);
+    if (!kind) continue;
     if (stRefs.length >= ST_MAX_REFS){ toast('参考素材最多 10 个', 'warn'); break; }
-    const limit = kind === 'video' ? ST_MAX_VIDEO : ST_MAX_FILE;
-    if (file.size > limit){ toast(`素材超过 ${limit / ST_MIB} MB：${file.name}`, 'warn'); continue; }
-    if ([file, ...stRefs.map(r => r.blob)].reduce((n, b) => n + Math.min(b.size, ST_MAX_FILE), 0) > ST_MAX_TOTAL){
+    if (stTooBig([file, ...stRefs.map(r => r.blob)])){
       toast('参考素材合计不能超过 100 MB', 'warn'); break;
     }
     stRefs.push({name: file.name, kind, blob: file, url: URL.createObjectURL(file)});
@@ -52,19 +73,13 @@ function stAddRefs(files){
 
 /* 删除素材后其余素材会重新编号，提示词里的标记同步改写 */
 function stRemoveRef(index){
-  const kind = stRefs[index].kind;
-  const removed = Number(stTagOf(index).match(/\d+$/)[0]);
+  $('stPrompt').value = stDropTag($('stPrompt').value, stTagOf(index));
   URL.revokeObjectURL(stRefs[index].url);
   stRefs.splice(index, 1);
-  $('stPrompt').value = $('stPrompt').value.replace(new RegExp('@' + ST_TAGS[kind] + '(\\d+)', 'gi'), (all, n) => {
-    n = Number(n);
-    return n === removed ? '' : '@' + ST_TAGS[kind] + (n > removed ? n - 1 : n);
-  });
   stRenderForm();
 }
 
-function stInsertTag(tag){
-  const box = $('stPrompt');
+function stInsertTag(tag, box = $('stPrompt')){
   const before = box.value.slice(0, box.selectionStart), after = box.value.slice(box.selectionEnd);
   const text = (before && !/\s$/.test(before) ? ' ' : '') + tag + (/^\s/.test(after) ? '' : ' ');
   box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end');
@@ -114,8 +129,7 @@ function stDataUrl(blob){
 async function stSubmit(){
   const prompt = $('stPrompt').value.trim();
   if (!prompt){ $('stPrompt').focus(); return toast('请输入提示词', 'warn'); }
-  const known = new Set(stRefs.map((_, i) => stTagOf(i).toLowerCase()));
-  const missing = (prompt.match(/@(?:Image|Video|Audio)\d+/gi) || []).find(tag => !known.has(tag.toLowerCase()));
+  const missing = stMissingTag(prompt, stRefs.map((_, i) => stTagOf(i)));
   if (missing) return toast(`提示词里的 ${missing} 没有对应的素材`, 'warn');
 
   const isVideo = stKind === 'video';
@@ -163,7 +177,7 @@ function stCardHtml(task){
       <img src="${esc(media.url + (isVideo ? '/thumbnail' : ''))}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">
       ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>`;
   } else if (status === 'failed' || status === 'succeeded'){
-    thumb = `<div class="thumb is-fail">${esc(task.error || '生成失败')}</div>`;
+    thumb = `<div class="thumb is-fail" data-mt>${esc(task.error || '生成失败')}</div>`;
   } else {
     thumb = `<div class="thumb is-wait"><span class="spin"></span><span>${status === 'queued' ? '排队中' : '生成中'}</span><span class="mono" data-st-elapsed></span></div>`;
   }
@@ -231,7 +245,9 @@ async function stAddFromMedia(media){
   }catch(e){ toast('文件不存在或已被删除', 'warn'); }
 }
 
-async function stOpenLibrary(){
+let stLibPick = null;       // 选中媒体后的处理函数，工作室和画布共用同一个选择窗口
+async function stOpenLibrary(onPick){
+  stLibPick = onPick;
   const grid = $('stLibGrid');
   grid.innerHTML = '<div class="empty">读取中…</div>';
   $('stLibDialog').showModal();
@@ -277,11 +293,11 @@ $('stForm').addEventListener('drop', e => {
   e.preventDefault();
   stAddRefs([...e.dataTransfer.files]);
 });
-$('stLibrary').addEventListener('click', stOpenLibrary);
+$('stLibrary').addEventListener('click', () => stOpenLibrary(stAddFromMedia));
 $('stLibClose').addEventListener('click', () => $('stLibDialog').close());
 $('stLibDialog').addEventListener('click', e => {
   const pick = e.target.closest('[data-url]');
-  if (pick) stAddFromMedia(pick.dataset);
+  if (pick) stLibPick({...pick.dataset});
   if (pick || e.target === $('stLibDialog')) $('stLibDialog').close();
 });
 $('stGrid').addEventListener('click', e => {

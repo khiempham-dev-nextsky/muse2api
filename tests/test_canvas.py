@@ -1,0 +1,360 @@
+"""Canvas tab in a real browser against the real API; only the calls to muse.ai are stubbed."""
+import base64
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+HOME = tempfile.mkdtemp(prefix="muse-canvas-", dir=Path.home())
+KEY = "m2a_canvas_fixture"
+os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY, MUSE2API_MANAGED_DEPLOYMENT="1",
+                  MUSE2API_PROFILE_ROOT=os.path.join(HOME, "profiles"), MUSE2API_PUBLIC_BASE="")
+
+import requests  # noqa: E402
+import uvicorn  # noqa: E402
+
+import app as m  # noqa: E402
+from cdp import CDP  # noqa: E402
+
+shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+clip = Path(HOME) / "clip.mp4"
+subprocess.run([shutil.which("ffmpeg"), "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+                "testsrc=s=320x180:r=10", "-t", "1", "-pix_fmt", "yuv420p", "-y", str(clip)], check=True)
+MP4 = clip.read_bytes()
+
+calls = []
+release = threading.Event()
+
+
+def fake_generation(prompt, kind, timeout, on_progress=None, reference_images=None, on_acquired=None, **_):
+    if on_acquired:
+        on_acquired()
+    calls.append({"prompt": prompt, "kind": kind,
+                  "mimes": [r[5:].split(";", 1)[0] for r in reference_images or []],
+                  "sizes": [len(r) * 3 // 4 for r in reference_images or []]})
+    assert release.wait(20)
+    if "FAIL" in prompt:
+        raise m.MuseGenerationError("fixture failure")
+    name = f"{kind}_{len(calls)}." + ("mp4" if kind == "video" else "png")
+    data = MP4 if kind == "video" else PNG
+    Path(m.CFG.media_dir, name).write_bytes(data)
+    return {"filename": name, "size": len(data), "kind": kind}, "fixture"
+
+
+chats = []
+
+
+def fake_chat(cookies, prompt, *_, **__):
+    chats.append(prompt)
+    yield "A keeper climbs the stairs."
+
+
+m._run_generation = fake_generation
+m.safe_chat_stream = fake_chat
+m._check_update_sync = lambda *a, **k: {"has_update": False, "commits": [], "highlights": []}
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+port, debug = free_port(), free_port()
+server = uvicorn.Server(uvicorn.Config(m.app, host="127.0.0.1", port=port, log_level="warning"))
+threading.Thread(target=server.run, daemon=True).start()
+chrome = subprocess.Popen(
+    [m.CFG.chromium, "--headless=new", "--no-sandbox", "--no-first-run", "--remote-allow-origins=*",
+     f"--remote-debugging-port={debug}", f"--user-data-dir={HOME}/browser", "about:blank"],
+    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+page = None
+try:
+    for _ in range(150):
+        try:
+            tabs = requests.get(f"http://127.0.0.1:{debug}/json/list", timeout=1).json()
+            page = CDP(next(t for t in tabs if t["type"] == "page")["webSocketDebuggerUrl"], timeout=15)
+            break
+        except (requests.RequestException, StopIteration):
+            time.sleep(.1)
+    assert page, "browser did not start"
+    page.send("Page.enable")
+    page.send("Runtime.enable")
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source":
+              f"localStorage.setItem('muse2api_key','{KEY}');"
+              "localStorage.getItem('muse2api_lang')||localStorage.setItem('muse2api_lang','en');"
+              "window.__errors=[];addEventListener('error',e=>__errors.push(e.message))"})
+    js = page.js
+
+    def wait(expr, seconds=8):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            if js(f"!!({expr})"):
+                return
+            time.sleep(.1)
+        raise AssertionError("Condition failed: " + expr)
+
+    def shot(name):
+        if shots:
+            shots.mkdir(parents=True, exist_ok=True)
+            data = page.send("Page.captureScreenshot", {"format": "png"})["result"]["data"]
+            (shots / f"{name}.png").write_bytes(base64.b64decode(data))
+
+    def viewport(width, height=900):
+        page.send("Emulation.setDeviceMetricsOverride",
+                  {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": False})
+        time.sleep(.2)
+
+    def mouse(kind, x, y, **extra):
+        page.send("Input.dispatchMouseEvent", {"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1, **extra})
+
+    def drag(start, end):
+        mouse("mousePressed", *start, buttons=1)
+        for i in range(1, 6):
+            mouse("mouseMoved", *(a + (b - a) * i / 5 for a, b in zip(start, end)), buttons=1)
+        mouse("mouseReleased", *end)
+
+    def click(x, y, button="left"):
+        mouse("mousePressed", x, y, button=button)
+        mouse("mouseReleased", x, y, button=button)
+
+    def center(selector):
+        return js("(()=>{const b=document.querySelector(%s).getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]})()"
+                  % json.dumps(selector))
+
+    def node(index, selector=""):
+        return f".cv-node[data-id='{js(f'cvDoc.nodes[{index}].id')}'] {selector}".strip()
+
+    def key(name, code, modifiers=0):
+        for kind in ("rawKeyDown", "keyUp"):
+            page.send("Input.dispatchKeyEvent", {"type": kind, "key": name, "windowsVirtualKeyCode": code, "modifiers": modifiers})
+
+    def menu(label):
+        js("[...document.querySelectorAll('#cvMenu button')].find(b=>b.textContent.trim()===%s).click()" % json.dumps(label))
+
+    def field(name, value):
+        js("(()=>{const e=document.querySelector('[data-cv-field=%s]');e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}))})()"
+           % (name, json.dumps(value)))
+
+    def add_file(name, mime, data, opts="{}"):
+        js("cvAddFiles([new File([Uint8Array.from(atob(%s),c=>c.charCodeAt(0))],%s,{type:%s})],cvCenter(),%s)"
+           % (json.dumps(base64.b64encode(data).decode()), json.dumps(name), json.dumps(mime), opts))
+
+    def reload():
+        js("cvSaveNow()")
+        js("window.__beforeReload=true")
+        page.send("Page.reload")
+        wait("!window.__beforeReload && typeof loadCanvas==='function' && authOK===true")
+        js("goTab('canvas')")
+        wait("cvReady && document.querySelectorAll('.cv-node').length===cvDoc.nodes.length && cvDoc.nodes.length")
+
+    han = "[...$('tab-canvas').querySelectorAll('*')].filter(e=>!e.children.length&&!e.closest('[data-no-i18n]')&&/[\\u4e00-\\u9fff]/.test(e.textContent+(e.placeholder||'')+(e.title||'')+(e.getAttribute('aria-label')||''))).map(e=>e.outerHTML)"
+    count = "[cvDoc.nodes.length,cvDoc.edges.length]"
+
+    viewport(1440)
+    page.send("Page.navigate", {"url": f"http://127.0.0.1:{port}/admin"})
+    wait("typeof loadCanvas==='function' && authOK===true")
+    js("goTab('canvas')")
+    wait("!$('cvEmpty').hidden && !$('cvNoAccount').hidden")
+    assert js(han) == [], js(han)
+    shot("empty")
+
+    # Right-click creates a node where the pointer is; dragging moves it and can be undone.
+    click(620, 330, "right")
+    wait("!$('cvMenu').hidden")
+    assert js(han) == [], js(han)
+    menu("Generate image")
+    wait("cvDoc.nodes.length===1 && !$('cvPanel').hidden")
+    assert js(han) == [], js(han)
+    js("$('cvPanel').requestSubmit()")
+    time.sleep(.3)
+    assert not calls, "an empty prompt must not be submitted"
+    field("prompt", "a red bicycle")
+    before = js("[cvDoc.nodes[0].x,cvDoc.nodes[0].y]")
+    x, y = center(node(0, ".cv-body"))
+    drag((x, y), (x - 90, y + 40))
+    assert js("[cvDoc.nodes[0].x,cvDoc.nodes[0].y]") == [before[0] - 90, before[1] + 40]
+    js("document.activeElement.blur()")
+    key("z", 90, 4)
+    assert js("[cvDoc.nodes[0].x,cvDoc.nodes[0].y,cvDoc.nodes[0].prompt]") == [*before, "a red bicycle"]
+    key("z", 90, 12)
+    assert js("cvDoc.nodes[0].x") == before[0] - 90
+
+    # Generating shows progress, survives a reload and ends with the image inside the node.
+    js("cvSelect('node',cvDoc.nodes[0].id);$('cvPanel').requestSubmit()")
+    wait("cvRuns[cvDoc.nodes[0].id].task && document.querySelector('.cv-state')")
+    assert calls[0]["kind"] == "image" and calls[0]["mimes"] == []
+    reload()
+    assert js("!!document.querySelector('.cv-state')")
+    release.set()
+    wait("document.querySelector('.cv-node .cv-body img')?.naturalWidth>0 && !document.querySelector('.cv-state')")
+
+    # Dragging a wire to an empty spot offers the next step and passes the result on as a reference.
+    x, y = center(node(0, ".out"))
+    drag((x, y), (x + 120, y + 30))
+    wait("!$('cvMenu').hidden")
+    shot("connect-menu")
+    menu("Generate video")
+    wait(count + ".join()==='2,1'")
+    assert js("[...document.querySelectorAll('#cvPanel .ref-name')].map(e=>e.textContent)") == ["@Image1"]
+    js("document.querySelector('[data-cv-tag]').click()")
+    assert js("cvDoc.nodes[1].prompt") == "@Image1 "
+    field("prompt", "orbit around @Image1")
+    field("ratio", "9:16")
+    field("duration", "8")
+    shot("panel")
+    js("$('cvPanel').requestSubmit()")
+    wait("document.querySelectorAll('.cv-node .cv-play').length===1")
+    assert calls[1]["kind"] == "video" and calls[1]["mimes"] == ["image/png"], calls[1]
+    for part in ("9:16", "8 秒", "orbit around @Image1"):
+        assert part in calls[1]["prompt"], part
+    js("document.querySelector('.cv-play').click()")
+    wait("$('mediaDialog').open && document.querySelector('#mediaPlayer video')")
+    js("closeMediaPreview()")
+
+    # A loop, a duplicate wire and unsupported inputs are refused.
+    ids = js("cvDoc.nodes.map(n=>n.id)")
+    assert js(f"cvLinkError('{ids[1]}','{ids[0]}')") == "不能连成循环"
+    assert js(f"cvLinkError('{ids[0]}','{ids[1]}')") == "这两个节点已经连接"
+
+    # Uploads: dropping a wire on a node connects them, and removing a reference renumbers the tags.
+    add_file("bottle.png", "image/png", PNG)
+    wait("cvDoc.nodes.length===3")
+    js("cvFit()")
+    drag(center(node(2, ".out")), center(node(1, ".cv-body")))
+    wait(count + ".join()==='3,2'")
+    assert js("cvSel.id===cvDoc.nodes[1].id && document.querySelectorAll('#cvPanel [data-cv-tag]').length===2")
+    field("prompt", "put @Image2 next to @Image1")
+    js("document.querySelector('[data-cv-cut]').click()")
+    assert js("cvDoc.nodes[1].prompt") == "put @Image1 next to "
+    field("prompt", "use @Image3")
+    js("$('cvPanel').requestSubmit()")
+    time.sleep(.3)
+    assert len(calls) == 2, "a tag without a matching reference must not be submitted"
+
+    # A second run keeps the first result as an earlier version, also after undoing the edits.
+    field("prompt", "spin @Image1")
+    js("$('cvPanel').requestSubmit()")
+    wait("cvRuns[cvDoc.nodes[1].id].versions.length===2 && document.querySelector('.cv-vers')")
+    js("document.querySelector('[data-cv-act=prev]').click();CV_CMDS.undo();CV_CMDS.undo()")
+    assert js("[cvRuns[cvDoc.nodes[1].id].versions.length,cvRuns[cvDoc.nodes[1].id].cur]") == [2, 0]
+    js("cvSelect('node',cvDoc.nodes[1].id)")
+    field("prompt", "<img src=x onerror=__errors.push('xss')> FAIL")
+    js("$('cvPanel').requestSubmit()")
+    wait("document.querySelector('.cv-fail')")
+    assert "fixture failure" in js("document.querySelector('.cv-fail').textContent")
+    shot("nodes")
+
+    # Everything is still there after a reload, including the uploaded file.
+    state = js("JSON.stringify([cvDoc,cvRuns])")
+    reload()
+    assert js("JSON.stringify([cvDoc,cvRuns])") == state
+    wait("[...document.querySelectorAll('.cv-node img')].every(i=>i.complete&&i.naturalWidth)")
+
+    # Undo brings back a deleted node together with its wires.
+    before = js(count)
+    js("cvSelect('node',cvDoc.nodes[1].id);document.activeElement.blur()")
+    key("Backspace", 8)
+    assert js(count)[0] == before[0] - 1
+    key("z", 90, 4)
+    assert js(count) == before
+
+    # Text written by Muse feeds the next node; a template lays out a whole chain.
+    js("CV_CMDS.clear()")
+    assert js(count) == [0, 0]
+    js("document.querySelector('[data-cv-template=\"0\"]').click()")
+    assert js(count) == [3, 2]
+    shot("template")
+    js("cvSelect('node',cvDoc.nodes[1].id);$('cvPanel').requestSubmit()")
+    time.sleep(.3)
+    assert len(calls) == 4, "an empty upstream node must block generation"
+    m.store.pick_account = lambda **_: {"id": "fixture", "cookies": {}}
+    js("cvSelect('node',cvDoc.nodes[0].id);$('cvPanel').requestSubmit()")
+    wait("cvDoc.nodes[0].text")
+    assert js("document.querySelector('[data-cv-text]').value") == "A keeper climbs the stairs."
+    assert "lighthouse keeper" in chats[0]
+    js("cvSelect('node',cvDoc.nodes[1].id);$('cvPanel').requestSubmit()")
+    wait("cvRuns[cvDoc.nodes[1].id]?.versions.length===1")
+    assert "cinematic still" in calls[-1]["prompt"] and "A keeper climbs the stairs." in calls[-1]["prompt"]
+
+    # Library media, zooming at the pointer, the minimap, and a second tab showing the same canvas.
+    js("cvPickLibrary(cvCenter())")
+    wait("document.querySelector('#stLibGrid .thumb[data-name$=mp4]')")
+    js("document.querySelector('#stLibGrid .thumb[data-name$=mp4]').click()")
+    wait("cvDoc.nodes.length===4 && cvDoc.nodes[3].media.kind==='video'")
+    point = js("cvToWorld(700,400)")
+    mouse("mouseWheel", 700, 400, button="none", deltaX=0, deltaY=-30, modifiers=2)
+    wait("cvView.z>.5")
+    assert all(abs(point[k] - js("cvToWorld(700,400)")[k]) < .01 for k in "xy")
+    js("CV_CMDS.map();cvFit()")
+    assert js("document.querySelectorAll('#cvMap rect').length") == 5
+    assert js("$('cvMap').getBoundingClientRect().width") == 200
+    js("CV_CMDS.map()")
+    assert js("$('cvMap').getBoundingClientRect().width") == 0
+    js("CV_CMDS.map()")
+    shot("map")
+    js("cvSaveNow()")
+    other = requests.put(f"http://127.0.0.1:{debug}/json/new?http://127.0.0.1:{port}/admin", timeout=5).json()
+    second = CDP(other["webSocketDebuggerUrl"], timeout=15)
+    try:
+        second.send("Runtime.enable")
+        end = time.monotonic() + 15
+        while not second.js("typeof loadCanvas==='function' && authOK===true") and time.monotonic() < end:
+            time.sleep(.1)
+        second.js("goTab('canvas')")
+        while second.js("cvDoc.nodes.length") != 4 and time.monotonic() < end:
+            time.sleep(.1)
+        second.js("cvMark();cvDoc.nodes[0].text='from the other tab';cvChanged();cvSaveNow()")
+        wait("cvDoc.nodes[0].text==='from the other tab'")
+    finally:
+        second.close()
+        requests.get(f"http://127.0.0.1:{debug}/json/close/{other['id']}", timeout=5)
+
+    # The parameter panel does not hide the node that feeds the selected one.
+    js("CV_CMDS.clear();cvMake('image',{x:0,y:0});cvMake('image',{x:410,y:0});cvLink(cvDoc.nodes[0].id,cvDoc.nodes[1].id);"
+       "cvChanged();cvFit();cvSelect('node',cvDoc.nodes[1].id)")
+    assert js("(()=>{const p=$('cvPanel').getBoundingClientRect(),n=cvEls.get(cvDoc.nodes[0].id).el.getBoundingClientRect();"
+              "return Math.max(0,Math.min(p.right,n.right)-Math.max(p.left,n.left))*Math.max(0,Math.min(p.bottom,n.bottom)-Math.max(p.top,n.top))/(n.width*n.height)})()") < .35
+    assert js("(()=>{const b=cvEls.get(cvSel.id).el.querySelector('[data-cv-act=del]').getBoundingClientRect();"
+              "return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('[data-cv-act]')?.dataset.cvAct})()") == "del"
+    js("CV_CMDS.undo()")
+
+    # The layout holds at every width and the parameter panel stays inside the canvas.
+    for width in (1920, 1440, 1024, 768, 390, 320):
+        viewport(width)
+        js("cvFit();cvSelect('node',cvDoc.nodes[2].id)")
+        assert js("document.documentElement.scrollWidth") <= width, f"page overflows at {width}px"
+        assert js("(()=>{const p=$('cvPanel').getBoundingClientRect(),s=cvStageBox();return p.left>=s.left&&p.right<=s.right&&p.top>=s.top&&p.bottom<=s.bottom})()"), f"panel leaves the canvas at {width}px"
+        if width == 390:
+            shot("mobile")
+    assert js("__errors") == [], js("__errors")
+    print("PASS: canvas creates, connects, generates, undoes and restores nodes")
+finally:
+    release.set()
+    if page:
+        try:
+            page.send("Browser.close")
+        except Exception:
+            pass
+        page.close()
+    try:
+        os.killpg(chrome.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        chrome.wait(timeout=8)
+    except subprocess.TimeoutExpired:
+        chrome.kill()
+    server.should_exit = True
+    time.sleep(.5)
+    shutil.rmtree(HOME, ignore_errors=True)

@@ -1,0 +1,41 @@
+  <!-- ==================== 创作画布 ==================== -->
+  <section class="tab" id="tab-canvas" aria-label="创作画布">
+    <div class="cv-stage" id="cvStage">
+      <div class="cv-world" id="cvWorld">
+        <svg class="cv-edges" id="cvEdges" aria-hidden="true"></svg>
+        <div id="cvNodes"></div>
+      </div>
+    </div>
+
+    <div class="cv-empty" id="cvEmpty" hidden>
+      <h1>用节点搭建你的创作流程</h1>
+      <p>右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。</p>
+      <div class="cv-templates" id="cvTemplates"></div>
+      <div class="callout-warn studio-notice" id="cvNoAccount" hidden>
+        <span>还没有可用的 Muse 账号，暂时无法生成。</span>
+        <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+      </div>
+    </div>
+
+    <form class="cv-panel" id="cvPanel" hidden></form>
+
+    <div class="cv-bar cv-side" role="toolbar" aria-label="添加内容">
+      <button type="button" id="cvAdd" class="cv-add" title="添加节点" aria-label="添加节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="library" title="从媒体库选择" aria-label="从媒体库选择"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button type="button" data-cv-cmd="clear" title="清空画布" aria-label="清空画布"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+    </div>
+
+    <svg class="cv-map" id="cvMap" role="img" aria-label="小地图" hidden></svg>
+    <div class="cv-bar cv-view" role="toolbar" aria-label="画布视图">
+      <button type="button" data-cv-cmd="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button type="button" data-cv-cmd="redo" title="重做" aria-label="重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button type="button" data-cv-cmd="out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="reset" class="cv-zoom" id="cvZoomTxt" title="恢复 100%" data-no-i18n>100%</button>
+      <button type="button" data-cv-cmd="in" title="放大" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="map" title="小地图" aria-label="小地图" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
+      <button type="button" data-cv-cmd="fit" title="显示全部节点" aria-label="显示全部节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+
+    <div class="cv-menu" id="cvMenu" role="menu" hidden></div>
+    <input type="file" id="cvFile" accept="image/*,video/*,audio/*" multiple hidden>
+  </section>

@@ -1,10 +1,10 @@
 /* ================= 界面语言 / UI language =================
- * 中文是源语言；英文通过下面的词典在渲染时替换（静态文本、动态插入的节点、alert/confirm/prompt）。
+ * 中文是源语言；英文通过下面的词典（越南语见 i18n-vi.js 与 i18n-vi-ui.js）在渲染时替换（静态文本、动态插入的节点、alert/confirm/prompt）。
  * 新增中文文案时，请在 I18N_EN（整句）或 I18N_EN_PATTERNS（含变量）里补上英文。 */
 const LANG_STORE = 'muse2api_lang';
 const LANG = (() => {
-  try { const v = localStorage.getItem(LANG_STORE); if (v === 'zh' || v === 'en') return v; } catch (e) {}
-  return /^zh\b/i.test(navigator.language || '') ? 'zh' : 'en';
+  try { const v = localStorage.getItem(LANG_STORE); if (['zh', 'en', 'vi'].includes(v)) return v; } catch (e) {}
+  return (/^(zh|vi)\b/i.exec(navigator.language || '') || ['en'])[0].toLowerCase();
 })();
 function setLang(v){
   try { localStorage.setItem(LANG_STORE, v); } catch (e) {}
@@ -12,6 +12,7 @@ function setLang(v){
 }
 /* 整句：中文 → 英文 */
 const I18N_EN = {
+  "主导航": "Main navigation",
   "排队与生成时限": "Queue and generation timeouts",
   "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Queue time does not consume the generation budget. Execution starts after acquiring a slot and account; retry account waits are excluded too.",
   "独立排队时限（秒，0 为不限）": "Separate queue timeout (seconds; 0 = unlimited)",
@@ -102,6 +103,63 @@ const I18N_EN = {
   "获取 Cookie": "Get Cookies",
   "任务记录": "Tasks",
   "媒体库": "Media Library",
+  "创作画布": "Canvas",
+  "用节点搭建你的创作流程": "Build your workflow with nodes",
+  "右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。": "Right-click an empty spot to add a node, then drag from the dot on its right side to pass the result to the next step.",
+  "添加内容": "Add content",
+  "添加节点": "Add node",
+  "清空画布": "Clear canvas",
+  "小地图": "Minimap",
+  "画布视图": "Canvas view",
+  "撤销": "Undo",
+  "重做": "Redo",
+  "缩小": "Zoom out",
+  "放大": "Zoom in",
+  "恢复 100%": "Back to 100%",
+  "显示全部节点": "Show all nodes",
+  "素材": "Reference",
+  "文本": "Text",
+  "故事短片": "Story clip",
+  "商品广告": "Product ad",
+  "角色多视角": "Character turnaround",
+  "九宫格分镜": "9-shot storyboard",
+  "写一个 15 秒短片的画面描述：一位守塔人在暴风雨夜点亮灯塔。只写一个镜头，包含主体、动作、光线和镜头运动。": "Write the visual description for a 15-second clip: a lighthouse keeper lights the lamp on a stormy night. One shot only, covering subject, action, light and camera movement.",
+  "根据下面的描述，生成这个镜头的电影感画面。": "Create a cinematic still of the shot described below.",
+  "让 @Image1 动起来：海浪拍打礁石，灯光缓缓扫过，镜头慢慢推近。": "Bring @Image1 to life: waves crash on the rocks, the beam sweeps slowly past, and the camera pushes in gently.",
+  "把 @Image1 里的商品放在干净的石质台面上，柔和侧光，浅景深，商业产品摄影。": "Place the product from @Image1 on a clean stone surface, with soft side light and shallow depth of field, as commercial product photography.",
+  "以 @Image1 为主体，镜头环绕商品缓慢移动，光线从左到右扫过，背景保持简洁。": "Keep @Image1 as the subject. The camera orbits the product slowly, light sweeps from left to right, and the background stays simple.",
+  "参考 @Image1，生成角色设定图：正面、四分之三侧面、侧面、背面四个全身视角，服装和五官保持一致，纯灰背景。": "Using @Image1, create a character sheet with four full-body views: front, three-quarter, side and back. Keep the outfit and face consistent, on a plain gray background.",
+  "参考 @Image1，生成 3×3 九宫格分镜：同一场景的九个不同景别和机位，人物、服装和光线保持一致。": "Using @Image1, create a 3×3 storyboard grid: nine shot sizes and camera angles of the same scene, with consistent people, outfits and light.",
+  "画布保存失败，请检查浏览器的存储空间": "Could not save the canvas. Check your browser's storage space.",
+  "页面已刷新，请重新生成": "The page was reloaded. Generate again.",
+  "浏览器不允许本地存储，画布不会被保存": "This browser blocks local storage, so the canvas will not be saved.",
+  "不能连接到这个节点": "You can't connect to this node",
+  "这两个节点已经连接": "These nodes are already connected",
+  "不能连成循环": "Connections can't form a loop",
+  "文本节点只能参考图片和文本": "Text nodes accept only images and text",
+  "这里需要一张图片": "This spot needs an image",
+  "上游节点还没有内容，请先完成它": "A connected node is still empty. Complete it first.",
+  "只输出最终内容，不要解释。": "Output only the final text, with no explanation.",
+  "没有收到回复，请重试": "No reply received. Try again.",
+  "参考素材已被删除，请重新选择": "A reference was deleted. Choose it again.",
+  "任务记录已被删除，请重新生成": "The task record was deleted. Generate again.",
+  "文本内容": "Text content",
+  "直接输入，或在下方让 Muse 来写": "Type here, or ask Muse to write it below",
+  "上传图片": "Upload image",
+  "上一个版本": "Previous version",
+  "下一个版本": "Next version",
+  "创建副本": "Duplicate",
+  "删除节点": "Delete node",
+  "添加参考": "Add reference",
+  "用它继续创作": "Continue from this node",
+  "断开连接": "Disconnect",
+  "想让 Muse 写什么？": "What should Muse write?",
+  "描述镜头里发生的事；点击素材可插入标记": "Describe what happens in the shot. Click a reference to insert its tag.",
+  "描述你想要的画面；点击素材可插入标记": "Describe the image you want. Click a reference to insert its tag.",
+  "秒": "s",
+  "保留文字和 Logo": "Keep text and logos",
+  "生成文本": "Generate text",
+  "画布已清空，可以撤销": "Canvas cleared. You can undo this.",
   "创作工作室": "Studio",
   "用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。": "Create images and videos from a prompt and references, then reuse any result as the next reference.",
   "还没有可用的 Muse 账号，暂时无法生成。": "No Muse account is available yet, so nothing can be generated.",
@@ -538,6 +596,7 @@ const I18N_EN_HTML = {
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
+  ["会话 (\\d+d)", "Session $1"],
   ["账号代理请求失败 \\((.*?)\\)；请检查代理连接或认证，未回退直连", "Account proxy request failed ($1); check the proxy connection or credentials. Direct fallback was not used"],
   ["经账号代理唤醒或确认 VM 失败 \\((.*?)\\)；未回退直连", "VM wake or verification through the account proxy failed ($1); direct fallback was not used"],
   ["代理异常: (.*)", "Proxy error: $1"],
@@ -663,29 +722,87 @@ const I18N_EN_PATTERNS = ([
   ["✗ (.+)", "✗ $1"],
 ]).map(([re, rep]) => [new RegExp('^' + re + '$', 's'), rep]);
 const HAN_RE = /[㐀-鿿！-～　-〿]/;
+/* 按顺序查词典，前一层没有译文才用后一层 */
+const I18N_LAYERS = [...(LANG === 'vi' ? [[I18N_VI, I18N_VI_PATTERNS], [I18N_VI_UI, I18N_VI_UI_PATTERNS]] : []), [I18N_EN, I18N_EN_PATTERNS]];
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function t(s, depth = 0){
-  if (LANG !== 'en' || typeof s !== 'string' || !HAN_RE.test(s) || depth > 4) return s;
+  if (LANG === 'zh' || typeof s !== 'string' || !HAN_RE.test(s) || depth > 4) return s;
   const k = s.trim();
-  if (hasOwn(I18N_EN, k)) return s.replace(k, () => I18N_EN[k]);
-  for (const [re, rep] of I18N_EN_PATTERNS) {
-    if (!re.test(k)) continue;
-    // 捕获组（多为嵌套的服务端消息）也递归翻译
-    const out = k.replace(re, (...m) => rep.replace(/\$(\d)/g, (_, i) => t(m[+i] ?? '', depth + 1)));
-    return s.replace(k, () => out);
+  for (const [dict, patterns] of I18N_LAYERS) {
+    if (hasOwn(dict, k)) return s.replace(k, () => dict[k]);
+    for (const [re, rep] of patterns) {
+      if (!re.test(k)) continue;
+      // 捕获组（多为嵌套的服务端消息）也递归翻译
+      const out = k.replace(re, (...m) => rep.replace(/\$(\d)/g, (_, i) => t(m[+i] ?? '', depth + 1)));
+      return s.replace(k, () => out);
+    }
   }
   if (k.includes('\n')) return s.replace(k, () => k.split('\n').map(line => t(line, depth + 1)).join('\n'));
   return s;
 }
+/* Muse 自己写的回复没有固定译文：[data-mt] 元素里剩下的中文用浏览器自带的离线翻译（Chrome Translator）译成越南语。
+ * 浏览器只允许在用户操作后下载语言包，所以在第一次点击或按键时准备好，之后全部自动翻译。 */
+const MT_PAIR = { sourceLanguage: 'zh', targetLanguage: 'vi' };
+const mtCache = new Map();
+let mtTranslator = null, mtOpening = false;
+async function mtOpen(){
+  if (mtTranslator || mtOpening) return;
+  mtOpening = true;
+  try {
+    const state = await Translator.availability(MT_PAIR);
+    if (state === 'available' || (state !== 'unavailable' && navigator.userActivation?.isActive)) {
+      mtTranslator = await Translator.create(MT_PAIR);
+      document.querySelectorAll('[data-mt]').forEach(mtApply);
+    }
+  } catch (e) { /* 下载失败时保留原文，下次点击再试 */ }
+  mtOpening = false;
+}
+/* 每行只译第一个汉字之前最后一个「: 」后面的部分，前面的固定文案已有译文 */
+async function mtLine(line){
+  const han = line.search(HAN_RE);
+  if (han < 0) return line;
+  const sep = line.lastIndexOf(': ', han);
+  const at = sep < 0 ? 0 : sep + 2, src = line.slice(at).trim();
+  if (!mtCache.has(src)) mtCache.set(src, mtTranslator.translate(src));
+  try { return line.slice(0, at) + await mtCache.get(src); }
+  catch (e) { mtCache.delete(src); return line; }
+}
+async function mtReplace(el, seen, read, write){
+  const full = read();
+  if (!full || !HAN_RE.test(full) || el.dataset[seen] === full) return;
+  el.dataset[seen] = full;
+  const out = (await Promise.all(full.split('\n').map(mtLine))).join('\n');
+  if (read() !== full) return;
+  el.dataset[seen] = out;
+  write(out);
+}
+function mtApply(el){
+  if (!mtTranslator) return;
+  const node = [...el.childNodes].find(n => n.nodeType === 3 && HAN_RE.test(n.nodeValue));
+  if (node) mtReplace(el, 'mtText', () => node.nodeValue, v => { node.nodeValue = v; });
+  mtReplace(el, 'mtTitle', () => el.title, v => { el.title = v; });
+}
+function mtScan(root){
+  if (!mtTranslator) return;
+  const el = root.nodeType === 1 ? root : root.parentElement;
+  const own = el && el.closest('[data-mt]');
+  if (own) mtApply(own);
+  if (root.nodeType === 1) root.querySelectorAll('[data-mt]').forEach(mtApply);
+}
+if (LANG === 'vi' && 'Translator' in window) {
+  mtOpen();
+  for (const type of ['click', 'keydown']) addEventListener(type, mtOpen, true);
+}
 const I18N_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA']);
 function translateTree(root){
-  if (LANG !== 'en' || !root) return;
+  if (LANG === 'zh' || !root) return;
   if (root.nodeType === 3) {
     const p = root.parentElement;
     if (p && !I18N_SKIP.has(p.tagName) && !p.closest('[data-no-i18n]')) {
       const v = t(root.nodeValue);
       if (v !== root.nodeValue) root.nodeValue = v;
+      if (p.dataset.mt !== undefined) mtScan(p);
     }
     return;
   }
@@ -693,7 +810,7 @@ function translateTree(root){
   const blocks = root.matches('[data-i18n]') ? [root] : [];
   blocks.push(...root.querySelectorAll('[data-i18n]'));
   for (const el of blocks) {
-    const html = I18N_EN_HTML[el.dataset.i18n];
+    const html = (LANG === 'vi' ? I18N_VI_HTML : I18N_EN_HTML)[el.dataset.i18n];
     if (html && !el.dataset.i18nDone) { el.innerHTML = html; el.dataset.i18nDone = '1'; }
   }
   for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -710,10 +827,11 @@ function translateTree(root){
   const nodes = [];
   while (w.nextNode()) if (HAN_RE.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
   nodes.forEach(translateTree);
+  mtScan(root);
 }
 document.getElementById('langSel').value = LANG;
-if (LANG === 'en') {
-  document.documentElement.lang = 'en';
+if (LANG !== 'zh') {
+  document.documentElement.lang = LANG;
   document.title = t(document.title);
   translateTree(document.body);
   new MutationObserver(muts => {

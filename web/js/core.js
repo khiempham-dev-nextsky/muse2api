@@ -66,6 +66,7 @@ async function saveKey(remember = true){
 function toast(msg, kind){
   const d = document.createElement('div');
   d.className = 'toast ' + (kind || '');
+  d.dataset.mt = '';
   d.textContent = msg;
   $('toasts').appendChild(d);
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
@@ -174,6 +175,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     b.classList.add('active');
     $('tab-' + b.dataset.t).classList.add('active');
     if (b.dataset.t === 'studio') loadStudio();
+    if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);

@@ -390,6 +390,7 @@
   .th-sort:hover{background:transparent;color:var(--text)}
   .th-sort:active{transform:none}
   .task-res-link{font-weight:500;white-space:nowrap}
+  .task-err{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--bad);white-space:normal;overflow-wrap:anywhere}
   .icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:5px 7px!important}
   .icon-btn svg{width:14px;height:14px}
   .pager-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(31,42,64,.65)}
@@ -625,6 +626,138 @@
     .studio-form{position:static;max-height:none}
   }
 
+  /* ---------- 创作画布 ---------- */
+  #tab-canvas [hidden]{display:none!important}
+  #tab-canvas svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  main:has(#tab-canvas.active){
+    display:flex;flex-direction:column;padding:0;flex:none;height:calc(100dvh - var(--header-h,58px));min-height:480px
+  }
+  main:has(#tab-canvas.active)>:not(.tab){margin:10px 14px;flex:none}
+  main:has(#tab-canvas.active)+footer{display:none}
+  #tab-canvas.active{position:relative;flex:1;min-height:0;overflow:hidden;animation:none}
+  body:has(#tab-canvas.active) #toasts{bottom:74px}
+  .cv-stage{
+    position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    background-color:#070b13;background-image:radial-gradient(#25314a 1px,transparent 1.3px)
+  }
+  .cv-stage.is-pan{cursor:grabbing}
+  .cv-stage.is-drop{box-shadow:inset 0 0 0 2px var(--accent)}
+  .cv-world{position:absolute;left:0;top:0;transform-origin:0 0}
+  .cv-edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+  .cv-edges path{stroke:#3b4d71;stroke-width:2;pointer-events:none}
+  .cv-edges path.hit{stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+  .cv-edges path.hit:hover+path{stroke:#6f86b4}
+  .cv-edges path.on{stroke:var(--accent)}
+  .cv-edges path.busy{stroke:var(--accent);stroke-dasharray:7 7;animation:cv-flow .8s linear infinite}
+  @keyframes cv-flow{to{stroke-dashoffset:-14}}
+
+  .cv-node{position:absolute;left:0;top:0;width:300px;cursor:move;outline:none}
+  .cv-node.is-tall{width:210px}
+  .cv-node-head{
+    position:absolute;left:0;right:0;bottom:100%;height:32px;display:flex;align-items:center;gap:6px;
+    color:var(--muted);font-size:12.5px;white-space:nowrap
+  }
+  .cv-node-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .cv-node.on .cv-node-name{color:var(--text)}
+  .cv-node-acts{display:none;gap:4px}
+  .cv-node.on .cv-node-acts{display:flex}
+  .cv-node-acts :is(button,a){
+    display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:7px;color:var(--text);
+    background:var(--panel);border:1px solid var(--line2);box-shadow:none
+  }
+  .cv-node-acts :is(button,a):hover{background:#1b2741}
+  .cv-node-acts svg{width:14px;height:14px}
+  .cv-body{
+    position:relative;overflow:hidden;border-radius:10px;background:var(--panel2);
+    border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted)
+  }
+  .cv-node.on .cv-body{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .cv-node.is-target .cv-body{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+  .cv-body>img,.cv-body>video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .cv-body>audio{width:100%;padding:14px}
+  .cv-body>svg.cv-ph{width:30px;height:30px;opacity:.5}
+  .cv-body textarea{
+    width:100%;height:190px;border:0;background:transparent;resize:none;padding:12px 14px;
+    font-family:inherit;font-size:13.5px;line-height:1.6;box-shadow:none;cursor:text;user-select:text;-webkit-user-select:text
+  }
+  .cv-body .cv-play{
+    position:absolute;width:48px;height:48px;padding:0 0 0 3px;border-radius:50%;font-size:17px;color:#fff;
+    background:rgba(8,12,21,.72);border:1px solid rgba(255,255,255,.3);box-shadow:none
+  }
+  .cv-fill{display:flex;flex-direction:column;gap:8px;padding:14px;align-items:center}
+  .cv-state{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    padding:14px;font-size:13px;color:var(--text);background:rgba(8,12,21,.76)
+  }
+  .cv-fail{padding:9px 12px;color:#fca5a5;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere;max-height:180px;overflow:auto;user-select:text;-webkit-user-select:text;cursor:text}
+  .cv-vers{
+    position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:8px;
+    font-size:12px;color:#fff;background:rgba(8,12,21,.78);font-variant-numeric:tabular-nums
+  }
+  .cv-vers button{width:24px;height:24px;padding:0;background:transparent;box-shadow:none;border:0;color:#fff}
+  .cv-dot{
+    position:absolute;top:50%;width:32px;height:32px;margin-top:-16px;padding:0;border:0;background:transparent;box-shadow:none;
+    display:grid;place-items:center;cursor:crosshair;touch-action:none
+  }
+  .cv-dot:hover{background:transparent}
+  .cv-dot:active{transform:none}
+  .cv-dot::after{content:"";width:11px;height:11px;border-radius:50%;background:#070b13;border:2px solid #6f86b4;transition:transform .12s}
+  .cv-dot:hover::after,.cv-node.on .cv-dot::after{border-color:var(--accent)}
+  .cv-dot:hover::after{transform:scale(1.4)}
+  .cv-dot.in{left:-16px}.cv-dot.out{right:-16px}
+
+  .cv-panel{
+    position:absolute;z-index:3;width:min(520px,calc(100% - 24px));margin:0;padding:12px;display:flex;flex-direction:column;gap:10px;
+    max-height:calc(100% - 24px);overflow-y:auto;
+    background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.5)
+  }
+  .cv-panel textarea{font-family:inherit;font-size:14px;min-height:76px}
+  .cv-refs{display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}
+  .cv-refs .studio-ref{width:72px}
+  .cv-refs .studio-ref .ref-view,.cv-refs .studio-ref .ref-view img,.cv-refs .studio-ref .ref-view video{height:46px}
+  .cv-refs .ref-add{width:46px;min-height:46px;padding:0;font-size:19px}
+  .cv-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cv-opts select,.cv-opts input[type=number]{width:auto;padding:6px 9px;font-size:13px}
+  .cv-opts input[type=number]{width:62px}
+  .cv-opts label{display:flex;align-items:center;gap:7px;margin:0;font-size:12.5px;color:var(--muted)}
+  .cv-opts .switch{flex:0 0 36px}
+  .cv-opts button[type=submit]{margin-left:auto}
+
+  .cv-bar{position:absolute;z-index:2;display:flex;gap:3px;padding:5px;background:var(--panel);border:1px solid var(--line2);border-radius:13px;box-shadow:var(--shadow)}
+  .cv-bar button{display:grid;place-items:center;min-width:34px;height:34px;padding:0;background:transparent;border:0;border-radius:9px;color:var(--text);box-shadow:none}
+  .cv-bar button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+  .cv-bar button:disabled{opacity:.35}
+  .cv-bar button[aria-pressed=true]{background:rgba(79,140,255,.24)}
+  .cv-bar svg{width:17px;height:17px}
+  .cv-bar .cv-zoom{min-width:52px;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .cv-side{right:14px;top:50%;transform:translateY(-50%);flex-direction:column}
+  .cv-side .cv-add,.cv-side .cv-add:hover:not(:disabled){background:var(--accent2);color:#fff}
+  .cv-view{right:14px;bottom:14px}
+  .cv-map{position:absolute;z-index:2;right:14px;bottom:70px;width:200px;height:130px;background:var(--panel);border:1px solid var(--line2);border-radius:11px;cursor:pointer}
+  .cv-map rect{fill:#3b4d71;stroke:none}
+  .cv-map rect.on{fill:var(--accent)}
+  .cv-map rect.view{fill:rgba(255,255,255,.05);stroke:#93a0b8;stroke-width:1.5;vector-effect:non-scaling-stroke}
+
+  .cv-menu{position:absolute;z-index:5;min-width:190px;padding:6px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
+  .cv-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;font-size:13.5px;font-weight:500;background:transparent;border:0;border-radius:8px;color:var(--text);box-shadow:none}
+  .cv-menu button:is(:hover,:focus-visible){background:rgba(79,140,255,.2)}
+  .cv-menu svg{width:16px;height:16px;flex:none;color:var(--muted)}
+
+  .cv-empty{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 70px;text-align:center;pointer-events:none}
+  .cv-empty>*{margin:0}
+  .cv-empty h1{font-size:clamp(20px,2.6vw,32px);line-height:1.25;letter-spacing:-.4px;text-wrap:balance}
+  .cv-empty p{max-width:54ch;color:var(--muted)}
+  .cv-empty button{pointer-events:auto}
+  .cv-templates{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:14px}
+  .cv-templates button{border-radius:999px;padding:9px 17px}
+  @media (max-width:960px){
+    main:has(#tab-canvas.active){height:calc(100dvh - var(--header-h,58px) - 56px)}
+  }
+  @media (max-width:600px){
+    .cv-map{display:none}
+    .cv-view [data-cv-cmd=map]{display:none}
+  }
+
   /* ---------- 移动端 / 窄屏适配 ---------- */
   @media (max-width:1480px){
     aside.sidebar{flex:0 0 184px;width:184px;padding:14px 10px 20px}
@@ -711,6 +844,7 @@
       <select id="langSel" class="langsel" data-no-i18n onchange="setLang(this.value)" title="Language / 语言">
         <option value="zh">中文</option>
         <option value="en">English</option>
+        <option value="vi">Tiếng Việt</option>
       </select>
     </div>
   </div>
@@ -733,6 +867,10 @@
       <button data-t="studio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/></svg>
         <span>创作工作室</span>
+      </button>
+      <button data-t="canvas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="7" height="6" rx="1.5"/><rect x="14.5" y="14" width="7" height="6" rx="1.5"/><path d="M9.5 7H12v10h2.5"/></svg>
+        <span>创作画布</span>
       </button>
       <button data-t="tasks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -1234,6 +1372,48 @@
     <div class="grid studio-lib" id="stLibGrid"></div>
   </dialog>
 
+  <!-- ==================== 创作画布 ==================== -->
+  <section class="tab" id="tab-canvas" aria-label="创作画布">
+    <div class="cv-stage" id="cvStage">
+      <div class="cv-world" id="cvWorld">
+        <svg class="cv-edges" id="cvEdges" aria-hidden="true"></svg>
+        <div id="cvNodes"></div>
+      </div>
+    </div>
+
+    <div class="cv-empty" id="cvEmpty" hidden>
+      <h1>用节点搭建你的创作流程</h1>
+      <p>右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。</p>
+      <div class="cv-templates" id="cvTemplates"></div>
+      <div class="callout-warn studio-notice" id="cvNoAccount" hidden>
+        <span>还没有可用的 Muse 账号，暂时无法生成。</span>
+        <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+      </div>
+    </div>
+
+    <form class="cv-panel" id="cvPanel" hidden></form>
+
+    <div class="cv-bar cv-side" role="toolbar" aria-label="添加内容">
+      <button type="button" id="cvAdd" class="cv-add" title="添加节点" aria-label="添加节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="library" title="从媒体库选择" aria-label="从媒体库选择"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button type="button" data-cv-cmd="clear" title="清空画布" aria-label="清空画布"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+    </div>
+
+    <svg class="cv-map" id="cvMap" role="img" aria-label="小地图" hidden></svg>
+    <div class="cv-bar cv-view" role="toolbar" aria-label="画布视图">
+      <button type="button" data-cv-cmd="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button type="button" data-cv-cmd="redo" title="重做" aria-label="重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button type="button" data-cv-cmd="out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="reset" class="cv-zoom" id="cvZoomTxt" title="恢复 100%" data-no-i18n>100%</button>
+      <button type="button" data-cv-cmd="in" title="放大" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-cv-cmd="map" title="小地图" aria-label="小地图" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
+      <button type="button" data-cv-cmd="fit" title="显示全部节点" aria-label="显示全部节点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+
+    <div class="cv-menu" id="cvMenu" role="menu" hidden></div>
+    <input type="file" id="cvFile" accept="image/*,video/*,audio/*" multiple hidden>
+  </section>
+
   <!-- ==================== 任务记录 ==================== -->
   <section class="tab" id="tab-tasks">
     <div class="page-head">
@@ -1698,13 +1878,860 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
 </dialog>
 
 <script>
+/* ================= 错误信息的越南语翻译 =================
+ * 界面文案的译文在 i18n-vi-ui.js。
+ * 新增中文报错时在此补上译文；tests/test_vietnamese_errors.py 会检查遗漏。 */
+const I18N_VI = {
+  "API key 无效或缺失 (需提供 x-api-key 或 Authorization: Bearer)": "Thiếu API key hoặc API key không đúng (cần gửi x-api-key hoặc Authorization: Bearer)",
+  "API Key 未填写或填写错误": "Chưa nhập API Key hoặc API Key không đúng",
+  "没有可用的生成账号，请检查账号池": "Không có tài khoản nào dùng được để tạo. Hãy kiểm tra danh sách tài khoản.",
+  "排队时限已到，尚未开始生成；请稍后重试或调整独立排队时限": "Đã hết thời gian xếp hàng mà chưa bắt đầu tạo. Hãy thử lại sau hoặc tăng thời gian xếp hàng.",
+  "image task 不存在": "Không tìm thấy tác vụ ảnh này",
+  "task 不存在": "Không tìm thấy tác vụ này",
+  "该任务不是视频任务": "Tác vụ này không phải tác vụ video",
+  "该任务还没有可用的视频文件": "Tác vụ này chưa có file video",
+  "没有可用账号": "Không có tài khoản nào dùng được",
+  "服务重启中断了任务，请重新提交": "Dịch vụ khởi động lại nên tác vụ bị ngắt. Hãy gửi lại.",
+  "等待超过 15 分钟，请在任务记录查看结果，勿重复提交": "Đã chờ hơn 15 phút. Hãy xem kết quả ở tab Tác vụ, đừng gửi lại.",
+  "状态查询暂时失败，请在任务记录查看，勿重复提交": "Tạm thời không xem được trạng thái. Hãy xem ở tab Tác vụ, đừng gửi lại.",
+  "API key 无效": "API key không đúng",
+  "API Key 无效": "API Key không đúng",
+  "等待浏览器队列超时，请稍后重试": "Chờ trình duyệt quá lâu. Hãy thử lại sau.",
+  "设置菜单未出现可识别的设置项": "Không tìm thấy mục cài đặt trong menu của Muse",
+  "文件不存在": "File không tồn tại",
+  "messages 为空": "messages đang trống",
+  "input 为空": "input đang trống",
+  "没有可用账号，请先在管理页面导入 cookie": "Không có tài khoản nào dùng được. Hãy nhập cookie ở trang quản lý trước.",
+  "非法文件名": "Tên file không hợp lệ",
+  "未解析到任何 cookie，请检查格式": "Không đọc được cookie nào. Hãy kiểm tra định dạng.",
+  "未解析到 cookie": "Không đọc được cookie",
+  "账号不存在": "Tài khoản không tồn tại",
+  "该账号没有 cookie": "Tài khoản này không có cookie",
+  "账号无有效 cookie": "Tài khoản không có cookie hợp lệ",
+  "已更新 cookie": "Đã cập nhật cookie",
+  "密钥由部署环境指定，请修改 MUSE2API_KEY 后重建容器或重启服务": "API key do môi trường triển khai đặt. Hãy đổi MUSE2API_KEY rồi tạo lại container hoặc khởi động lại dịch vụ.",
+  "已生成新 Key 并立即生效；旧 Key 已失效，请更新下游项目": "Đã tạo key mới và dùng được ngay. Key cũ hết hiệu lực, hãy cập nhật ở các dự án đang dùng.",
+  "持久化 API Key 文件无效，请恢复备份或显式配置 MUSE2API_KEY": "File lưu API Key không hợp lệ. Hãy khôi phục bản sao lưu hoặc đặt MUSE2API_KEY.",
+  "助手脚本缺失": "Thiếu script lấy cookie",
+  "扩展目录缺失": "Thiếu thư mục tiện ích trình duyệt",
+  "任务不存在": "Tác vụ không tồn tại",
+  "names 必须是文件名数组": "names phải là danh sách tên file",
+  "此实例通过镜像部署，请从配置的仓库分支构建并更新容器": "Bản này chạy bằng image. Hãy build từ nhánh đã cấu hình rồi cập nhật container.",
+  "此实例通过镜像部署，请从配置的仓库分支更新容器": "Bản này chạy bằng image. Hãy cập nhật container từ nhánh đã cấu hình.",
+  "仍有任务排队或运行，请等待任务完成后更新": "Vẫn còn tác vụ đang chờ hoặc đang chạy. Hãy đợi xong rồi cập nhật.",
+  "无法确认远端目标提交，未执行更新": "Không xác định được commit đích trên GitHub nên chưa cập nhật",
+  "账号正在执行任务或检测，请稍后再试": "Tài khoản đang chạy tác vụ hoặc đang được kiểm tra. Hãy thử lại sau.",
+  "账号正在执行任务或检测，请稍后再修改代理": "Tài khoản đang chạy tác vụ hoặc đang được kiểm tra. Hãy đổi proxy sau.",
+  "账号或任务正在使用中，请稍后重试 (HTTP 409)": "Tài khoản hoặc tác vụ đang được sử dụng. Hãy thử lại sau (HTTP 409).",
+  "无可用渠道：暂无未冷却的可用视频账号，请稍后再试或导入新账号": "Hiện không có tài khoản nào tạo được video vì đều đang tạm ngưng. Hãy thử lại sau hoặc thêm tài khoản mới.",
+  "暂无未冷却的可用视频账号，请稍后再试或导入新账号": "Hiện không có tài khoản nào tạo được video vì đều đang tạm ngưng. Hãy thử lại sau hoặc thêm tài khoản mới.",
+  "视频缩略图暂不可用": "Chưa có ảnh thu nhỏ của video",
+  "请输入代理链接": "Hãy nhập link proxy",
+  "请输入代理链接或先保存该账号的代理": "Hãy nhập link proxy hoặc lưu proxy cho tài khoản này trước",
+  "代理出口检测未成功，请检查代理连接或认证": "Kiểm tra proxy không thành công. Hãy xem lại kết nối hoặc thông tin đăng nhập proxy.",
+  "代理出口检测失败，请检查代理地址、认证和网络": "Kiểm tra proxy thất bại. Hãy xem lại địa chỉ, thông tin đăng nhập và mạng.",
+  "代理出口与 Muse 会话检查通过；生成能力请使用账号测试和实际任务验证": "Proxy và phiên Muse đều ổn. Để biết có tạo được ảnh/video không, hãy kiểm tra tài khoản và chạy thử một tác vụ.",
+  "代理可连接，但 Muse 会话认证失败，请重新导入 Cookie": "Proxy kết nối được nhưng phiên Muse không hợp lệ. Hãy nhập lại cookie.",
+  "代理已修改，请重新测试": "Proxy đã đổi, hãy kiểm tra lại",
+  "代理配置已保存，账号浏览器状态待测试": "Đã lưu proxy, chưa kiểm tra trình duyệt của tài khoản",
+  "保活任务正在执行中，请稍候": "Đang chạy giữ phiên đăng nhập, vui lòng đợi",
+  "保活任务正在后台运行中，请稍候查看": "Đang chạy giữ phiên đăng nhập ở nền, vui lòng xem lại sau",
+  "正在唤醒无头浏览器，为账号池执行静默续期与保活…": "Đang mở trình duyệt ngầm để gia hạn phiên cho các tài khoản…",
+  "已成功提交并推送到 GitHub 仓库": "Đã commit và push lên GitHub",
+  "另一路并行生成已先出片，本路已取消": "Lượt chạy song song khác đã xong trước nên lượt này được hủy",
+  "生成时限已到（不含排队时间），已停止等待": "Đã hết thời gian tạo (không tính lúc xếp hàng) nên app ngừng chờ",
+  "生成准备超时（不含排队时间），尚未发送本次提示词": "Chuẩn bị tạo quá lâu (không tính lúc xếp hàng), prompt chưa được gửi",
+  "额度面板未读到有效数据；旧缓存未覆盖": "Không đọc được số liệu hạn mức, app giữ số liệu cũ",
+  "额度面板未读到有效用量；旧缓存未覆盖": "Không đọc được mức đã dùng, app giữ số liệu cũ",
+  "设置面板里没有读到额度数据（可能是页面结构变了）": "Không đọc được hạn mức trong phần cài đặt (có thể trang Muse đã thay đổi)",
+  "等待空闲账号超时，当前所有账号均处于繁忙中": "Chờ quá lâu vì mọi tài khoản đều đang bận",
+  "本次任务没有其他可用账号": "Không còn tài khoản nào khác cho tác vụ này",
+  "会话有效": "Phiên đăng nhập còn hiệu lực",
+  "会话有效，可正常生成": "Phiên đăng nhập còn hiệu lực, tạo được bình thường",
+  "额度读取失败": "Không đọc được hạn mức",
+  "会话有效；额度读取失败": "Phiên đăng nhập còn hiệu lực; không đọc được hạn mức",
+  "指定账号的视频处于冷却中，请稍后再试": "Tài khoản được chọn đang tạm ngưng tạo video. Hãy thử lại sau.",
+  "参考图重定向次数过多": "Link ảnh tham chiếu chuyển hướng quá nhiều lần",
+  "muse.ai 页面加载超时（未出现聊天输入框），请检查服务器网络后重试；未确认会话失效": "Trang muse.ai tải quá lâu và không hiện ô chat. Hãy kiểm tra mạng rồi thử lại. Chưa xác định phiên đã hết hạn.",
+  "等待助手回复超时": "Chờ Muse trả lời quá lâu",
+  "等待助手首字响应超时": "Chờ Muse bắt đầu trả lời quá lâu",
+  "参考图必须是 URL、Data URL、本地图片或有效 Base64": "Ảnh tham chiếu phải là URL, Data URL, ảnh trên máy chủ hoặc Base64 hợp lệ",
+  "页面只返回了本次上传的参考素材，未出现新的生成结果": "Muse chỉ trả lại file tham chiếu vừa tải lên, không có kết quả mới",
+  "参考视频压缩失败，请换用可正常播放的 MP4/MOV/WebM 文件": "Nén video tham chiếu thất bại. Hãy dùng file MP4/MOV/WebM phát được bình thường.",
+  "参考视频压缩超时，请先缩短或压缩后再上传": "Nén video tham chiếu quá lâu. Hãy cắt ngắn hoặc nén trước rồi tải lên.",
+  "参考图重定向仅允许有效的 http(s) URL": "Link ảnh tham chiếu chỉ được chuyển hướng tới URL http(s) hợp lệ",
+  "参考图域名未解析到地址": "Không tìm thấy địa chỉ của tên miền ảnh tham chiếu",
+  "浏览器未连接，无法创建独立账号会话；未回退共享标签页": "Trình duyệt chưa kết nối nên không tạo được phiên riêng cho tài khoản",
+  "账号缺少 __Host-hatch_one_tap 免密凭据，无法自动免密续签": "Tài khoản thiếu thông tin One-Tap (__Host-hatch_one_tap) nên không tự gia hạn được",
+  "One-Tap /restart 未返回有效 csrf_token": "One-Tap /restart không trả về csrf_token hợp lệ",
+  "One-Tap 免密卡片不可用或已失效，请在官网重新登录一次": "Đăng nhập One-Tap không còn dùng được. Hãy đăng nhập lại một lần trên muse.ai.",
+  "One-Tap 免密续签未下发新 hatch_sess": "One-Tap không cấp phiên mới (hatch_sess)",
+  "One-Tap 免密续签需二次验证 (2FA)": "One-Tap cần xác minh hai bước (2FA)",
+  "One-Tap /restart 返回非 JSON": "One-Tap /restart trả về dữ liệu không phải JSON",
+  "One-Tap /saved-accounts 返回非 JSON": "One-Tap /saved-accounts trả về dữ liệu không phải JSON",
+  "账号代理浏览器连接失败，请检查节点或认证；未回退直连": "Trình duyệt không kết nối được qua proxy. Hãy kiểm tra proxy hoặc thông tin đăng nhập; app không tự chuyển về mạng thường.",
+  "页面网关连接超时 (Connecting...)，正在自动切换账号": "Trang Muse kết nối quá lâu (Connecting...), đang tự đổi tài khoản",
+  "此账号的 Muse 页面要求重新登录，无法据此判断是否受限；请用浏览器扩展重新导入 cookie": "Muse yêu cầu tài khoản này đăng nhập lại; chưa thể kết luận là bị hạn chế. Hãy nhập lại cookie bằng tiện ích trình duyệt.",
+  "会话已被 muse.ai 登出（可能被其它登录挤掉或触发风控），请用浏览器扩展重新导入 cookie": "muse.ai đã đăng xuất phiên này (có thể do đăng nhập ở nơi khác hoặc bị hệ thống bảo vệ chặn). Hãy nhập lại cookie bằng tiện ích trình duyệt.",
+  "找不到聊天输入框": "Không tìm thấy ô chat",
+  "找不到聊天输入框；请检查页面加载、服务器网络和账号代理，未确认会话失效": "Không tìm thấy ô chat. Hãy kiểm tra trang, mạng máy chủ và proxy của tài khoản. Chưa xác định phiên đã hết hạn.",
+  "参考图本地路径被拒绝；如确需读取服务器文件，请显式设置 MUSE2API_REF_IMAGE_LOCAL_FILES=1": "Không cho phép đọc ảnh tham chiếu từ đường dẫn trên máy chủ. Nếu thật sự cần, hãy đặt MUSE2API_REF_IMAGE_LOCAL_FILES=1.",
+  "参考图地址被拒绝：仅允许公网地址；如确需私网抓取，请显式设置 MUSE2API_REF_IMAGE_PRIVATE_FETCH=1": "Địa chỉ ảnh tham chiếu bị từ chối vì chỉ nhận địa chỉ công khai. Nếu cần lấy từ mạng nội bộ, hãy đặt MUSE2API_REF_IMAGE_PRIVATE_FETCH=1.",
+  "找不到上传控件，已停止生成": "Không tìm thấy nút tải file lên của Muse nên đã dừng",
+  "任务准备超时，已停止发送": "Chuẩn bị tác vụ quá lâu nên đã dừng, chưa gửi",
+  "提示词发送未确认，已停止生成": "Không xác nhận được prompt đã gửi nên đã dừng",
+  "Chromium 未返回独立上下文 ID": "Chromium không trả về ID phiên riêng",
+  "Chromium 未返回独立页面 ID": "Chromium không trả về ID trang riêng",
+  "无法创建该账号的独立浏览器会话；未回退共享标签页或直连": "Không tạo được phiên trình duyệt riêng cho tài khoản này",
+  "账号代理认证失败 (HTTP 407)，One-Tap 免密续签中止": "Proxy từ chối đăng nhập (HTTP 407), đã dừng gia hạn One-Tap",
+  "账号代理认证失败 (HTTP 407)，请检查代理用户名和密码": "Proxy từ chối đăng nhập (HTTP 407). Hãy kiểm tra tên và mật khẩu proxy.",
+  "账号代理认证失败 (HTTP 407)，未完成 VM 唤醒": "Proxy từ chối đăng nhập (HTTP 407), chưa mở được máy ảo của Muse",
+  "账号代理认证失败 (HTTP 407)，未完成 VM 状态确认": "Proxy từ chối đăng nhập (HTTP 407), chưa kiểm tra được máy ảo của Muse",
+  "会话认证失败 (/api/session HTTP 401)，请在官网确认登录后重新导入 cookie": "Phiên đăng nhập không hợp lệ (HTTP 401). Hãy đăng nhập lại trên muse.ai rồi nhập lại cookie.",
+  "/api/session HTTP 200 未返回 assigned 会话；请在官网检查账号/工作区状态": "Muse chưa cấp không gian làm việc cho tài khoản. Hãy kiểm tra tài khoản trên muse.ai.",
+  "/api/session HTTP 200 返回非 JSON；会话状态未确认": "Muse trả về dữ liệu lạ, chưa xác nhận được phiên đăng nhập",
+  "账号需在官网确认重新激活 (reactivation_required)": "Cần kích hoạt lại tài khoản trên muse.ai (reactivation_required)",
+  "客户端已断开连接，终止生成任务": "Kết nối đã đóng nên tác vụ bị dừng",
+  "提示词未成功送达后端（Still sending / Delivery not confirmed），终止等待并重试": "Prompt chưa tới được Muse (Still sending / Delivery not confirmed), app sẽ thử lại",
+  "Muse 未建立视频任务线程，页面在提交结束后持续无响应（已提前停止等待）": "Muse không bắt đầu tác vụ video và không phản hồi sau khi gửi, app đã ngừng chờ",
+  "参考图 Data URL 格式无效": "Data URL của ảnh tham chiếu sai định dạng",
+  "参考图 Data URL 编码无效": "Data URL của ảnh tham chiếu sai mã hóa",
+  "附加参考素材失败，已停止生成": "Không đính kèm được file tham chiếu nên đã dừng",
+  "附加参考图失败，已停止生成": "Không đính kèm được ảnh tham chiếu nên đã dừng",
+  "参考图读取失败，已停止生成": "Không đọc được ảnh tham chiếu nên đã dừng",
+  "参考图上传未确认，已停止生成": "Không xác nhận được ảnh tham chiếu đã tải lên nên đã dừng",
+  "任务已取消": "Tác vụ đã bị hủy",
+  "等待生成超时，未出现新的生成结果": "Chờ quá lâu mà Muse chưa có kết quả mới",
+  "无法确认参考视频时长，请提供带有效时长信息的 MP4/MOV/WebM/3GP 文件": "Không đọc được độ dài video tham chiếu. Hãy dùng file MP4/MOV/WebM/3GP có thông tin thời lượng.",
+  "已生成但未能取回文件": "Muse đã tạo xong nhưng app không tải được file về",
+  "云端 VM 连接超时 (Still sending)": "Kết nối tới máy ảo của Muse quá lâu (Still sending)",
+  "已手动解除视频冷却": "Đã gỡ tạm ngưng video",
+  "账号额度不足": "Tài khoản không đủ hạn mức",
+  "生成失败": "Tạo thất bại",
+  "✗ 创建任务失败": "✗ Không tạo được tác vụ",
+  "图片生成失败": "Tạo ảnh thất bại",
+  "未知错误": "Lỗi không xác định",
+  "未知": "Không rõ",
+  "请求参数有误 (HTTP 400)，请检查输入内容": "Dữ liệu gửi lên không đúng (HTTP 400). Hãy kiểm tra lại.",
+  "服务器拒绝了该请求 (HTTP 403)，请确认登录状态与访问权限": "Máy chủ từ chối yêu cầu (HTTP 403). Hãy kiểm tra đăng nhập và quyền truy cập.",
+  "接口不存在 (HTTP 404)，可能是版本不匹配，请刷新页面或更新服务端": "Không tìm thấy API (HTTP 404), có thể do lệch phiên bản. Hãy tải lại trang hoặc cập nhật máy chủ.",
+  "服务端不支持该请求方式 (HTTP 405)，请刷新页面或更新服务端": "Máy chủ không hỗ trợ kiểu yêu cầu này (HTTP 405). Hãy tải lại trang hoặc cập nhật máy chủ.",
+  "提交内容过大 (HTTP 413)，请减少本次提交的数据量后重试": "Dữ liệu gửi lên quá lớn (HTTP 413). Hãy giảm bớt rồi thử lại.",
+  "请求过于频繁 (HTTP 429)，请稍等片刻后重试": "Gửi yêu cầu quá nhanh (HTTP 429). Hãy đợi một lát rồi thử lại.",
+  "服务端内部错误 (HTTP 500)，请稍后重试或查看服务器日志": "Máy chủ gặp lỗi (HTTP 500). Hãy thử lại sau hoặc xem log máy chủ.",
+  "服务返回网关错误 (HTTP 502)，请稍后重试；持续失败请查看服务器日志": "Lỗi cổng kết nối (HTTP 502). Hãy thử lại sau; nếu vẫn lỗi thì xem log máy chủ.",
+  "服务暂时不可用 (HTTP 503)，可能正在重启或过载，请稍后重试": "Dịch vụ tạm thời không dùng được (HTTP 503), có thể đang khởi động lại hoặc quá tải. Hãy thử lại sau.",
+  "网关超时 (HTTP 504)，上游处理时间过长，请稍后重试或调整反代超时设置": "Hết thời gian chờ (HTTP 504) vì xử lý quá lâu. Hãy thử lại sau hoặc tăng thời gian chờ của proxy ngược.",
+  "请输入提示词": "Hãy nhập prompt",
+  "请先粘贴 Cookie": "Hãy dán cookie trước",
+  "已清除 API Key": "Đã xóa API Key",
+  "密钥无效，请检查粘贴的内容": "API Key không đúng. Hãy kiểm tra nội dung vừa dán.",
+  "无法验证密钥，请稍后重试": "Không kiểm tra được API Key. Hãy thử lại sau.",
+  "本页已登录，浏览器未能保存密钥": "Đã đăng nhập ở trang này nhưng trình duyệt không lưu được API Key",
+  "没有可复制的内容": "Không có gì để sao chép",
+  "复制失败，请手动选中复制": "Sao chép thất bại. Hãy tự bôi đen rồi sao chép.",
+  "参考素材最多 10 个": "Tối đa 10 file tham chiếu",
+  "参考素材合计不能超过 100 MB": "Tổng các file tham chiếu không được quá 100 MB",
+  "素材读取失败，请重新添加": "Không đọc được file. Hãy thêm lại.",
+  "文件不存在或已被删除": "File không tồn tại hoặc đã bị xóa",
+  "请先选择要删除的媒体文件": "Hãy chọn file cần xóa trước",
+  "画布保存失败，请检查浏览器的存储空间": "Không lưu được canvas. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.",
+  "浏览器不允许本地存储，画布不会被保存": "Trình duyệt chặn lưu dữ liệu nên canvas sẽ không được lưu",
+  "这里需要一张图片": "Chỗ này cần một ảnh",
+  "上游节点还没有内容，请先完成它": "Node phía trước chưa có nội dung. Hãy hoàn thành node đó trước.",
+  "页面已刷新，请重新生成": "Trang vừa được tải lại. Hãy tạo lại.",
+  "参考素材已被删除，请重新选择": "File tham chiếu đã bị xóa. Hãy chọn lại.",
+  "没有收到回复，请重试": "Muse không trả lời. Hãy thử lại.",
+  "任务记录已被删除，请重新生成": "Tác vụ này đã bị xóa. Hãy tạo lại.",
+  "不能连接到这个节点": "Không nối được vào node này",
+  "这两个节点已经连接": "Hai node này đã nối rồi",
+  "不能连成循环": "Không được nối thành vòng lặp",
+  "文本节点只能参考图片和文本": "Node văn bản chỉ nhận ảnh và văn bản",
+};
+/* 含变量的报错；放在前面的优先 */
+const I18N_VI_PATTERNS = ([
+  // 模型自己写的回复里能认出的地区限制：直接给出结论
+  ["模型未生成媒体，仅返回文本: .*(?:(?:国家|地区)[^。！？\\n]{0,28}(?:不支持|不提供|不可用|暂不支持|未开放|无法使用)|地区(?:受限|限制)|(?:not (?:supported|available)|unavailable) in (?:your |this )?(?:country|region)).*", "Muse từ chối: tính năng này không dùng được ở quốc gia hoặc khu vực của tài khoản."],
+  ["模型未生成媒体，仅返回文本: .*(?:(?:安全|内容)(?:检查|审核|审查|过滤|系统|机制|策略)[^。！？\\n]{0,24}(?:拦截|拦下|拦住|阻止|拒绝|未通过|没通过|没有通过)|(?:未通过|没通过|没有通过|触发)[^。！？\\n]{0,16}(?:安全|审核|审查)|safety (?:check|filter|system)).*", "Muse từ chối: bộ kiểm duyệt của Muse đã chặn yêu cầu này. Hãy đổi prompt hoặc ảnh tham chiếu rồi thử lại."],
+  ["模型未生成媒体，仅返回文本: .*(?:违反[^。！？\\n]{0,20}(?:政策|规定|规范|准则|条款)|(?:内容|请求)违规|violat\\w+[^.\\n]{0,40}(?:polic|guideline)).*", "Muse từ chối: nội dung vi phạm chính sách của Muse. Hãy đổi prompt hoặc ảnh tham chiếu rồi thử lại."],
+  ["模型未生成媒体，仅返回文本: (.*)", "Muse không tạo file mà chỉ trả lời: $1"],
+  ["账号视频/媒体额度已耗尽: (.*)", "Tài khoản đã hết lượt tạo ảnh/video: $1"],
+  ["视频周额度已耗尽（恢复时间未知）: (.*)", "Tài khoản đã hết lượt tạo video trong tuần, chưa rõ khi nào có lại: $1"],
+  ["Muse 媒体服务暂时不可用（上游过载/503），本次未生成媒体: (.*)", "Muse đang quá tải nên chưa tạo được: $1"],
+  ["单账号返回异常或触发风控拦截（已切换账号重试）: (.*)", "Tài khoản bị Muse chặn hoặc trả lời bất thường, app đã thử tài khoản khác: $1"],
+  ["模型宣称成品已生成但超过 (\\S+) 秒未出现媒体附件，终止等待并重试: (.*)", "Muse báo đã xong nhưng sau $1 giây vẫn không có file, app sẽ thử lại: $2"],
+  ["参考素材被 Muse 拒绝（(.*?)）: (.*)", "Muse từ chối file tham chiếu ($1): $2"],
+  ["额度受限: (.*)", "Bị giới hạn lượt dùng: $1"],
+  ["过载期间任务超时: (.*)", "Hết thời gian chờ khi Muse quá tải: $1"],
+  ["⏳ 视频(7天)?额度冷却至 (.*?)（24h已出 (\\d+) 条）: (.*)", "⏳ Tạm ngưng tạo video đến $2 vì hết lượt (24 giờ qua đã tạo $3): $4"],
+  ["⏳ 视频地区受限冷却至 (.*?)（24h已出 (\\d+) 条）: (.*)", "⏳ Tạm ngưng tạo video đến $1 do giới hạn khu vực (24 giờ qua đã tạo $2): $3"],
+  ["⏳ 视频(.*?)至 (.*?)（24h已出 (\\d+) 条）: (.*)", "⏳ Tạm ngưng tạo video đến $2 (24 giờ qua đã tạo $3): $4"],
+  ["无可用渠道：当前可用账号的视频额度均在冷却中，最早于 (.*) 自动恢复", "Hiện không có tài khoản nào tạo được video vì đều đang tạm ngưng. Sớm nhất $1 sẽ dùng lại được."],
+  ["当前可用账号的视频额度均在冷却中，最早(.*?)（(.*?)）可重试，实际额度以 Muse 为准", "Mọi tài khoản đều đang tạm ngưng tạo video. Sớm nhất có thể thử lại lúc $2; hạn mức thực tế do Muse quyết định."],
+  ["指定账号 (.+?) 不存在或已禁用", "Tài khoản $1 không tồn tại hoặc đã bị tắt"],
+  ["(\\S+) 不能与旧版单图字段同时使用", "Không dùng $1 cùng lúc với trường ảnh đơn kiểu cũ"],
+  ["参考素材最多 (\\S+) 个（当前 (\\S+) 个）", "Tối đa $1 file tham chiếu, hiện có $2"],
+  ["参考素材最多 (\\S+) 个", "Tối đa $1 file tham chiếu"],
+  ["参考素材总大小超过 (\\S+) MiB 限制", "Tổng dung lượng file tham chiếu vượt giới hạn $1 MiB"],
+  ["单个参考素材超过 (\\S+) MiB 限制", "Một file tham chiếu vượt giới hạn $1 MiB"],
+  ["(\\w+\\[\\S+\\]) 超过 (\\S+) MiB 限制", "$1 vượt giới hạn $2 MiB"],
+  ["(\\w+\\[\\S+\\]) 文件类型不受支持（(.*)）", "$1 thuộc loại file không hỗ trợ ($2)"],
+  ["(\\w+\\[\\S+\\]) 不是有效素材引用", "$1 không phải file tham chiếu hợp lệ"],
+  ["(\\w+) 必须是数组", "$1 phải là danh sách"],
+  ["\\w+\\[\\d+\\]: (.*)", "$1"],
+  ["参考文件类型不受支持（(.*?)）；支持图片.*", "Không hỗ trợ loại file này ($1). Hãy dùng ảnh, video (mp4/mov/webm/3gp), âm thanh (mp3/wav/m4a/ogg/flac/aac/opus) hoặc PDF/Word."],
+  ["第 (\\S+) 个参考素材读取失败，已停止生成", "Không đọc được file tham chiếu thứ $1 nên đã dừng"],
+  ["第 (\\S+) 个参考素材编码无效", "File tham chiếu thứ $1 sai mã hóa"],
+  ["参考素材上传未确认（(.*?)），已停止生成", "Không xác nhận được file tham chiếu đã tải lên ($1) nên đã dừng"],
+  ["参考视频时长 (\\S+) 秒，超过 (\\S+) 秒限制", "Video tham chiếu dài $1 giây, vượt giới hạn $2 giây"],
+  ["参考视频超过 (\\S+) MiB，自动压缩需要先在服务器安装 ffmpeg", "Video tham chiếu lớn hơn $1 MiB. Cần cài ffmpeg trên máy chủ để app tự nén."],
+  ["参考视频压缩后仍超过 (\\S+) MiB，请先缩短或压缩后再上传", "Video tham chiếu vẫn lớn hơn $1 MiB sau khi nén. Hãy cắt ngắn hoặc nén thêm rồi tải lên."],
+  ["下载远程参考图失败: (.*)", "Không tải được ảnh tham chiếu từ link: $1"],
+  ["读取本地参考图失败: (.*)", "Không đọc được ảnh tham chiếu trên máy chủ: $1"],
+  ["不支持的素材类型：(.*)", "Không hỗ trợ loại file này: $1"],
+  ["素材超过 (\\S+) MB：(.*)", "File lớn hơn $1 MB: $2"],
+  ["提示词里的 (.*) 没有对应的素材", "$1 trong prompt không có file tham chiếu tương ứng"],
+  ["未能取回生成结果: 解析失败 (.*)", "Không lấy được kết quả vì không đọc được dữ liệu: $1"],
+  ["未能取回生成结果: (.*)", "Không lấy được kết quả: $1"],
+  ["期望生成视频，但(?:提取|下载)成品类型为图片 \\((.*?)\\)，拒绝以图片冒充视频交付", "Cần video nhưng Muse trả về ảnh ($1) nên app không nhận"],
+  ["提示词没有发出去（(.*?) 仍在输入框里），终止等待并换号重试", "Prompt chưa gửi được ($1 vẫn còn trong ô chat), app sẽ đổi tài khoản và thử lại"],
+  ["Chromium 启动失败: (.*)", "Không mở được Chromium: $1"],
+  ["CDP (.*) 超时", "Trình duyệt phản hồi quá lâu (CDP $1)"],
+  ["One-Tap (\\S+) 返回 HTTP (.*)", "One-Tap $1 trả về HTTP $2"],
+  ["One-Tap 免密续签被拒 \\(HTTP (.*)\\)", "One-Tap từ chối gia hạn (HTTP $1)"],
+  ["One-Tap 免密续签不可用 \\((.*)\\)", "Không dùng được One-Tap để gia hạn ($1)"],
+  ["One-Tap (\\S+) 网络请求失败 \\((.*)\\)", "Lỗi mạng khi gọi One-Tap $1 ($2)"],
+  ["账号代理请求 One-Tap (\\S+) 失败 \\((.*)\\)；未回退直连", "Gọi One-Tap $1 qua proxy thất bại ($2); app không tự chuyển về mạng thường"],
+  ["账号代理请求失败 \\((.*)\\)；请检查代理连接或认证，未回退直连", "Kết nối qua proxy thất bại ($1). Hãy kiểm tra proxy hoặc thông tin đăng nhập; app không tự chuyển về mạng thường."],
+  ["经账号代理唤醒或确认 VM 失败 \\((.*)\\)；未回退直连", "Không mở được máy ảo của Muse qua proxy ($1); app không tự chuyển về mạng thường"],
+  ["/api/session HTTP 200 未返回 assigned 会话（status=(.*?)）；.*", "Muse chưa cấp không gian làm việc cho tài khoản (status=$1). App đã giữ cookie mới."],
+  ["/api/session 网络请求失败 \\((.*)\\)；请检查服务器网络/代理后重试", "Không kết nối được tới Muse ($1). Hãy kiểm tra mạng hoặc proxy rồi thử lại."],
+  ["/api/session HTTP (\\d+)：访问被拒绝.*", "Muse từ chối truy cập (HTTP $1). Hãy kiểm tra IP, khu vực và giới hạn truy cập của máy chủ. Lỗi này chưa có nghĩa là cookie hỏng."],
+  ["/api/session HTTP (\\d+)：上游请求未成功.*", "Muse chưa xử lý được yêu cầu (HTTP $1). Hãy thử lại sau và kiểm tra mạng máy chủ."],
+  ["缺少核心 cookie：(.*?)，该账号可能无法生成", "Thiếu cookie quan trọng: $1. Tài khoản này có thể không tạo được."],
+  ["(\\w+)；额度缓存未更新", "$1; chưa cập nhật được hạn mức"],
+  ["(.*)；额度读取失败[：:] ?(.*)", "$1; không đọc được hạn mức: $2"],
+  ["已安装版本 (.*)", "Phiên bản đã cài: $1"],
+  ["免密续签30天 · (.*)", "Đã gia hạn 30 ngày · $1"],
+  ["会话正常 \\(VM: (.*?)\\)", "Phiên bình thường (VM: $1)"],
+  ["会话有效 · 自动保活 \\(VM: (.*?)\\)", "Phiên còn hiệu lực · tự giữ đăng nhập (VM: $1)"],
+  ["测试未确认（保留账号状态）: (.*)", "Chưa kiểm tra được, giữ nguyên trạng thái: $1"],
+  ["保活认证失败: (.*)", "Gia hạn thất bại do phiên không hợp lệ: $1"],
+  ["保活未确认（保留账号状态）: (.*)", "Chưa xác nhận được gia hạn, giữ nguyên trạng thái: $1"],
+  ["服务返回了无法解析的响应 \\(HTTP (\\d+)\\)，.*", "Máy chủ trả về dữ liệu không đọc được (HTTP $1). Hãy thử lại sau hoặc xem log máy chủ."],
+  ["下载(?: GitHub )?更新包失败 \\(HTTP (.*)\\)", "Không tải được gói cập nhật (HTTP $1)"],
+  ["Git commit 失败: (.*)", "Git commit thất bại: $1"],
+  ["Git push 失败: (.*)", "Git push thất bại: $1"],
+  ["代理异常[:：] ?(.*)", "Proxy gặp lỗi: $1"],
+  ["任务异常[:：] ?(.*)", "Tác vụ gặp lỗi: $1"],
+  ["助手超时[:：] ?(.*)", "Muse trả lời quá lâu: $1"],
+  ["内部错误[:：] ?(.*)", "Lỗi nội bộ: $1"],
+  ["请求参数校验失败：(.*)", "Dữ liệu gửi lên không hợp lệ: $1"],
+  ["非法文件名[:：] ?(.*)", "Tên file không hợp lệ: $1"],
+  ["额度查询失败[:：] ?(.*)", "Không xem được hạn mức: $1"],
+  ["生成失败[:：] ?(.*)", "Tạo thất bại: $1"],
+  ["提交失败[:：] ?(.*)", "Gửi thất bại: $1"],
+  ["(?:读取|加载)失败[:：] ?(.*)", "Không tải được: $1"],
+  ["导入失败[:：] ?(.*)", "Nhập thất bại: $1"],
+  ["测试失败[:：] ?(.*)", "Kiểm tra thất bại: $1"],
+  ["保活(?:执行)?失败[:：] ?(.*)", "Gia hạn thất bại: $1"],
+  ["操作失败[:：] ?(.*)", "Thao tác thất bại: $1"],
+  ["改名失败[:：] ?(.*)", "Đổi tên thất bại: $1"],
+  ["(?:批量)?删除失败[:：] ?(.*)", "Xóa thất bại: $1"],
+  ["清空失败[:：] ?(.*)", "Không xóa hết được: $1"],
+  ["(?:在线)?更新失败[:：] ?(.*)", "Cập nhật thất bại: $1"],
+  ["解除冷却失败[:：] ?(.*)", "Không gỡ được tạm ngưng: $1"],
+  ["✗ (.*)", "✗ $1"],
+]).map(([re, rep]) => [new RegExp('^' + re + '$', 's'), rep]);
+
+/* ================= 界面文案的越南语翻译 =================
+ * 报错的译文在 i18n-vi.js。新增中文文案时在此补上越南语；
+ * tests/test_vietnamese_ui.py 会检查遗漏。缺少的文案会回退到英文。 */
+const I18N_VI_UI = {
+  /* 顶栏与导航 */
+  "muse2api · 账号池控制台": "muse2api · Quản lý tài khoản",
+  "Muse 网页额度 · 反代 API": "Hạn mức web Muse · API trung gian",
+  "打开 GitHub 开源仓库 (https://github.com/czg86389-hub/muse2api)": "Mở mã nguồn trên GitHub (https://github.com/czg86389-hub/muse2api)",
+  "GitHub 仓库": "GitHub",
+  "查看官方仓库最新版本状态与更新通知": "Xem phiên bản mới nhất và thông báo cập nhật",
+  "版本检测": "Kiểm tra phiên bản",
+  "服务": "Dịch vụ",
+  "账号": "Tài khoản",
+  "浏览器": "Trình duyệt",
+  "自动刷新": "Tự làm mới",
+  "粘贴 API Key": "Dán API Key",
+  "保存": "Lưu",
+  "主导航": "Menu chính",
+  "工作台": "Làm việc",
+  "生成与资产": "Tạo & lưu trữ",
+  "开发与集成": "Lập trình",
+  "账号池": "Tài khoản",
+  "获取 Cookie": "Lấy cookie",
+  "获取方式": "Cách lấy cookie",
+  "任务记录": "Tác vụ",
+  "媒体库": "Thư viện",
+  "创作画布": "Canvas",
+  "创作工作室": "Studio",
+  "接口测试": "Thử API",
+  "接入文档": "Hướng dẫn API",
+  "系统设置": "Cài đặt",
+  "正常": "OK",
+  "运行中": "Đang chạy",
+  "空闲": "Đang rảnh",
+  "待登录": "Cần đăng nhập",
+  "✓ 已登录": "✓ Đã đăng nhập",
+  "API Key 必填": "Cần API Key",
+  "已验证，仅本页有效。点击「保存」可记住密钥": "Đã xác nhận, chỉ dùng cho trang này. Bấm Lưu để ghi nhớ.",
+  "API Key 已保存到本机浏览器，下次打开自动带上": "Đã lưu API Key trong trình duyệt này, lần sau tự điền",
+  "🔑 请先在右上角填入 API Key 并点「保存」": "🔑 Hãy nhập API Key ở góc phải trên rồi bấm Lưu",
+  "关闭提示": "Đóng thông báo",
+  "关闭": "Đóng",
+  "取消": "Hủy",
+  "刷新": "Làm mới",
+  "加载中…": "Đang tải…",
+  "读取中…": "Đang tải…",
+  "检测中…": "Đang kiểm tra…",
+  "查询中…": "Đang xem…",
+  "复制": "Sao chép",
+  "已复制": "Đã sao chép",
+  "已复制到剪贴板": "Đã sao chép",
+  "显示": "Hiện",
+  "隐藏": "Ẩn",
+  "打开": "Mở",
+  "下载": "Tải xuống",
+  "删除": "Xóa",
+  "删": "Xóa",
+  "删除中…": "Đang xóa…",
+  "删除成功": "Đã xóa",
+  "已删除": "Đã xóa",
+  "清空": "Xóa hết",
+  "开": "Bật",
+  "关": "Tắt",
+  "是": "Có",
+  "从未": "Chưa dùng",
+  "、": ", ",
+  "）": ")",
+
+  /* 账号池 */
+  "管理 Muse 账号、Cookie、额度与运行状态。": "Quản lý tài khoản Muse, cookie, hạn mức và tình trạng hoạt động.",
+  "账号总数": "Tổng tài khoản",
+  "可用": "Dùng được",
+  "异常": "Lỗi",
+  "已禁用": "Đã tắt",
+  "已启用": "Đã bật",
+  "媒体文件": "File ảnh/video",
+  "添加账号": "Thêm tài khoản",
+  "支持批量": "Nhập được nhiều",
+  "账号标签（单条导入用）": "Tên tài khoản (khi nhập một)",
+  "例如 muse-main": "ví dụ: muse-main",
+  "Cookie 字符串": "Chuỗi cookie",
+  "hatch_sess=...; hatch_vml=...\n或批量：\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...": "hatch_sess=...; hatch_vml=...\nhoặc nhập nhiều:\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...",
+  "导入账号": "Nhập tài khoản",
+  "账号列表": "Danh sách tài khoản",
+  "● 自动保活轮转中 (30m)": "● Tự giữ đăng nhập (30 phút/lần)",
+  "⚡ 一键保活所有账号": "⚡ Giữ đăng nhập tất cả ngay",
+  "标签": "Tên",
+  "账号 ID": "ID",
+  "状态": "Trạng thái",
+  "有效期": "Thời hạn",
+  "额度": "Hạn mức",
+  "启用": "Bật",
+  "最后使用": "Dùng lần cuối",
+  "备注": "Ghi chú",
+  "操作": "Thao tác",
+  "更多操作": "Thao tác khác",
+  "点击启用": "Bấm để bật",
+  "点击禁用": "Bấm để tắt",
+  "● 可用": "● Dùng được",
+  "● 异常": "● Lỗi",
+  "○ 未检测": "○ Chưa kiểm tra",
+  "缺少核心 cookie，无法生成": "Thiếu cookie quan trọng nên không tạo được",
+  "缺核心": "Thiếu cookie",
+  "测试": "Kiểm tra",
+  "保活": "Gia hạn",
+  "静默刷新会话令牌与有效期": "Gia hạn phiên đăng nhập ở nền",
+  "禁用": "Tắt",
+  "改名": "Đổi tên",
+  "更新Cookie": "Cập nhật cookie",
+  "解除视频冷却": "Gỡ tạm ngưng video",
+  "已解除该账号的视频冷却": "Đã gỡ tạm ngưng video cho tài khoản này",
+  "近24小时滚动视频完成数": "Số video đã tạo trong 24 giờ qua",
+  "未查": "Chưa xem",
+  "还没查过。点「操作」里的「额度」实时查询": "Chưa xem lần nào. Bấm Hạn mức ở cột Thao tác để xem.",
+  "额度数据已超过 1 小时，需重新查询": "Số liệu đã cũ hơn 1 giờ, nên xem lại",
+  "未记录有效期": "Không có thông tin thời hạn",
+  "已过期": "Đã hết hạn",
+  "去重新登录": "Đăng nhập lại",
+  "还没有账号。去「获取 Cookie」页签按三步导入一个": "Chưa có tài khoản nào. Mở tab Lấy cookie và làm theo 3 bước để thêm.",
+  "正在真实打开 muse.ai 校验会话…": "Đang mở muse.ai để kiểm tra phiên đăng nhập…",
+  "正在为该账号执行会话静默续期…": "Đang gia hạn phiên cho tài khoản này…",
+  "✓ 账号保活成功，新到期时间已更新": "✓ Đã gia hạn, thời hạn mới đã cập nhật",
+  "会话充足且近期已保活": "Phiên còn dài và vừa được gia hạn",
+  "保活执行中…": "Đang gia hạn…",
+  "新的账号标签：": "Tên mới của tài khoản:",
+  "标签已更新": "Đã đổi tên",
+  "粘贴该账号最新的 Cookie 字符串：": "Dán chuỗi cookie mới nhất của tài khoản này:",
+  "免费计划": "Miễn phí",
+  "免費計劃": "Miễn phí",
+  "免费方案": "Miễn phí",
+  "免費方案": "Miễn phí",
+  "✓ 会话有效，可正常生成": "✓ Phiên còn hiệu lực, tạo được bình thường",
+  "的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，建议现在重新登录一次，避免生成时突然失败。": "còn dưới 12 giờ. Phiên muse.ai hết hạn sau khoảng 2 ngày và không tự kéo dài khi dùng. Hãy đăng nhập lại bây giờ để tránh lỗi giữa chừng.",
+
+  /* 账号代理 */
+  "账号代理": "Proxy của tài khoản",
+  "代理": "Proxy",
+  "代理地址": "Địa chỉ proxy",
+  "代理地址或完整链接": "Địa chỉ hoặc link proxy đầy đủ",
+  "可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。": "Dán thẳng link HTTP, SOCKS5 hoặc SOCKS5h có sẵn tên và mật khẩu rồi thử ngay, không cần lưu trước.",
+  "手动填写认证信息（可选）": "Tự nhập tên và mật khẩu (không bắt buộc)",
+  "测试连通性": "Thử kết nối",
+  "正在通过当前输入的代理检测出口与 Muse 会话…": "Đang thử proxy và phiên Muse…",
+  "http://proxy.example.com:8080 或 socks5://proxy.example.com:1080": "http://proxy.example.com:8080 hoặc socks5://proxy.example.com:1080",
+  "请先保存该账号的代理": "Hãy lưu proxy cho tài khoản này trước",
+  "请先保存该账号的 HTTP 代理": "Hãy lưu proxy HTTP cho tài khoản này trước",
+  "代理未测试": "Proxy chưa thử",
+  "代理已连通": "Proxy kết nối được",
+  "代理未通过": "Proxy không kết nối được",
+  "代理未确认": "Proxy chưa rõ kết quả",
+  "该账号的浏览器、会话检测与保活使用同一代理。代理失败会报告错误，不会自动直连。": "Trình duyệt, kiểm tra và gia hạn phiên của tài khoản này đều đi qua proxy. Nếu proxy hỏng, app báo lỗi chứ không tự chuyển về mạng thường.",
+  "连接方式": "Cách kết nối",
+  "默认网络": "Mạng mặc định",
+  "指定代理": "Dùng proxy",
+  "代理用户名（可选）": "Tên đăng nhập proxy (không bắt buộc)",
+  "代理密码": "Mật khẩu proxy",
+  "支持 HTTP 与 SOCKS5（socks5/socks5h）代理及用户名/密码认证。127.0.0.1 指部署服务器，不是你的电脑。": "Hỗ trợ proxy HTTP và SOCKS5 (socks5/socks5h), có hoặc không có mật khẩu. 127.0.0.1 là máy chủ đang chạy app, không phải máy của bạn.",
+  "密码不会回显。地址与用户名不变时，留空保留已保存密码；修改地址或用户名后请重新输入密码。": "Mật khẩu đã lưu không hiện lại. Để trống nếu giữ nguyên địa chỉ và tên; nếu đổi một trong hai, hãy nhập lại mật khẩu.",
+  "账号正在执行任务时，请稍后再修改代理。保存后，下次请求使用新设置。": "Không đổi được proxy khi tài khoản đang chạy tác vụ. Thay đổi có hiệu lực từ lần gọi sau.",
+  "测试已保存代理": "Thử proxy đã lưu",
+  "移除代理": "Bỏ proxy",
+  "代理已保存，下次请求生效": "Đã lưu proxy, có hiệu lực từ lần gọi sau",
+  "代理已移除，恢复默认网络": "Đã bỏ proxy, dùng lại mạng mặc định",
+  "请先保存代理设置，再重新打开此窗口测试": "Hãy lưu proxy rồi mở lại cửa sổ này để thử",
+  "代理连通：已确认": "Kết nối proxy: tốt",
+  "代理连通：未通过": "Kết nối proxy: thất bại",
+  "代理连通：未确认": "Kết nối proxy: chưa rõ",
+  "Muse 会话：已确认": "Phiên Muse: tốt",
+  "Muse 会话：未通过": "Phiên Muse: thất bại",
+  "Muse 会话：未确认": "Phiên Muse: chưa rõ",
+
+  /* 获取 Cookie */
+  "安装浏览器扩展、手动复制或使用本机脚本导入 muse.ai 登录态。": "Đưa đăng nhập muse.ai vào app bằng tiện ích trình duyệt, sao chép tay hoặc script.",
+  "● 推荐 · 零命令行 · 全平台": "● Nên dùng · Không cần gõ lệnh · Mọi máy",
+  "推荐 · 零命令行 · 全平台": "Nên dùng · Không cần gõ lệnh · Mọi máy",
+  "去「方式三」粘贴导入 →": "Sang Cách 3 để dán →",
+  "方式一：浏览器扩展": "Cách 1: Tiện ích trình duyệt",
+  "下载并解压扩展": "Tải và giải nén tiện ích",
+  "⬇ 下载 muse2api-extension.zip": "⬇ Tải muse2api-extension.zip",
+  "查看包含哪些文件": "Xem các file bên trong",
+  "（扩展目录为空，请检查部署）": "(Thư mục tiện ích trống, hãy kiểm tra lại bản cài)",
+  "在浏览器里加载扩展": "Thêm tiện ích vào trình duyệt",
+  "以 Chrome 为例（Edge / Brave / 360 极速 等 Chromium 内核浏览器步骤类似）：": "Ví dụ với Chrome (Edge, Brave và các trình duyệt Chromium khác làm tương tự):",
+  "登录 muse.ai，然后点扩展图标导入": "Đăng nhập muse.ai rồi bấm biểu tượng tiện ích để nhập",
+  "BASE URL（填进扩展）": "BASE URL (điền vào tiện ích)",
+  "API Key（填进扩展）": "API Key (điền vào tiện ích)",
+  "方式二：手动复制": "Cách 2: Sao chép tay",
+  "零安装 · 兜底": "Không cần cài · Dự phòng",
+  "方式三：粘贴导入 / 本机脚本": "Cách 3: Dán vào / dùng script",
+  "进阶": "Nâng cao",
+  "已经拿到 cookie 串的话，直接粘在这里导入（方式二手动复制的串也粘这里）。": "Nếu đã có chuỗi cookie, dán vào đây để nhập (chuỗi chép tay ở Cách 2 cũng dán ở đây).",
+  "账号标签": "Tên tài khoản",
+  "例如 acc-01": "ví dụ: acc-01",
+  "① 下载脚本": "① Tải script",
+  "查看源码": "Xem mã nguồn",
+  "② 运行（地址和密钥已帮你填好）": "② Chạy lệnh (đã điền sẵn địa chỉ và key)",
+  "正在生成命令…": "Đang tạo lệnh…",
+  "（先在右上角填入 API Key，这里会生成完整命令）": "(Nhập API Key ở góc phải trên, lệnh đầy đủ sẽ hiện ở đây)",
+  "③ 在弹出的浏览器窗口里登录 muse.ai → 脚本自动抓取并上传 → 自动关窗。": "③ Đăng nhập muse.ai trong cửa sổ vừa mở. Script tự lấy cookie, gửi lên rồi đóng cửa sổ.",
+  "Cookie 有效期说明": "Thời hạn của cookie",
+  "实测": "Đo thực tế",
+  "实测 muse.ai 各条 cookie 的有效期（不同账号可能略有差异）：": "Thời hạn đo được của từng cookie muse.ai (mỗi tài khoản có thể hơi khác):",
+  "实测有效期": "Thời hạn đo được",
+  "作用": "Công dụng",
+  "约 30 天": "khoảng 30 ngày",
+  "约 1 年": "khoảng 1 năm",
+  "约 2 天": "khoảng 2 ngày",
+  "主会话，决定能不能登录": "Phiên chính, quyết định có đăng nhập được không",
+  "网关令牌": "Token cổng kết nối",
+  "可选的网关路由缓存（不是登录必要项）": "Bộ nhớ đệm định tuyến (không bắt buộc để đăng nhập)",
+  "设备标识（匿名访客也有，不是登录凭证）": "Mã thiết bị (khách chưa đăng nhập cũng có, không phải thông tin đăng nhập)",
+  "可选设备标识（匿名访客也有，不是登录凭证）": "Mã thiết bị, không bắt buộc (khách chưa đăng nhập cũng có, không phải thông tin đăng nhập)",
+
+  /* 创作工作室与画布 */
+  "用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。": "Tạo ảnh và video từ prompt và file tham chiếu. Kết quả dùng lại được cho lần tạo sau.",
+  "还没有可用的 Muse 账号，暂时无法生成。": "Chưa có tài khoản Muse nào dùng được nên chưa tạo được.",
+  "生成类型": "Loại cần tạo",
+  "描述你想要的画面": "Mô tả hình ảnh bạn muốn",
+  "参考素材": "File tham chiếu",
+  "上传文件": "Tải file lên",
+  "从媒体库选择": "Chọn từ thư viện",
+  "参考视频用途": "Dùng video tham chiếu để",
+  "按提示词理解": "Làm theo prompt",
+  "修改参考视频": "Sửa video tham chiếu",
+  "接着参考视频往下拍": "Quay tiếp từ video tham chiếu",
+  "生成图片": "Tạo ảnh",
+  "生成视频": "Tạo video",
+  "生成文本": "Tạo văn bản",
+  "生成中": "Đang tạo",
+  "生成中…": "Đang tạo…",
+  "正在提交…": "Đang gửi…",
+  "正在压缩视频并提交…": "Đang nén video và gửi…",
+  "还没有作品，写一段提示词开始创作": "Chưa có gì ở đây. Viết prompt để tạo ảnh hoặc video đầu tiên.",
+  "可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。": "Kéo thả hoặc dán ảnh, video, âm thanh. Mỗi file tối đa 40 MB; video tối đa 120 giây, trên 40 MB sẽ tự nén (tối đa 150 MB).",
+  "只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。": "Nếu chỉ có một ảnh, ảnh đó là khung hình đầu của video. Bấm vào ảnh để chèn thẻ và dùng làm tham chiếu nội dung.",
+  "点击素材，把它的标记插入提示词。": "Bấm vào file để chèn thẻ của nó vào prompt.",
+  "保留参考图中的文字和 Logo": "Giữ chữ và logo trong ảnh tham chiếu",
+  "关闭后会清除参考图里的文字、水印和 Logo。": "Khi tắt, chữ, watermark và logo trong ảnh tham chiếu sẽ bị xóa.",
+  "保留文字和 Logo": "Giữ chữ và logo",
+  "移除素材": "Bỏ file này",
+  "用作参考素材": "Dùng làm tham chiếu",
+  "再次使用提示词": "Dùng lại prompt",
+  "已加入参考素材": "Đã thêm vào file tham chiếu",
+  "已提交，可以继续创作下一个": "Đã gửi. Bạn có thể tạo tiếp.",
+  "播放视频": "Phát video",
+  "关闭预览": "Đóng xem trước",
+  "用节点搭建你的创作流程": "Dựng quy trình sáng tạo bằng các node",
+  "右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。": "Bấm chuột phải vào chỗ trống để thêm node, rồi kéo dây từ chấm bên phải node để chuyển kết quả sang bước sau.",
+  "添加内容": "Thêm nội dung",
+  "添加节点": "Thêm node",
+  "清空画布": "Xóa hết canvas",
+  "画布已清空，可以撤销": "Đã xóa hết canvas, có thể hoàn tác",
+  "小地图": "Bản đồ thu nhỏ",
+  "画布视图": "Khung nhìn canvas",
+  "撤销": "Hoàn tác",
+  "重做": "Làm lại",
+  "缩小": "Thu nhỏ",
+  "放大": "Phóng to",
+  "恢复 100%": "Về 100%",
+  "显示全部节点": "Xem tất cả node",
+  "素材": "Tham chiếu",
+  "文本": "Văn bản",
+  "视频": "Video",
+  "图片": "Ảnh",
+  "故事短片": "Phim ngắn",
+  "商品广告": "Quảng cáo sản phẩm",
+  "角色多视角": "Nhân vật nhiều góc",
+  "九宫格分镜": "Storyboard 9 khung",
+  "写一个 15 秒短片的画面描述：一位守塔人在暴风雨夜点亮灯塔。只写一个镜头，包含主体、动作、光线和镜头运动。": "Viết mô tả hình ảnh cho clip 15 giây: người gác hải đăng thắp đèn trong đêm bão. Chỉ viết một cảnh quay, gồm nhân vật, hành động, ánh sáng và chuyển động máy quay.",
+  "根据下面的描述，生成这个镜头的电影感画面。": "Tạo hình ảnh đậm chất điện ảnh cho cảnh quay được mô tả dưới đây.",
+  "让 @Image1 动起来：海浪拍打礁石，灯光缓缓扫过，镜头慢慢推近。": "Làm @Image1 chuyển động: sóng vỗ vào đá, ánh đèn quét chậm qua, máy quay từ từ tiến lại gần.",
+  "把 @Image1 里的商品放在干净的石质台面上，柔和侧光，浅景深，商业产品摄影。": "Đặt sản phẩm trong @Image1 lên mặt đá sạch, ánh sáng bên dịu, xóa phông nhẹ, kiểu ảnh quảng cáo sản phẩm.",
+  "以 @Image1 为主体，镜头环绕商品缓慢移动，光线从左到右扫过，背景保持简洁。": "Lấy @Image1 làm chủ thể, máy quay chậm rãi vòng quanh sản phẩm, ánh sáng quét từ trái sang phải, nền giữ đơn giản.",
+  "参考 @Image1，生成角色设定图：正面、四分之三侧面、侧面、背面四个全身视角，服装和五官保持一致，纯灰背景。": "Dựa vào @Image1, tạo bảng thiết kế nhân vật với bốn góc toàn thân: chính diện, nghiêng 3/4, nghiêng hẳn và sau lưng. Giữ nguyên trang phục và khuôn mặt, nền xám trơn.",
+  "参考 @Image1，生成 3×3 九宫格分镜：同一场景的九个不同景别和机位，人物、服装和光线保持一致。": "Dựa vào @Image1, tạo storyboard 3×3: chín cỡ cảnh và góc máy khác nhau của cùng một bối cảnh, giữ nguyên nhân vật, trang phục và ánh sáng.",
+  "只输出最终内容，不要解释。": "Chỉ đưa ra nội dung cuối cùng, không giải thích.",
+  "文本内容": "Nội dung văn bản",
+  "直接输入，或在下方让 Muse 来写": "Nhập vào đây, hoặc nhờ Muse viết ở bên dưới",
+  "上传图片": "Tải ảnh lên",
+  "上一个版本": "Phiên bản trước",
+  "下一个版本": "Phiên bản sau",
+  "创建副本": "Nhân bản",
+  "删除节点": "Xóa node",
+  "添加参考": "Thêm tham chiếu",
+  "用它继续创作": "Tạo tiếp từ node này",
+  "断开连接": "Bỏ dây nối",
+  "想让 Muse 写什么？": "Bạn muốn Muse viết gì?",
+  "描述镜头里发生的事；点击素材可插入标记": "Mô tả điều diễn ra trong cảnh quay. Bấm vào file để chèn thẻ.",
+  "描述你想要的画面；点击素材可插入标记": "Mô tả hình ảnh bạn muốn. Bấm vào file để chèn thẻ.",
+  "秒": "giây",
+
+  /* 任务记录 */
+  "查看图片与视频生成任务的执行状态、耗时与结果。": "Xem trạng thái, thời gian và kết quả của các tác vụ tạo ảnh và video.",
+  "生成任务记录": "Lịch sử tạo",
+  "生视频是异步任务，状态会从 queued → processing → succeeded / failed。": "Video được tạo ở nền, trạng thái đi từ Đang chờ → Đang chạy → Đã xong / Thất bại.",
+  "总任务数": "Tổng tác vụ",
+  "已完成": "Đã xong",
+  "处理中": "Đang chạy",
+  "排队中": "Đang chờ",
+  "失败": "Thất bại",
+  "搜索任务 ID、提示词…": "Tìm theo ID hoặc prompt…",
+  "按状态筛选": "Lọc theo trạng thái",
+  "按类型筛选": "Lọc theo loại",
+  "开始日期": "Từ ngày",
+  "结束日期": "Đến ngày",
+  "状态：全部": "Trạng thái: Tất cả",
+  "类型：全部": "Loại: Tất cả",
+  "重置": "Đặt lại",
+  "清空全部": "Xóa tất cả",
+  "任务 ID": "ID tác vụ",
+  "类型": "Loại",
+  "提示词": "Prompt",
+  "耗时": "Thời gian",
+  "创建时间": "Tạo lúc",
+  "结果 / 错误": "Kết quả / Lỗi",
+  "没有符合筛选条件的任务": "Không có tác vụ nào khớp bộ lọc",
+  "暂无任务记录": "Chưa có tác vụ nào",
+  "查看结果 ↗": "Xem kết quả ↗",
+  "查看结果": "Xem kết quả",
+  "确定清空全部任务记录？（已生成的媒体文件不会被删除）": "Xóa toàn bộ lịch sử tác vụ? (File đã tạo không bị xóa)",
+  "每页条数": "Số dòng mỗi trang",
+  "每页数量": "Số file mỗi trang",
+  "上一页": "Trang trước",
+  "下一页": "Trang sau",
+  "10 条/页": "10 / trang",
+  "20 条/页": "20 / trang",
+  "50 条/页": "50 / trang",
+  "12 个/页": "12 / trang",
+  "24 个/页": "24 / trang",
+  "48 个/页": "48 / trang",
+  "排队": "Chờ",
+  "生成": "Tạo",
+  "总计": "Tổng",
+
+  /* 媒体库 */
+  "所有已生成并落盘的图片 / 视频，可直接预览、下载或复制链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể xem trước, tải xuống hoặc sao chép link để dùng ở nơi khác.",
+  "所有已生成并落盘的图片 / 视频，可直接下载或把链接给下游项目使用。": "Mọi ảnh và video đã tạo. Có thể tải xuống hoặc lấy link để dùng ở nơi khác.",
+  "全部": "Tất cả",
+  "该分类下暂无媒体文件": "Chưa có file nào thuộc loại này",
+  "还没有生成任何媒体文件": "Chưa tạo ảnh hay video nào",
+  "全选": "Chọn tất cả",
+  "取消全选": "Bỏ chọn tất cả",
+  "删除选中": "Xóa mục đã chọn",
+  "删除选中 (": "Xóa mục đã chọn (",
+  "勾选以批量操作": "Chọn để thao tác nhiều file",
+
+  /* 接口测试 */
+  "在线生图测试": "Thử tạo ảnh",
+  "真实调用 muse.ai 生成，图片约 10–30 秒返回。": "Gọi muse.ai thật, ảnh có sau khoảng 10–30 giây.",
+  "比例": "Tỷ lệ",
+  "开始生成图片": "Tạo ảnh",
+  "在线生视频测试": "Thử tạo video",
+  "异步任务，一般 60–120 秒完成，页面会自动轮询进度。": "Chạy ở nền, thường xong sau 60–120 giây, trang tự cập nhật tiến độ.",
+  "时长(秒)": "Thời lượng (giây)",
+  "开始生成视频": "Tạo video",
+  "一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景": "Chú chó Shiba đội mũ phi hành gia, phong cách cyberpunk, nền đèn neon",
+  "一只橙色小猫在草地上慢慢走动，阳光明媚": "Chú mèo con màu cam đi chậm trên bãi cỏ, trời nắng đẹp",
+  "正在提交图片任务，生成期间会持续查询状态…": "Đang gửi tác vụ ảnh, trạng thái sẽ tự cập nhật…",
+  "正在创建视频任务…": "Đang tạo tác vụ video…",
+  "✓ 生成成功": "✓ Tạo thành công",
+
+  /* 系统设置 */
+  "管理 API 接入地址、访问密钥与任务排队超时配置。": "Địa chỉ API, API Key và thời gian chờ của tác vụ.",
+  "接入信息": "Thông tin kết nối",
+  "下游项目填这两个值": "Dự án khác chỉ cần hai giá trị này",
+  "把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。": "Điền hai mục dưới đây vào dự án của bạn là gọi được. BASE URL là phần đầu của địa chỉ API.",
+  "BASE URL（接口地址）": "BASE URL (địa chỉ API)",
+  "API Key（访问密钥）": "API Key (khóa truy cập)",
+  "重新生成": "Tạo key mới",
+  "重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。": "Tạo API Key mới?\n\nKey cũ hết hiệu lực ngay. Các dự án đang dùng phải đổi sang key mới, nếu không sẽ báo lỗi 401.",
+  "已生成新 Key 并立即生效，本页已自动更新": "Đã tạo key mới và dùng được ngay, trang này đã tự cập nhật",
+  "排队与生成时限": "Thời gian chờ và thời gian tạo",
+  "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Lúc xếp hàng không tính vào thời gian tạo. App chỉ bắt đầu tính khi tác vụ đã có tài khoản; thời gian chờ tài khoản khi thử lại cũng không tính.",
+  "独立排队时限（秒，0 为不限）": "Thời gian xếp hàng tối đa (giây, 0 là không giới hạn)",
+  "保存排队设置": "Lưu thời gian chờ",
+  "排队设置已保存": "Đã lưu thời gian chờ",
+
+  /* 版本与更新 */
+  "检测到 muse2api 官方仓库发布了新版本更新！": "muse2api có phiên bản mới!",
+  "新版本": "Phiên bản mới",
+  "官方仓库已有新功能或性能优化提交，点击右侧按钮即可一键在线升级（自动保留本地 .env 密钥与账号池数据）。": "Đã có tính năng mới hoặc cải tiến. Bấm nút bên phải để cập nhật (key trong .env và dữ liệu tài khoản được giữ nguyên).",
+  "⚡ 一键在线升级并重启": "⚡ Cập nhật và khởi động lại",
+  "⚡ 一键从 GitHub 在线更新并重启": "⚡ Cập nhật từ GitHub và khởi động lại",
+  "查看更新内容": "Xem thay đổi",
+  "暂不提醒": "Để sau",
+  "仓库版本检测与更新": "Phiên bản và cập nhật",
+  "🔍 立即重新检测更新": "🔍 Kiểm tra bản mới",
+  "查看 GitHub 完整提交记录 ↗": "Xem toàn bộ thay đổi trên GitHub ↗",
+  "旧版": "bản cũ",
+  "最新": "mới nhất",
+  "最新仓库提交：": "Commit mới nhất: ",
+  "性能优化与功能更新": "Cải tiến hiệu năng và tính năng",
+  "· 点击右侧「⚡ 一键在线升级并重启」即可自动拉取更新（保留本地配置与账号数据）。": "· Bấm nút cập nhật bên phải để tải bản mới (giữ nguyên cài đặt và dữ liệu tài khoản).",
+  "点击顶部一键升级": "bấm nút cập nhật ở đầu trang",
+  "同版本，提交不同": "Cùng phiên bản, khác commit",
+  "有更新": "Có bản mới",
+  "已是最新": "Mới nhất",
+  "版本状态待确认": "Chưa rõ phiên bản",
+  "请从配置的仓库分支重建并切换镜像。": "Hãy build lại và đổi image để cập nhật.",
+  "当前已部署版本：": "Đang chạy phiên bản: ",
+  "（Commit:": "(commit:",
+  "） · GitHub 官方仓库最新：": ") · Mới nhất trên GitHub: ",
+  "） · 更新来源：": ") · Nguồn cập nhật: ",
+  "更新来源：": "Nguồn cập nhật: ",
+  "远端版本：": "Phiên bản trên GitHub: ",
+  "此实例通过镜像部署，更新需从上述分支构建并切换容器。": "Bản này chạy bằng image. Muốn cập nhật, hãy build từ nhánh trên rồi đổi container.",
+  "📜 官方仓库最近提交动态：": "📜 Các thay đổi gần đây:",
+  "暂无提交记录": "Chưa có thay đổi nào",
+  "🔔 检测到新版本更新！": "🔔 Có phiên bản mới!",
+  "✓ 当前已是官方仓库最新版本": "✓ Bạn đang dùng phiên bản mới nhất",
+  "待鉴权": "Chờ API Key",
+  "确定立即从 GitHub 官方仓库 (czg86389-hub/muse2api) 拉取最新代码并自动重启服务吗？\n\n（注：本地 .env 密钥、账号池 Cookie 和已生成的媒体文件均会自动保留，不受任何影响）": "Tải mã mới nhất từ GitHub (czg86389-hub/muse2api) và khởi động lại dịch vụ?\n\n(Key trong .env, cookie tài khoản và file đã tạo đều được giữ nguyên)",
+  "正在在线更新…": "Đang cập nhật…",
+  "更新完成": "Đã cập nhật xong",
+
+  /* 接入文档 */
+  "接入说明": "Hướng dẫn kết nối",
+  "1. 可用模型": "1. Các model",
+  "模型 ID": "ID model",
+  "用途": "Dùng để",
+  "接口": "API",
+  "文本 / 代码对话（支持流式）": "Chat văn bản / code (hỗ trợ streaming)",
+  "文生图 / 图像编辑": "Tạo ảnh từ chữ / sửa ảnh",
+  "文生视频 / 图生视频": "Tạo video từ chữ / từ ảnh",
+  "2. 对话 / 写代码": "2. Chat / viết code",
+  "# 非流式": "# Không streaming",
+  "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"写一个 Python 快排\"}]}'": "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"Viết quicksort bằng Python\"}]}'",
+  "# 流式：加 \"stream\":true，返回标准 SSE（data: {...} / data: [DONE]）": "# Streaming: thêm \"stream\":true để nhận SSE chuẩn (data: {...} / data: [DONE])",
+  "3. 生图（curl）": "3. Tạo ảnh (curl)",
+  "'{\"prompt\":\"一只戴宇航头盔的柴犬\",\"size\":\"1:1\",\"response_format\":\"url\"}'": "'{\"prompt\":\"Chú chó Shiba đội mũ phi hành gia\",\"size\":\"1:1\",\"response_format\":\"url\"}'",
+  "# 返回": "# Kết quả trả về",
+  "\"一只戴宇航头盔的柴犬\"": "\"Chú chó Shiba đội mũ phi hành gia\"",
+  "# url 是完整绝对地址，可直接给下游渲染 / 下载；/v1/media/* 无需鉴权。": "# url là địa chỉ đầy đủ, dùng thẳng để hiển thị hoặc tải; /v1/media/* không cần API Key.",
+  "# 想要 base64 就传 \"response_format\":\"b64_json\"。": "# Muốn nhận base64 thì gửi \"response_format\":\"b64_json\".",
+  "4. 生视频（curl，异步）": "4. Tạo video (curl, chạy ở nền)",
+  "# ① 创建任务": "# ① Tạo tác vụ",
+  "'{\"prompt\":\"一只小猫在草地上走动\",\"duration\":5,\"size\":\"16:9\"}'": "'{\"prompt\":\"Chú mèo con đi trên bãi cỏ\",\"duration\":5,\"size\":\"16:9\"}'",
+  "# ② 轮询结果": "# ② Hỏi kết quả",
+  "5. Python（openai SDK 兼容）": "5. Python (dùng được openai SDK)",
+  "# 生图": "# Tạo ảnh",
+  "# 生视频（走原生接口，因为是异步任务）": "# Tạo video (gọi API riêng vì chạy ở nền)",
+  "\"小猫走动\"": "\"Chú mèo con đi dạo\"",
+  "6. 管理接口": "6. API quản lý",
+  "方法": "Phương thức",
+  "路径": "Đường dẫn",
+  "说明": "Mô tả",
+  "服务总览 + 账号池 + 最近任务": "Tổng quan dịch vụ, tài khoản và tác vụ gần đây",
+  "添加账号（单条 / batch 批量文本）": "Thêm tài khoản (một hoặc nhiều qua batch)",
+  "改标签 / 启用禁用": "Đổi tên / bật tắt",
+  "删除账号": "Xóa tài khoản",
+  "真实校验会话有效性（顺带刷新额度）": "Kiểm tra phiên thật (và cập nhật hạn mức)",
+  "实时读取该账号剩余额度": "Xem hạn mức còn lại của tài khoản",
+  "更新该账号 cookie": "Cập nhật cookie của tài khoản",
+  "媒体库列表": "Danh sách file trong thư viện",
+  "批量删除媒体文件": "Xóa nhiều file",
+  "7. 鉴权": "7. Xác thực",
+  "8. 接入各类客户端 / 智能体": "8. Kết nối app và agent",
+  "凡是支持「自定义 OpenAI 兼容端点」的客户端，都只填三个值就能用：": "App nào cho đặt địa chỉ API tương thích OpenAI thì chỉ cần điền ba giá trị:",
+  "配置项": "Mục",
+  "填什么": "Giá trị",
+  "Base URL / API 地址": "Base URL / địa chỉ API",
+  "http://<你的服务器IP或域名>:18610/v1": "http://<IP hoặc tên miền máy chủ>:18610/v1",
+  "m2a_...（本页顶部「接入信息」里那个）": "m2a_... (lấy ở mục Thông tin kết nối trong Cài đặt)",
+  "模型名": "Tên model",
+  "按客户端类型看能不能用": "Loại app nào dùng được",
+  "客户端类型": "Loại app",
+  "依赖能力": "Cần API",
+  "对话 / 聊天类（桌面端、Web UI、浏览器插件）": "App chat (máy tính, web, tiện ích trình duyệt)",
+  "✅ 可用": "✅ Dùng được",
+  "⚠️ 不可用": "⚠️ Không dùng được",
+  "流式输出（打字机效果）": "Hiện chữ dần (streaming)",
+  "stream:true（标准 SSE）": "stream:true (SSE chuẩn)",
+  "代码补全 / 内联补全插件": "Tiện ích gợi ý code",
+  "翻译 / 总结 / 解释类工具": "Công cụ dịch, tóm tắt, giải thích",
+  "画图类客户端": "App tạo ảnh",
+  "视频生成客户端": "App tạo video",
+  "POST /v1/videos（异步轮询）": "POST /v1/videos (chạy ở nền, hỏi kết quả)",
+  "需要「工具调用」的自主 Agent 模式": "Agent tự động cần gọi công cụ (tool calling)",
+  "开源仓库：": "Mã nguồn: ",
+  "缺少 Authorization: Bearer <key>": "Thiếu Authorization: Bearer <key>",
+  "任务总等待时限已到，停止重试": "Đã hết tổng thời gian chờ, ngừng thử lại",
+  "找不到设置入口（Settings／設定／设置）": "Không tìm thấy mục cài đặt của Muse (Settings)",
+};
+/* 含富文本的块（须保留原有子元素的 id/class/属性） */
+const I18N_VI_HTML = {
+  "extension-upgrade-notice": "<b>Quan trọng: hãy tự nâng cấp tiện ích trình duyệt lên 1.0.3</b><br>Cập nhật dịch vụ không tự cập nhật tiện ích đã cài. Hãy tải bản mới, chép đè vào thư mục cũ rồi bấm Tải lại ở <code>chrome://extensions</code> hoặc <code>edge://extensions</code>. Mỗi hồ sơ trình duyệt phải làm riêng.<br><a href=\"/admin/extension\">Tải tiện ích 1.0.3</a>; nếu dùng userscript, hãy nâng lên 1.1.2.",
+  "repo-status-desc": "Đang so sánh với phiên bản mới nhất trên GitHub… (khi cập nhật, key trong <code>.env</code> và dữ liệu trong <code>data/</code> được giữ nguyên)",
+  "auth-banner": "\n      <b>Hãy nhập API Key để trang tải được dữ liệu</b><br>\n      <span style=\"color:var(--muted)\">\n        API Key là mật khẩu riêng của app này, để người khác không dùng ké hạn mức Muse của bạn.\n        Đây <b style=\"color:var(--text)\">không phải</b> mật khẩu Muse mà là chuỗi ngẫu nhiên tạo ra khi cài app.<br>\n        Dán vào là app tự kiểm tra và dùng cho trang này. Bấm Lưu hoặc Enter để trình duyệt ghi nhớ.\n      </span>\n    ",
+  "model-names-hint": "\n        Tên model: <code>muse-spark</code> (chat/code), <code>muse-image</code> (ảnh), <code>muse-video</code> (video).\n        Xem ví dụ đầy đủ ở tab Hướng dẫn API.\n      ",
+  "add-account-hint": "\n        Sao chép chuỗi cookie của <b>muse.ai</b> từ trình duyệt rồi dán vào đây. Cookie bắt buộc:\n        <code>hatch_sess</code>. <code>hatch_vml</code> không bắt buộc, thiếu vẫn nhập được.\n        Khi nhập nhiều, mỗi dòng một tài khoản theo dạng <code>tên | chuỗi cookie</code> (có thể bỏ tên).\n      ",
+  "keepalive-hint": "App <b>tự gia hạn phiên ở nền mỗi 15 phút (máy ảo Muse 48 giờ và One-Tap 30/90 ngày)</b> và <b>chia đều việc cho các tài khoản</b>. Nút Kiểm tra sẽ mở muse.ai thật để xác nhận phiên.",
+  "ext-why-hint": "\n        Tiện ích nhỏ này chuyển <b>đăng nhập muse.ai có sẵn trên máy bạn</b> vào app.\n        Không cần Python, không cần gõ lệnh.<br>\n        <b>Vì sao phải dùng tiện ích</b>: cookie phiên của muse.ai được đánh dấu\n        <code>httpOnly</code> nên mã trong trang (gõ <code>document.cookie</code> ở F12,\n        bookmarklet) không đọc được. Chỉ API <code>cookies</code> của tiện ích trình duyệt mới đọc được.\n      ",
+  "ext-unzip-hint": "\n            Giải nén vào thư mục bạn sẽ không xóa, ví dụ <code>D:\\muse2api-extension</code>.\n          ",
+  "ext-load-steps": "\n            <li>Gõ <code>chrome://extensions</code> vào thanh địa chỉ rồi Enter</li>\n            <li>Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode) ở góc phải trên</li>\n            <li>Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked) ở góc trái trên</li>\n            <li>Chọn <b>thư mục</b> vừa giải nén ở bước 1 (không chọn file lẻ bên trong)</li>\n          ",
+  "ext-login-hint": "\n            Mở <code>https://muse.ai/</code> trong trình duyệt của bạn và đăng nhập\n            (đến khi thấy màn hình chat), rồi bấm biểu tượng tiện ích trên thanh công cụ,\n            điền hai mục dưới đây và bấm nút đọc và nhập cookie.\n          ",
+  "manual-copy-hint": "\n        Nếu không muốn cài tiện ích, bạn có thể chép tay chuỗi cookie. Hãy lấy ở\n        <b>request headers trong tab Network</b>, không phải Console: dòng\n        <code>cookie:</code> ở đó <b>có đủ các cookie httpOnly</b> mà Console không đọc được.\n      ",
+  "manual-copy-steps": "\n        <li>Mở và đăng nhập <code>https://muse.ai/</code>, dừng ở màn hình chat</li>\n        <li>Nhấn <kbd>F12</kbd> để mở công cụ nhà phát triển, chọn tab <b>Network</b></li>\n        <li>Nhấn <kbd>F5</kbd> tải lại trang để danh sách yêu cầu hiện ra</li>\n        <li>Bấm vào <b>một yêu cầu muse.ai bất kỳ</b> (cái đầu tiên cũng được)</li>\n        <li>Bên phải, mở <b>Headers</b> → kéo xuống <b>Request Headers</b></li>\n        <li>Tìm dòng bắt đầu bằng <code>cookie:</code> và <b>chép toàn bộ phần sau dấu hai chấm</b>\n            (từ <code>hatch_sess=</code> đến hết dòng)</li>\n        <li>Dán vào ô ở Cách 3 rồi bấm nhập</li>\n      ",
+  "manual-copy-warn": "\n        Lưu ý: lấy dòng <code>cookie:</code> trong <b>request headers</b>, không phải response headers.\n        Dòng <code>set-cookie</code> ở response headers chỉ có một phần nên sẽ bị thiếu.\n      ",
+  "cli-script-hint": "\n        Nếu quen dùng dòng lệnh, hoặc muốn đăng nhập bằng trình duyệt riêng (không đụng trình duyệt hằng ngày), bạn có thể dùng script này.\n        Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.\n      ",
+  "vml-role": "Token không gian làm việc, <b>không bắt buộc khi nhập</b>",
+  "lifetime-hint": "Phiên còn hiệu lực hay không là do Muse quyết định. hatch_vml không bắt buộc, có thể thiếu hoặc được cấp lại; thiếu hay hết hạn nó chưa có nghĩa là tài khoản hỏng. Sau khi nhập, hãy bấm Kiểm tra. Chỉ khi gặp HTTP 401 mới cần đăng nhập và nhập lại.",
+  "docs-intro": "\n        API theo chuẩn OpenAI, dự án của bạn chỉ cần đổi <code>base_url</code> và <code>api_key</code>.\n        <br>BASE URL: <code id=\"dBase\">—</code>\n      ",
+  "models-hint": "\n        Đây là ba khả năng thật của Muse: <b>Muse Spark</b> (ngôn ngữ / code), <b>Muse Image</b> (ảnh),\n        <b>Muse Video</b> (video). Trang muse.ai tự chọn khả năng phù hợp và không có chỗ chọn model,\n        nên trường <code>model</code> chỉ để tương thích: các tên quen thuộc như <code>gpt-4o</code>,\n        <code>claude-sonnet-4</code>, <code>dall-e-3</code> được tự chuyển sang khả năng tương ứng.\n      ",
+  "auth-hint": "\n        Trừ <code>/healthz</code>, <code>/readyz</code> và <code>/v1/media/*</code>, mọi API đều cần\n        <code>Authorization: Bearer &lt;API Key&gt;</code>. API Key đặt ở\n        <code>MUSE2API_KEY</code> trong <code>/opt/muse2api/.env</code> trên máy chủ.\n      ",
+  "model-alias-hint": "\n        <b>Điền tên model nào cũng được</b>: các tên quen thuộc (<code>gpt-4o</code>, <code>gpt-5</code>,\n        <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>…)\n        được tự chuyển sang khả năng tương ứng; tên lạ được gửi nguyên. muse.ai vốn tự chọn\n        nên kết quả không đổi.\n      ",
+  "tool-calls-hint": "\n        <b>Về giới hạn gọi công cụ (quan trọng, đã thử thật):</b><br>\n        Trợ lý web của muse.ai từ chối xuất JSON gọi công cụ giả. Khi thử, Muse trả lời đại ý:\n        \"Tôi sẽ không xuất lệnh gọi công cụ giả theo dạng JSON này, tôi không có công cụ get_weather.\"\n        Đã thử ba kiểu prompt khác nhau và đều thất bại.<br>\n        Vì vậy, <b>agent tự động</b> dựa vào <code>tool_calls</code> (tự đọc ghi file, chạy lệnh…) không dùng được;\n        còn mọi kiểu <b>hỏi đáp</b> (chat, viết code, giải thích, dịch, tóm tắt, tạo ảnh, tạo video) <b>đều dùng tốt</b>.<br>\n        Nếu app vẫn gửi trường <code>tools</code>, API không báo lỗi mà bỏ qua phần đó và trả lời như chat thường.\n      ",
+  "col-enabled": "Bật",
+};
+/* 含变量的文案；放在前面的优先 */
+const I18N_VI_UI_PATTERNS = ([
+  ["(\\d+) 秒前", "$1 giây trước"],
+  ["(\\d+) 分钟前", "$1 phút trước"],
+  ["(\\d+) 小时前", "$1 giờ trước"],
+  ["(\\d+) 天前", "$1 ngày trước"],
+  ["查询 (.*前|从未)", "xem $1"],
+  ["会话 (\\d+)d( · 免密✓)?", "Phiên $1 ngày$2"],
+  ["· 免密✓", "· One-Tap ✓"],
+  ["剩 ([\\d.]+) 天", "Còn $1 ngày"],
+  ["剩 (\\d+) 小时", "Còn $1 giờ"],
+  ["出口 IP：(.*)", "IP ra mạng: $1"],
+  ["工作区状态：(.*)", "Không gian làm việc: $1"],
+  ["(python get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1API_KEY_CUA_BAN$2"],
+  ["包含 (\\d+) 个文件：", "Có $1 file: "],
+  ["计划：(.*)", "Gói: $1"],
+  ["周限额重置：(.*)", "Hạn mức tuần làm mới: $1"],
+  ["周用量：已用 (.*)%", "Tuần này: đã dùng $1%"],
+  ["额外代币：剩 (.*)（已用 (.*)%）", "Token thêm: còn $1 (đã dùng $2%)"],
+  ["查询时间：(.*)", "Xem lúc: $1"],
+  ["(.*) · 已用 ([\\d.?]+)%", "$1 · đã dùng $2%"],
+  ["额度：(.*?)，周用量已用 (.*?)%，额外剩 (.*)", "Hạn mức: gói $1, tuần này đã dùng $2%, còn thêm $3"],
+  ["额度：(.*?)，周用量已用 (.*?)%", "Hạn mức: gói $1, tuần này đã dùng $2%"],
+  ["当前租约到期：(.*?)（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）", "Hết hạn: $1 (ước tính theo hatch_vml, khoảng 2 ngày)"],
+  ["当前租约到期：(.*?)（VM 租约 / 登录会话实测最早到期时间）", "Hết hạn: $1 (mốc sớm nhất đo được)"],
+  ["登录会话 \\(hatch_sess\\)：(.*)", "Phiên đăng nhập (hatch_sess): $1"],
+  ["免密续签令牌 \\(One-Tap\\)：已就绪", "Tự gia hạn (One-Tap): sẵn sàng"],
+  ["免密续签令牌 \\(One-Tap\\)：(.*)", "Tự gia hạn (One-Tap): $1"],
+  ["已于 (.*?) 过期（.*）", "Đã hết hạn lúc $1"],
+  ["到期时间：(.*?)（.*）", "Hết hạn: $1"],
+  ["(\\d+) 个账号已过期", "$1 tài khoản đã hết hạn"],
+  ["，另有 (\\d+) 个即将过期（(.*)）。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1 tài khoản khác sắp hết hạn ($2). Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
+  ["，(.*)。过期的账号无法生成，请重新登录一次（约 30 秒）。", ": $1. Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
+  ["成功导入 (\\d+) 个账号", "Đã nhập $1 tài khoản"],
+  ["([✓✗] )(.*?)；额度读取失败：(.*)", "$1$2; không đọc được hạn mức: $3"],
+  ["([✓✗] .*?)；额度已刷新：(.*?)%", "$1; tuần này đã dùng $2%"],
+  ["✓ 成功保活 (\\d+) 个账号，跳过 (\\d+) 个", "✓ Đã gia hạn $1 tài khoản, bỏ qua $2"],
+  ["Cookie 已更新（(\\d+) 条）", "Đã cập nhật cookie ($1)"],
+  ["确定删除账号「(.*)」？此操作不可撤销。", "Xóa tài khoản \"$1\"? Không thể hoàn tác."],
+  ["已清空 (\\d+) 条记录", "Đã xóa $1 tác vụ"],
+  ["确定要删除媒体文件「(.*)」？此操作无法撤销。", "Xóa file \"$1\"? Không thể hoàn tác."],
+  ["确定要永久删除选中的 (\\d+) 个媒体文件？此操作无法撤销。", "Xóa vĩnh viễn $1 file đã chọn? Không thể hoàn tác."],
+  ["已成功删除 (\\d+) 个文件", "Đã xóa $1 file"],
+  ["删除选中 \\((\\d+)\\)", "Xóa mục đã chọn ($1)"],
+  ["筛选出 (\\d+) / (\\d+) 个文件", "Hiện $1 / $2 file"],
+  ["共 (\\d+) 个文件", "Tổng $1 file"],
+  ["筛选出 (\\d+) / (\\d+) 条任务", "Hiện $1 / $2 tác vụ"],
+  ["共 (\\d+) 条任务", "Tổng $1 tác vụ"],
+  ["(排队|生成|总计) ([\\d.]+s)", "$1 $2"],
+  ["⏳ 视频周额度暂停调度至 (.*)", "⏳ Hết lượt video tuần, tạm ngưng đến $1"],
+  ["⏳ 冷却 (.*)", "⏳ Tạm ngưng $1"],
+  ["24h视频: (\\d+)条", "24 giờ: $1 video"],
+  ["最早一条将于 (.*) 滚出24h窗口", "Lượt sớm nhất được tính lại lúc $1"],
+  ["视频自动冷却至 (.*?)（期间自动跳过该号发视频，图片/对话不受影响）", "Tạm ngưng tạo video đến $1 (ảnh và chat vẫn dùng bình thường)"],
+  ["原因：(.*)", "Lý do: $1"],
+  ["任务 (.*?) · (.*?) · 已等待 (\\d+) 秒", "Tác vụ $1 · $2 · đã chờ $3 giây"],
+  ["任务 (.*?) · 已等待 (\\d+)s（视频通常 60–120 秒）…", "Tác vụ $1 · đã chờ $2 giây (video thường mất 60–120 giây)…"],
+  ["实际生成时限：视频 (.*?) 秒 · 图片 (.*?) 秒", "Thời gian tạo tối đa: video $1 giây · ảnh $2 giây"],
+  ["(同版本，提交不同|有更新|已是最新|版本状态待确认) · (.*)", "$1 · $2"],
+  ["(v\\S+) · (同版本，提交不同|有更新|已是最新|版本状态待确认)", "$1 · $2"],
+  ["· (同版本，提交不同|有更新|已是最新|版本状态待确认)", "· $1"],
+  ["🔔 发现新版本 (\\S+) \\((.*)\\)", "🔔 Có phiên bản mới $1 ($2)"],
+  ["发现新更新 \\((.*)\\)", "Có bản mới ($1)"],
+  ["🔔 官方仓库发布了新更新 \\((.*?)\\)：(.*)", "🔔 Có bản cập nhật mới ($1): $2"],
+  ["✓ 已是最新 (\\S+) \\((.*)\\)", "✓ Mới nhất $1 ($2)"],
+  ["✨ 当前版本核心特性 \\((.*)\\)：", "✨ Điểm mới của phiên bản ($1):"],
+  ["确定从 (.*) 更新并重启服务吗？", "Cập nhật từ $1 và khởi động lại dịch vụ?"],
+  ["✓ (.*)，服务正在重启，就绪后将自动刷新页面…", "✓ $1. Dịch vụ đang khởi động lại, trang sẽ tự tải lại khi xong…"],
+  ["已成功更新至最新版本 (.+?) \\(([^()]*)\\)", "Đã cập nhật lên phiên bản mới nhất $1 ($2)"],
+  ["(.*) 等 (\\d+) 个", "$1 và các tài khoản khác, tổng $2"],
+  ["✓ (.*)", "✓ $1"],
+]).map(([re, rep]) => [new RegExp('^' + re + '$', 's'), rep]);
+
 /* ================= 界面语言 / UI language =================
- * 中文是源语言；英文通过下面的词典在渲染时替换（静态文本、动态插入的节点、alert/confirm/prompt）。
+ * 中文是源语言；英文通过下面的词典（越南语见 i18n-vi.js 与 i18n-vi-ui.js）在渲染时替换（静态文本、动态插入的节点、alert/confirm/prompt）。
  * 新增中文文案时，请在 I18N_EN（整句）或 I18N_EN_PATTERNS（含变量）里补上英文。 */
 const LANG_STORE = 'muse2api_lang';
 const LANG = (() => {
-  try { const v = localStorage.getItem(LANG_STORE); if (v === 'zh' || v === 'en') return v; } catch (e) {}
-  return /^zh\b/i.test(navigator.language || '') ? 'zh' : 'en';
+  try { const v = localStorage.getItem(LANG_STORE); if (['zh', 'en', 'vi'].includes(v)) return v; } catch (e) {}
+  return (/^(zh|vi)\b/i.exec(navigator.language || '') || ['en'])[0].toLowerCase();
 })();
 function setLang(v){
   try { localStorage.setItem(LANG_STORE, v); } catch (e) {}
@@ -1712,6 +2739,7 @@ function setLang(v){
 }
 /* 整句：中文 → 英文 */
 const I18N_EN = {
+  "主导航": "Main navigation",
   "排队与生成时限": "Queue and generation timeouts",
   "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Queue time does not consume the generation budget. Execution starts after acquiring a slot and account; retry account waits are excluded too.",
   "独立排队时限（秒，0 为不限）": "Separate queue timeout (seconds; 0 = unlimited)",
@@ -1802,6 +2830,63 @@ const I18N_EN = {
   "获取 Cookie": "Get Cookies",
   "任务记录": "Tasks",
   "媒体库": "Media Library",
+  "创作画布": "Canvas",
+  "用节点搭建你的创作流程": "Build your workflow with nodes",
+  "右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。": "Right-click an empty spot to add a node, then drag from the dot on its right side to pass the result to the next step.",
+  "添加内容": "Add content",
+  "添加节点": "Add node",
+  "清空画布": "Clear canvas",
+  "小地图": "Minimap",
+  "画布视图": "Canvas view",
+  "撤销": "Undo",
+  "重做": "Redo",
+  "缩小": "Zoom out",
+  "放大": "Zoom in",
+  "恢复 100%": "Back to 100%",
+  "显示全部节点": "Show all nodes",
+  "素材": "Reference",
+  "文本": "Text",
+  "故事短片": "Story clip",
+  "商品广告": "Product ad",
+  "角色多视角": "Character turnaround",
+  "九宫格分镜": "9-shot storyboard",
+  "写一个 15 秒短片的画面描述：一位守塔人在暴风雨夜点亮灯塔。只写一个镜头，包含主体、动作、光线和镜头运动。": "Write the visual description for a 15-second clip: a lighthouse keeper lights the lamp on a stormy night. One shot only, covering subject, action, light and camera movement.",
+  "根据下面的描述，生成这个镜头的电影感画面。": "Create a cinematic still of the shot described below.",
+  "让 @Image1 动起来：海浪拍打礁石，灯光缓缓扫过，镜头慢慢推近。": "Bring @Image1 to life: waves crash on the rocks, the beam sweeps slowly past, and the camera pushes in gently.",
+  "把 @Image1 里的商品放在干净的石质台面上，柔和侧光，浅景深，商业产品摄影。": "Place the product from @Image1 on a clean stone surface, with soft side light and shallow depth of field, as commercial product photography.",
+  "以 @Image1 为主体，镜头环绕商品缓慢移动，光线从左到右扫过，背景保持简洁。": "Keep @Image1 as the subject. The camera orbits the product slowly, light sweeps from left to right, and the background stays simple.",
+  "参考 @Image1，生成角色设定图：正面、四分之三侧面、侧面、背面四个全身视角，服装和五官保持一致，纯灰背景。": "Using @Image1, create a character sheet with four full-body views: front, three-quarter, side and back. Keep the outfit and face consistent, on a plain gray background.",
+  "参考 @Image1，生成 3×3 九宫格分镜：同一场景的九个不同景别和机位，人物、服装和光线保持一致。": "Using @Image1, create a 3×3 storyboard grid: nine shot sizes and camera angles of the same scene, with consistent people, outfits and light.",
+  "画布保存失败，请检查浏览器的存储空间": "Could not save the canvas. Check your browser's storage space.",
+  "页面已刷新，请重新生成": "The page was reloaded. Generate again.",
+  "浏览器不允许本地存储，画布不会被保存": "This browser blocks local storage, so the canvas will not be saved.",
+  "不能连接到这个节点": "You can't connect to this node",
+  "这两个节点已经连接": "These nodes are already connected",
+  "不能连成循环": "Connections can't form a loop",
+  "文本节点只能参考图片和文本": "Text nodes accept only images and text",
+  "这里需要一张图片": "This spot needs an image",
+  "上游节点还没有内容，请先完成它": "A connected node is still empty. Complete it first.",
+  "只输出最终内容，不要解释。": "Output only the final text, with no explanation.",
+  "没有收到回复，请重试": "No reply received. Try again.",
+  "参考素材已被删除，请重新选择": "A reference was deleted. Choose it again.",
+  "任务记录已被删除，请重新生成": "The task record was deleted. Generate again.",
+  "文本内容": "Text content",
+  "直接输入，或在下方让 Muse 来写": "Type here, or ask Muse to write it below",
+  "上传图片": "Upload image",
+  "上一个版本": "Previous version",
+  "下一个版本": "Next version",
+  "创建副本": "Duplicate",
+  "删除节点": "Delete node",
+  "添加参考": "Add reference",
+  "用它继续创作": "Continue from this node",
+  "断开连接": "Disconnect",
+  "想让 Muse 写什么？": "What should Muse write?",
+  "描述镜头里发生的事；点击素材可插入标记": "Describe what happens in the shot. Click a reference to insert its tag.",
+  "描述你想要的画面；点击素材可插入标记": "Describe the image you want. Click a reference to insert its tag.",
+  "秒": "s",
+  "保留文字和 Logo": "Keep text and logos",
+  "生成文本": "Generate text",
+  "画布已清空，可以撤销": "Canvas cleared. You can undo this.",
   "创作工作室": "Studio",
   "用提示词和参考素材生成图片、视频，成品可继续作为下一次创作的素材。": "Create images and videos from a prompt and references, then reuse any result as the next reference.",
   "还没有可用的 Muse 账号，暂时无法生成。": "No Muse account is available yet, so nothing can be generated.",
@@ -2238,6 +3323,7 @@ const I18N_EN_HTML = {
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
+  ["会话 (\\d+d)", "Session $1"],
   ["账号代理请求失败 \\((.*?)\\)；请检查代理连接或认证，未回退直连", "Account proxy request failed ($1); check the proxy connection or credentials. Direct fallback was not used"],
   ["经账号代理唤醒或确认 VM 失败 \\((.*?)\\)；未回退直连", "VM wake or verification through the account proxy failed ($1); direct fallback was not used"],
   ["代理异常: (.*)", "Proxy error: $1"],
@@ -2363,29 +3449,87 @@ const I18N_EN_PATTERNS = ([
   ["✗ (.+)", "✗ $1"],
 ]).map(([re, rep]) => [new RegExp('^' + re + '$', 's'), rep]);
 const HAN_RE = /[㐀-鿿！-～　-〿]/;
+/* 按顺序查词典，前一层没有译文才用后一层 */
+const I18N_LAYERS = [...(LANG === 'vi' ? [[I18N_VI, I18N_VI_PATTERNS], [I18N_VI_UI, I18N_VI_UI_PATTERNS]] : []), [I18N_EN, I18N_EN_PATTERNS]];
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 function t(s, depth = 0){
-  if (LANG !== 'en' || typeof s !== 'string' || !HAN_RE.test(s) || depth > 4) return s;
+  if (LANG === 'zh' || typeof s !== 'string' || !HAN_RE.test(s) || depth > 4) return s;
   const k = s.trim();
-  if (hasOwn(I18N_EN, k)) return s.replace(k, () => I18N_EN[k]);
-  for (const [re, rep] of I18N_EN_PATTERNS) {
-    if (!re.test(k)) continue;
-    // 捕获组（多为嵌套的服务端消息）也递归翻译
-    const out = k.replace(re, (...m) => rep.replace(/\$(\d)/g, (_, i) => t(m[+i] ?? '', depth + 1)));
-    return s.replace(k, () => out);
+  for (const [dict, patterns] of I18N_LAYERS) {
+    if (hasOwn(dict, k)) return s.replace(k, () => dict[k]);
+    for (const [re, rep] of patterns) {
+      if (!re.test(k)) continue;
+      // 捕获组（多为嵌套的服务端消息）也递归翻译
+      const out = k.replace(re, (...m) => rep.replace(/\$(\d)/g, (_, i) => t(m[+i] ?? '', depth + 1)));
+      return s.replace(k, () => out);
+    }
   }
   if (k.includes('\n')) return s.replace(k, () => k.split('\n').map(line => t(line, depth + 1)).join('\n'));
   return s;
 }
+/* Muse 自己写的回复没有固定译文：[data-mt] 元素里剩下的中文用浏览器自带的离线翻译（Chrome Translator）译成越南语。
+ * 浏览器只允许在用户操作后下载语言包，所以在第一次点击或按键时准备好，之后全部自动翻译。 */
+const MT_PAIR = { sourceLanguage: 'zh', targetLanguage: 'vi' };
+const mtCache = new Map();
+let mtTranslator = null, mtOpening = false;
+async function mtOpen(){
+  if (mtTranslator || mtOpening) return;
+  mtOpening = true;
+  try {
+    const state = await Translator.availability(MT_PAIR);
+    if (state === 'available' || (state !== 'unavailable' && navigator.userActivation?.isActive)) {
+      mtTranslator = await Translator.create(MT_PAIR);
+      document.querySelectorAll('[data-mt]').forEach(mtApply);
+    }
+  } catch (e) { /* 下载失败时保留原文，下次点击再试 */ }
+  mtOpening = false;
+}
+/* 每行只译第一个汉字之前最后一个「: 」后面的部分，前面的固定文案已有译文 */
+async function mtLine(line){
+  const han = line.search(HAN_RE);
+  if (han < 0) return line;
+  const sep = line.lastIndexOf(': ', han);
+  const at = sep < 0 ? 0 : sep + 2, src = line.slice(at).trim();
+  if (!mtCache.has(src)) mtCache.set(src, mtTranslator.translate(src));
+  try { return line.slice(0, at) + await mtCache.get(src); }
+  catch (e) { mtCache.delete(src); return line; }
+}
+async function mtReplace(el, seen, read, write){
+  const full = read();
+  if (!full || !HAN_RE.test(full) || el.dataset[seen] === full) return;
+  el.dataset[seen] = full;
+  const out = (await Promise.all(full.split('\n').map(mtLine))).join('\n');
+  if (read() !== full) return;
+  el.dataset[seen] = out;
+  write(out);
+}
+function mtApply(el){
+  if (!mtTranslator) return;
+  const node = [...el.childNodes].find(n => n.nodeType === 3 && HAN_RE.test(n.nodeValue));
+  if (node) mtReplace(el, 'mtText', () => node.nodeValue, v => { node.nodeValue = v; });
+  mtReplace(el, 'mtTitle', () => el.title, v => { el.title = v; });
+}
+function mtScan(root){
+  if (!mtTranslator) return;
+  const el = root.nodeType === 1 ? root : root.parentElement;
+  const own = el && el.closest('[data-mt]');
+  if (own) mtApply(own);
+  if (root.nodeType === 1) root.querySelectorAll('[data-mt]').forEach(mtApply);
+}
+if (LANG === 'vi' && 'Translator' in window) {
+  mtOpen();
+  for (const type of ['click', 'keydown']) addEventListener(type, mtOpen, true);
+}
 const I18N_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
 const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA']);
 function translateTree(root){
-  if (LANG !== 'en' || !root) return;
+  if (LANG === 'zh' || !root) return;
   if (root.nodeType === 3) {
     const p = root.parentElement;
     if (p && !I18N_SKIP.has(p.tagName) && !p.closest('[data-no-i18n]')) {
       const v = t(root.nodeValue);
       if (v !== root.nodeValue) root.nodeValue = v;
+      if (p.dataset.mt !== undefined) mtScan(p);
     }
     return;
   }
@@ -2393,7 +3537,7 @@ function translateTree(root){
   const blocks = root.matches('[data-i18n]') ? [root] : [];
   blocks.push(...root.querySelectorAll('[data-i18n]'));
   for (const el of blocks) {
-    const html = I18N_EN_HTML[el.dataset.i18n];
+    const html = (LANG === 'vi' ? I18N_VI_HTML : I18N_EN_HTML)[el.dataset.i18n];
     if (html && !el.dataset.i18nDone) { el.innerHTML = html; el.dataset.i18nDone = '1'; }
   }
   for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -2410,10 +3554,11 @@ function translateTree(root){
   const nodes = [];
   while (w.nextNode()) if (HAN_RE.test(w.currentNode.nodeValue)) nodes.push(w.currentNode);
   nodes.forEach(translateTree);
+  mtScan(root);
 }
 document.getElementById('langSel').value = LANG;
-if (LANG === 'en') {
-  document.documentElement.lang = 'en';
+if (LANG !== 'zh') {
+  document.documentElement.lang = LANG;
   document.title = t(document.title);
   translateTree(document.body);
   new MutationObserver(muts => {
@@ -2497,6 +3642,7 @@ async function saveKey(remember = true){
 function toast(msg, kind){
   const d = document.createElement('div');
   d.className = 'toast ' + (kind || '');
+  d.dataset.mt = '';
   d.textContent = msg;
   $('toasts').appendChild(d);
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
@@ -2605,6 +3751,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     b.classList.add('active');
     $('tab-' + b.dataset.t).classList.add('active');
     if (b.dataset.t === 'studio') loadStudio();
+    if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
     if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
@@ -2847,7 +3994,7 @@ async function loadPool(){
                   : ok === false ? '<span class="badge bad">● 异常</span>'
                   : '<span class="badge warn">○ 未检测</span>';
       const cool = (a.enabled && a.video_cooldown_left > 0)
-                  ? ` <span class="badge warn" title="视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）\n原因：${esc(a.video_cooldown_reason || '')}">⏳ 冷却 ${fmtCooldownLeft(a.video_cooldown_left)}</span>`
+                  ? ` <span class="badge warn" data-mt title="视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）\n原因：${esc(a.video_cooldown_reason || '')}">⏳ 冷却 ${fmtCooldownLeft(a.video_cooldown_left)}</span>`
                   : '';
       const miss = a.essential_ok ? '' : ' <span class="badge bad" title="缺少核心 cookie，无法生成">缺核心</span>';
       return `<tr>
@@ -2859,7 +4006,7 @@ async function loadPool(){
         <td><label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAcc('${a.id}', this.checked)"><span class="slider"></span></label></td>
         <td class="mono">${a.cookie_count}</td>
         <td class="mono" title="${a.last_used ? fmtTime(a.last_used) : ''}">${ago(a.last_used)}</td>
-        <td class="mono ellip" title="${esc(a.note||'')}"><div class="note-ellip" title="${esc(a.note||'')}">${esc(a.note || '—')}</div></td>
+        <td class="mono ellip" title="${esc(a.note||'')}"><div class="note-ellip" data-mt title="${esc(a.note||'')}">${esc(a.note || '—')}</div></td>
         <td><div class="acts">
           <button class="ghost mini act-btn" onclick="testAcc('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>测试</span></button>
           <button class="ghost mini act-btn" onclick="keepaliveOne('${a.id}')" title="静默刷新会话令牌与有效期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>保活</span></button>
@@ -3120,6 +4267,8 @@ async function delAcc(id, label){
 
 /* ================= 任务记录 ================= */
 let allTasks = [];
+const TASK_STATUS_VI = LANG === 'vi'
+  ? { queued: 'Đang chờ', processing: 'Đang chạy', succeeded: 'Đã xong', failed: 'Thất bại' } : {};
 let taskPage = 1;
 let taskPageSize = 20;
 let taskSortDesc = true;
@@ -3228,7 +4377,7 @@ function renderTasks(){
     if (item.result && item.result.url){
       out = `<a class="task-res-link" href="${esc(item.result.url)}" target="_blank">查看结果 ↗</a>${item.result.bytes ? ` <span class="mono">${fmtBytes(item.result.bytes)}</span>` : ''}`;
     } else if (item.error){
-      out = `<span style="color:var(--bad)">${esc(item.error).slice(0,120)}</span>`;
+      out = `<span class="task-err" title="${esc(item.error)}" data-mt>${esc(item.error)}</span>`;
     }
     const kindBadge = item.kind === 'video'
       ? '<span class="badge info">视频</span>'
@@ -3237,7 +4386,7 @@ function renderTasks(){
       <td class="mono"><b style="color:var(--text)">${esc(item.id)}</b>${item.account ? `<br><small>${esc(accountText)} · #${item.attempt || 1}</small>` : ''}</td>
       <td>${kindBadge}</td>
       <td><span class="ellip" title="${esc(item.prompt)}">${esc(item.prompt)}</span></td>
-      <td><span class="badge ${cls}">${esc(item.status)}</span></td>
+      <td><span class="badge ${cls}">${esc(TASK_STATUS_VI[norm] || item.status)}</span></td>
       <td class="mono">${taskDuration(item)}</td>
       <td class="mono">${fmtTime(item.created_at)}</td>
       <td>${out}</td>
@@ -3592,19 +4741,40 @@ function stFileKind(file){
 }
 
 /* 与服务端一致：按类型、按上传顺序编号 */
-function stTagOf(index){
-  const kind = stRefs[index].kind;
-  return '@' + ST_TAGS[kind] + stRefs.slice(0, index + 1).filter(r => r.kind === kind).length;
+function stTagAt(kinds, index){
+  return '@' + ST_TAGS[kinds[index]] + kinds.slice(0, index + 1).filter(k => k === kinds[index]).length;
 }
+const stTagOf = index => stTagAt(stRefs.map(r => r.kind), index);
+
+/* 去掉一个素材的标记，同类型后面的标记依次前移 */
+function stDropTag(text, tag){
+  const [, name, removed] = tag.match(/^@(\D+)(\d+)$/);
+  return text.replace(new RegExp('@' + name + '(\\d+)', 'gi'), (all, n) =>
+    Number(n) === Number(removed) ? '' : '@' + name + (Number(n) > Number(removed) ? n - 1 : n));
+}
+
+/* 提示词里第一个没有对应素材的标记 */
+function stMissingTag(prompt, tags){
+  const known = new Set(tags.map(tag => tag.toLowerCase()));
+  return (prompt.match(/@(?:Image|Video|Audio)\d+/gi) || []).find(tag => !known.has(tag.toLowerCase()));
+}
+
+/* 可用的素材返回其类型；类型不支持或超过大小时提示并返回空 */
+function stCheckFile(file){
+  const kind = stFileKind(file);
+  const limit = kind === 'video' ? ST_MAX_VIDEO : ST_MAX_FILE;
+  if (kind && file.size <= limit) return kind;
+  toast(kind ? `素材超过 ${limit / ST_MIB} MB：${file.name}` : `不支持的素材类型：${file.name}`, 'warn');
+  return '';
+}
+const stTooBig = blobs => blobs.reduce((n, b) => n + Math.min(b.size, ST_MAX_FILE), 0) > ST_MAX_TOTAL;
 
 function stAddRefs(files){
   for (const file of files){
-    const kind = stFileKind(file);
-    if (!kind){ toast(`不支持的素材类型：${file.name}`, 'warn'); continue; }
+    const kind = stCheckFile(file);
+    if (!kind) continue;
     if (stRefs.length >= ST_MAX_REFS){ toast('参考素材最多 10 个', 'warn'); break; }
-    const limit = kind === 'video' ? ST_MAX_VIDEO : ST_MAX_FILE;
-    if (file.size > limit){ toast(`素材超过 ${limit / ST_MIB} MB：${file.name}`, 'warn'); continue; }
-    if ([file, ...stRefs.map(r => r.blob)].reduce((n, b) => n + Math.min(b.size, ST_MAX_FILE), 0) > ST_MAX_TOTAL){
+    if (stTooBig([file, ...stRefs.map(r => r.blob)])){
       toast('参考素材合计不能超过 100 MB', 'warn'); break;
     }
     stRefs.push({name: file.name, kind, blob: file, url: URL.createObjectURL(file)});
@@ -3614,19 +4784,13 @@ function stAddRefs(files){
 
 /* 删除素材后其余素材会重新编号，提示词里的标记同步改写 */
 function stRemoveRef(index){
-  const kind = stRefs[index].kind;
-  const removed = Number(stTagOf(index).match(/\d+$/)[0]);
+  $('stPrompt').value = stDropTag($('stPrompt').value, stTagOf(index));
   URL.revokeObjectURL(stRefs[index].url);
   stRefs.splice(index, 1);
-  $('stPrompt').value = $('stPrompt').value.replace(new RegExp('@' + ST_TAGS[kind] + '(\\d+)', 'gi'), (all, n) => {
-    n = Number(n);
-    return n === removed ? '' : '@' + ST_TAGS[kind] + (n > removed ? n - 1 : n);
-  });
   stRenderForm();
 }
 
-function stInsertTag(tag){
-  const box = $('stPrompt');
+function stInsertTag(tag, box = $('stPrompt')){
   const before = box.value.slice(0, box.selectionStart), after = box.value.slice(box.selectionEnd);
   const text = (before && !/\s$/.test(before) ? ' ' : '') + tag + (/^\s/.test(after) ? '' : ' ');
   box.setRangeText(text, box.selectionStart, box.selectionEnd, 'end');
@@ -3676,8 +4840,7 @@ function stDataUrl(blob){
 async function stSubmit(){
   const prompt = $('stPrompt').value.trim();
   if (!prompt){ $('stPrompt').focus(); return toast('请输入提示词', 'warn'); }
-  const known = new Set(stRefs.map((_, i) => stTagOf(i).toLowerCase()));
-  const missing = (prompt.match(/@(?:Image|Video|Audio)\d+/gi) || []).find(tag => !known.has(tag.toLowerCase()));
+  const missing = stMissingTag(prompt, stRefs.map((_, i) => stTagOf(i)));
   if (missing) return toast(`提示词里的 ${missing} 没有对应的素材`, 'warn');
 
   const isVideo = stKind === 'video';
@@ -3725,7 +4888,7 @@ function stCardHtml(task){
       <img src="${esc(media.url + (isVideo ? '/thumbnail' : ''))}" loading="lazy" decoding="async" alt="" onerror="this.hidden=true">
       ${isVideo ? '<span class="play-icon" aria-hidden="true">▶</span>' : ''}</button>`;
   } else if (status === 'failed' || status === 'succeeded'){
-    thumb = `<div class="thumb is-fail">${esc(task.error || '生成失败')}</div>`;
+    thumb = `<div class="thumb is-fail" data-mt>${esc(task.error || '生成失败')}</div>`;
   } else {
     thumb = `<div class="thumb is-wait"><span class="spin"></span><span>${status === 'queued' ? '排队中' : '生成中'}</span><span class="mono" data-st-elapsed></span></div>`;
   }
@@ -3793,7 +4956,9 @@ async function stAddFromMedia(media){
   }catch(e){ toast('文件不存在或已被删除', 'warn'); }
 }
 
-async function stOpenLibrary(){
+let stLibPick = null;       // 选中媒体后的处理函数，工作室和画布共用同一个选择窗口
+async function stOpenLibrary(onPick){
+  stLibPick = onPick;
   const grid = $('stLibGrid');
   grid.innerHTML = '<div class="empty">读取中…</div>';
   $('stLibDialog').showModal();
@@ -3839,11 +5004,11 @@ $('stForm').addEventListener('drop', e => {
   e.preventDefault();
   stAddRefs([...e.dataTransfer.files]);
 });
-$('stLibrary').addEventListener('click', stOpenLibrary);
+$('stLibrary').addEventListener('click', () => stOpenLibrary(stAddFromMedia));
 $('stLibClose').addEventListener('click', () => $('stLibDialog').close());
 $('stLibDialog').addEventListener('click', e => {
   const pick = e.target.closest('[data-url]');
-  if (pick) stAddFromMedia(pick.dataset);
+  if (pick) stLibPick({...pick.dataset});
   if (pick || e.target === $('stLibDialog')) $('stLibDialog').close();
 });
 $('stGrid').addEventListener('click', e => {
@@ -3865,6 +5030,786 @@ setInterval(() => {
   if (!$('tab-studio').classList.contains('active') || document.hidden) return;
   if (stTasks.some(task => ['queued', 'processing'].includes(_normTaskStatus(task.status)))) loadStudio();
 }, 3000);
+
+/* ================= 创作画布 =================
+ * cvDoc 是画布结构（可撤销）；cvRuns 是各节点的生成状态与成品，撤销不会丢掉已经生成的内容。
+ * 两者连同上传的素材都存在本机浏览器的 IndexedDB 里。 */
+const CV_W = 300, CV_GAP = 110;
+const CV_NAMES = {asset:'素材', text:'文本', image:'图片', video:'视频'};
+const CV_ICONS = {
+  asset: '<path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  library: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  text: '<path d="M5 6h14M5 12h14M5 18h8"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  video: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  open: ST_ICONS.open, download: ST_ICONS.download,
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>',
+  del: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+};
+/* 模板里的 from 是前面节点的序号 */
+const CV_TEMPLATES = [
+  {name: '故事短片', nodes: [
+    {type: 'text', prompt: '写一个 15 秒短片的画面描述：一位守塔人在暴风雨夜点亮灯塔。只写一个镜头，包含主体、动作、光线和镜头运动。'},
+    {type: 'image', from: [0], ratio: '16:9', prompt: '根据下面的描述，生成这个镜头的电影感画面。'},
+    {type: 'video', from: [1], ratio: '16:9', prompt: '让 @Image1 动起来：海浪拍打礁石，灯光缓缓扫过，镜头慢慢推近。'}]},
+  {name: '商品广告', nodes: [
+    {type: 'asset', want: 'image'},
+    {type: 'image', from: [0], ratio: '1:1', prompt: '把 @Image1 里的商品放在干净的石质台面上，柔和侧光，浅景深，商业产品摄影。'},
+    {type: 'video', from: [1], ratio: '9:16', prompt: '以 @Image1 为主体，镜头环绕商品缓慢移动，光线从左到右扫过，背景保持简洁。'}]},
+  {name: '角色多视角', nodes: [
+    {type: 'asset', want: 'image'},
+    {type: 'image', from: [0], ratio: '16:9', prompt: '参考 @Image1，生成角色设定图：正面、四分之三侧面、侧面、背面四个全身视角，服装和五官保持一致，纯灰背景。'}]},
+  {name: '九宫格分镜', nodes: [
+    {type: 'asset', want: 'image'},
+    {type: 'image', from: [0], ratio: '1:1', prompt: '参考 @Image1，生成 3×3 九宫格分镜：同一场景的九个不同景别和机位，人物、服装和光线保持一致。'}]},
+];
+
+let cvDoc = {nodes: [], edges: []};
+let cvRuns = {};                    // 节点 id -> {versions, cur, task, busy, started, error}
+let cvView = {x: 0, y: 0, z: 1};
+let cvSel = null;                   // {kind:'node'|'edge', id}
+let cvUndo = [], cvRedo = [], cvUndoKey = '';
+let cvReady = null, cvSaveTimer = 0, cvPolling = false, cvMenuDo = [], cvMapOn = false;
+let cvPanelSig = '', cvFileDo = null;
+const cvEls = new Map();            // 节点 id -> {sig, el}
+const cvBlobs = new Map();          // 素材 id -> {blob, url}
+const cvTabs = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('muse2api_canvas');
+
+const cvId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const cvNode = id => cvDoc.nodes.find(n => n.id === id);
+const cvRun = id => cvRuns[id] || (cvRuns[id] = {versions: [], cur: 0});
+const cvIcon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${CV_ICONS[name]}</svg>`;
+const cvStageBox = () => $('cvStage').getBoundingClientRect();
+const cvToWorld = (x, y) => { const b = cvStageBox(); return {x: (x - b.left - cvView.x) / cvView.z, y: (y - b.top - cvView.y) / cvView.z}; };
+const cvCenter = () => { const b = cvStageBox(); return cvToWorld(b.left + b.width / 2 - CV_W * cvView.z / 2, b.top + b.height / 3); };
+
+/* ---------- 本机存储 ---------- */
+const cvDb = () => cvDb.p || (cvDb.p = new Promise((resolve, reject) => {
+  const r = indexedDB.open('muse2api_canvas', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('board'); r.result.createObjectStore('blobs'); };
+  r.onsuccess = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+}));
+async function cvStore(store, mode, work){
+  const tx = (await cvDb()).transaction(store, mode);
+  const req = work(tx.objectStore(store));
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+async function cvSaveNow(){
+  if (!cvSaveTimer) return;
+  clearTimeout(cvSaveTimer); cvSaveTimer = 0;
+  const runs = {};
+  for (const n of cvDoc.nodes) if (cvRuns[n.id]) runs[n.id] = cvRuns[n.id];
+  try{
+    await cvStore('board', 'readwrite', s => s.put({doc: cvDoc, runs, view: cvView}, 'main'));
+    cvTabs?.postMessage('saved');
+  }catch(e){ toast('画布保存失败，请检查浏览器的存储空间', 'bad'); }
+}
+function cvSave(){ clearTimeout(cvSaveTimer); cvSaveTimer = setTimeout(cvSaveNow, 250); }
+
+async function cvReadBoard(keepView){
+  const saved = await cvStore('board', 'readonly', s => s.get('main'));
+  for (const id of await cvStore('blobs', 'readonly', s => s.getAllKeys())){
+    if (cvBlobs.has(id)) continue;
+    const blob = await cvStore('blobs', 'readonly', s => s.get(id));
+    if (blob) cvBlobs.set(id, {blob, url: URL.createObjectURL(blob)});
+  }
+  if (!saved) return;
+  cvDoc = saved.doc;
+  const local = cvRuns;             // 文本生成没有任务编号，只有发起它的页面知道结果
+  cvRuns = saved.runs;
+  for (const [id, run] of Object.entries(cvRuns)){
+    if (!run.busy || run.task) continue;
+    if (local[id]?.busy) cvRuns[id] = local[id];
+    else if (!keepView) Object.assign(run, {busy: false, error: '页面已刷新，请重新生成'});
+  }
+  if (!keepView) cvView = saved.view;
+  cvUndo = []; cvRedo = []; cvUndoKey = '';
+}
+
+/* 打开画布页时调用；素材文件只在首次载入时清理，保证撤销期间仍能找回 */
+function loadCanvas(){
+  cvReady = cvReady || (async () => {
+    try{
+      await cvReadBoard(false);
+      const used = new Set(cvDoc.nodes.map(n => n.media?.blob));
+      for (const id of cvBlobs.keys()) if (!used.has(id)){
+        URL.revokeObjectURL(cvBlobs.get(id).url);
+        cvBlobs.delete(id);
+        await cvStore('blobs', 'readwrite', s => s.delete(id));
+      }
+    }catch(e){ toast('浏览器不允许本地存储，画布不会被保存', 'warn'); }
+  })();
+  return cvReady.then(() => { cvRender(); cvPoll(); });
+}
+cvTabs?.addEventListener('message', async () => {
+  if (!cvReady) return;
+  await cvReady;
+  await cvReadBoard(true);
+  if (cvSel && !(cvNode(cvSel.id) || cvDoc.edges.some(e => e.id === cvSel.id))) cvSel = null;
+  cvPanelSig = '';
+  cvRender();
+});
+
+/* ---------- 撤销 ---------- */
+function cvMark(key = ''){            // 在修改 cvDoc 之前调用；相同的 key 连续修改只记一次
+  if (key && key === cvUndoKey) return;
+  cvUndoKey = key;
+  cvUndo.push(JSON.stringify(cvDoc));
+  if (cvUndo.length > 80) cvUndo.shift();
+  cvRedo = [];
+}
+function cvStep(from, to){
+  if (!from.length) return;
+  to.push(JSON.stringify(cvDoc));
+  cvDoc = JSON.parse(from.pop());
+  cvUndoKey = '';
+  cvSel = cvSel && cvNode(cvSel.id) ? cvSel : null;
+  cvPanelSig = '';
+  cvChanged();
+}
+function cvChanged(){ cvRender(); cvSave(); }
+
+/* ---------- 节点与连线 ---------- */
+function cvMediaUrl(m){ return m.blob ? cvBlobs.get(m.blob)?.url || '' : '/v1/media/' + encodeURIComponent(m.name); }
+function cvMediaOf(node){
+  const m = node.type === 'asset' ? node.media : cvRuns[node.id]?.versions[cvRuns[node.id].cur];
+  return m ? {...m, url: cvMediaUrl(m)} : null;
+}
+const cvKindOf = node => node.type === 'asset' ? node.media?.kind || node.want : node.type;
+
+/* 连入节点的素材（带 @标记，编号规则与服务端一致）和文本 */
+function cvInputs(node){
+  const list = cvDoc.edges.filter(e => e.to === node.id).map(edge => {
+    const src = cvNode(edge.from);
+    return {edge, src, kind: cvKindOf(src), media: cvMediaOf(src)};
+  });
+  const refs = list.filter(i => i.kind !== 'text');
+  refs.forEach((r, i) => { r.tag = stTagAt(refs.map(x => x.kind), i); });
+  return {refs, texts: list.filter(i => i.kind === 'text')};
+}
+
+function cvLinkError(from, to){
+  const src = cvNode(from), dst = cvNode(to);
+  if (!src || !dst || from === to || dst.type === 'asset') return '不能连接到这个节点';
+  if (cvDoc.edges.some(e => e.from === from && e.to === to)) return '这两个节点已经连接';
+  const reaches = id => id === from || cvDoc.edges.some(e => e.from === id && reaches(e.to));
+  if (reaches(to)) return '不能连成循环';
+  const kind = cvKindOf(src);
+  if (dst.type === 'text' && kind !== 'text' && kind !== 'image') return '文本节点只能参考图片和文本';
+  if (kind !== 'text' && cvInputs(dst).refs.length >= ST_MAX_REFS) return '参考素材最多 10 个';
+  return '';
+}
+/* 调用前先 cvMark() */
+function cvLink(from, to){
+  const error = cvLinkError(from, to);
+  if (error) toast(error, 'warn');
+  else cvDoc.edges.push({id: cvId(), from, to});
+}
+function cvUnlink(edgeId){
+  const edge = cvDoc.edges.find(e => e.id === edgeId);
+  const node = cvNode(edge.to), ref = cvInputs(node).refs.find(r => r.edge.id === edgeId);
+  if (ref) node.prompt = stDropTag(node.prompt, ref.tag);
+  cvDoc.edges = cvDoc.edges.filter(e => e.id !== edgeId);
+  cvPanelSig = '';
+}
+
+function cvMake(type, at, more = {}){
+  const node = {id: cvId(), type, x: Math.round(at.x), y: Math.round(at.y),
+    no: 1 + Math.max(0, ...cvDoc.nodes.filter(n => n.type === type).map(n => n.no)), ...more};
+  if (type !== 'asset') node.prompt = node.prompt || '';
+  if (type === 'text') node.text = '';
+  if (type === 'image') Object.assign(node, {ratio: node.ratio || '1:1', keep: true});
+  if (type === 'video') Object.assign(node, {ratio: node.ratio || '16:9', duration: 6, mode: ''});
+  while (cvDoc.nodes.some(n => Math.abs(n.x - node.x) < CV_W && Math.abs(n.y - node.y) < 240)) node.y += 260;
+  cvDoc.nodes.push(node);
+  return node;
+}
+function cvSelect(kind, id){
+  cvSel = id ? {kind, id} : null;
+  cvRender();
+}
+/* 新节点不在可视范围内时移动画布 */
+function cvReveal(node){
+  const b = cvStageBox(), x = cvView.x + node.x * cvView.z, y = cvView.y + node.y * cvView.z;
+  const right = b.width - (CV_W * cvView.z + 80), bottom = b.height - 460;
+  if (x > right || x < 20) cvView.x += Math.max(20, right) / (x < 20 ? 1 : 1.6) - x;
+  if (y > bottom || y < 50) cvView.y += Math.max(50, bottom / 2) - y;
+}
+/* link: {from} 或 {to}，新建后立即连线 */
+function cvAddNode(type, at, link = {}){
+  cvMark();
+  const node = cvMake(type, at);
+  if (link.from) cvLink(link.from, node.id);
+  if (link.to) cvLink(node.id, link.to);
+  cvReveal(node);
+  cvSel = {kind: 'node', id: node.id};
+  cvChanged();
+  $('cvPanel').querySelector('textarea')?.focus({preventScroll: true});
+}
+function cvDelete(){
+  if (!cvSel) return;
+  const {kind, id} = cvSel;
+  cvMark();
+  if (kind === 'edge') cvUnlink(id);
+  else {
+    cvDoc.edges.filter(e => e.from === id || e.to === id).forEach(e => cvUnlink(e.id));
+    cvDoc.nodes = cvDoc.nodes.filter(n => n.id !== id);
+  }
+  cvSel = null;
+  cvChanged();
+}
+function cvDuplicate(id){
+  const src = cvNode(id);
+  cvMark();
+  const copy = cvMake(src.type, {x: src.x, y: src.y + 260}, {});
+  Object.assign(copy, {...JSON.parse(JSON.stringify(src)), id: copy.id, x: copy.x, y: copy.y, no: copy.no});
+  cvDoc.edges.filter(e => e.to === id).forEach(e => cvLink(e.from, copy.id));
+  cvReveal(copy);
+  cvSel = {kind: 'node', id: copy.id};
+  cvChanged();
+}
+function cvUseTemplate(index){
+  cvMark();
+  const at = cvCenter(), made = [];
+  for (const {from = [], prompt = '', ...spec} of CV_TEMPLATES[index].nodes){
+    const node = cvMake(spec.type, {x: at.x + made.length * (CV_W + CV_GAP), y: at.y}, {...spec, prompt: t(prompt)});
+    from.forEach(i => cvLink(made[i].id, node.id));
+    made.push(node);
+  }
+  cvSel = null;
+  cvRender();
+  cvFit();
+  cvSave();
+}
+
+/* ---------- 素材 ---------- */
+async function cvAddFiles(files, at, {to, into} = {}){
+  const items = [];
+  for (const file of files){
+    const kind = stCheckFile(file);
+    if (!kind) continue;
+    if (into && cvNode(into)?.want !== kind){ toast('这里需要一张图片', 'warn'); continue; }
+    const id = cvId();
+    cvBlobs.set(id, {blob: file, url: URL.createObjectURL(file)});
+    cvStore('blobs', 'readwrite', s => s.put(file, id)).catch(() => toast('画布保存失败，请检查浏览器的存储空间', 'bad'));
+    items.push({kind, name: file.name, blob: id});
+    if (into) break;
+  }
+  cvPlaceMedia(items, at, {to, into});
+}
+function cvPlaceMedia(items, at, {to, into} = {}){
+  if (!items.length || into && !cvNode(into)) return;
+  cvMark();
+  let node;
+  for (const media of items){
+    if (into){ node = cvNode(into); node.media = media; }
+    else {
+      node = cvMake('asset', at, {media});
+      if (to) cvLink(node.id, to);
+    }
+  }
+  cvReveal(node);
+  if (!to) cvSel = {kind: 'node', id: node.id};
+  cvChanged();
+}
+function cvPickFiles(at, opts){
+  cvFileDo = files => cvAddFiles(files, at, opts);
+  $('cvFile').click();
+}
+function cvPickLibrary(at, opts = {}){
+  stOpenLibrary(({name}) => {
+    const kind = stFileKind({type: '', name});
+    if (opts.into && cvNode(opts.into)?.want !== kind) return toast('这里需要一张图片', 'warn');
+    cvPlaceMedia([{kind, name}], at, opts);
+  });
+}
+
+/* ---------- 生成 ---------- */
+async function cvGenerate(id){
+  const node = cvNode(id), run = cvRun(id);
+  if (run.busy) return;
+  const {refs, texts} = cvInputs(node);
+  if (refs.some(r => !r.media) || texts.some(i => !i.src.text.trim())) return toast('上游节点还没有内容，请先完成它', 'warn');
+  const prompt = [node.prompt, ...texts.map(i => i.src.text)].map(s => s.trim()).filter(Boolean).join('\n\n');
+  if (!prompt) return toast('请输入提示词', 'warn');
+  const missing = stMissingTag(prompt, refs.map(r => r.tag));
+  if (missing) return toast(`提示词里的 ${missing} 没有对应的素材`, 'warn');
+  const body = {prompt, size: node.ratio};
+  if (node.type === 'video'){
+    if (!$('cvPanel').reportValidity()) return;
+    body.duration = node.duration;
+    if (node.mode && refs.some(r => r.kind === 'video')) body.video_mode = node.mode;
+  } else if (refs.some(r => r.kind === 'image')) body.keep_text_logo = node.keep;
+
+  Object.assign(run, {busy: true, error: '', task: '', started: Date.now()});
+  cvChanged();
+  try{
+    const blobs = await Promise.all(refs.map(async r => {
+      if (r.media.blob && cvBlobs.has(r.media.blob)) return cvBlobs.get(r.media.blob).blob;
+      const res = await fetch(r.media.url);
+      if (!r.media.url || !res.ok) throw new Error('参考素材已被删除，请重新选择');
+      return res.blob();
+    }));
+    if (stTooBig(blobs)) throw new Error('参考素材合计不能超过 100 MB');
+    const urls = await Promise.all(blobs.map(stDataUrl));
+    if (node.type === 'text'){
+      const content = [{type: 'text', text: prompt + '\n\n' + t('只输出最终内容，不要解释。')},
+        ...urls.map(url => ({type: 'image_url', image_url: {url}}))];
+      const d = await api('/v1/chat/completions', {method: 'POST',
+        body: JSON.stringify({model: 'muse-spark', messages: [{role: 'user', content}]})});
+      const text = (d.choices?.[0]?.message?.content || '').trim();
+      if (!text) throw new Error('没有收到回复，请重试');
+      const target = cvNode(id);
+      if (target){ cvMark(); target.text = text; }
+      Object.assign(cvRun(id), {busy: false});
+    } else {
+      if (urls.length) body.images = urls;
+      const task = await api(node.type === 'video' ? '/v1/videos' : '/v1/images/tasks', {method: 'POST', body: JSON.stringify(body)});
+      Object.assign(cvRun(id), {busy: true, task: task.id, type: node.type});
+    }
+  }catch(e){ Object.assign(cvRun(id), {busy: false, error: e.message}); }
+  cvChanged();
+}
+
+async function cvPoll(){
+  const running = Object.entries(cvRuns).filter(([, run]) => run.busy && run.task);
+  if (cvPolling || document.hidden || !running.length) return;
+  cvPolling = true;
+  let changed = false;
+  await Promise.all(running.map(async ([id, {task, type}]) => {
+    let done;
+    try{
+      const d = await api((type === 'video' ? '/v1/videos/' : '/v1/images/tasks/') + encodeURIComponent(task));
+      const status = _normTaskStatus(d.status);
+      const media = status === 'succeeded' ? stMediaOf({...d, kind: type}) : null;
+      if (media) done = {media: {kind: type, name: media.name}};
+      else if (status === 'failed' || status === 'succeeded') done = {error: d.error || '生成失败'};
+    }catch(e){
+      if (/不存在/.test(e.message)) done = {error: '任务记录已被删除，请重新生成'};
+      // 其余多为网络或重启造成的短暂失败，下次继续查询
+    }
+    const run = cvRuns[id];           // 等待期间其他标签页可能已更新画布
+    if (!done || !run || run.task !== task) return;
+    Object.assign(run, {busy: false, task: '', error: done.error || ''});
+    if (done.media) run.cur = run.versions.push(done.media) - 1;
+    changed = true;
+  }));
+  cvPolling = false;
+  if (changed) cvChanged();
+}
+
+/* ---------- 渲染 ---------- */
+function cvNodeHtml(node){
+  const run = cvRuns[node.id] || {versions: [], cur: 0}, media = cvMediaOf(node), kind = cvKindOf(node);
+  const act = (name, tip) => `<button type="button" data-cv-act="${name}" title="${tip}" aria-label="${tip}">${cvIcon(name)}</button>`;
+  let body;
+  if (node.type === 'text') body = `<textarea data-cv-text data-no-i18n aria-label="${t('文本内容')}" placeholder="${t('直接输入，或在下方让 Muse 来写')}"></textarea>`;
+  else if (!media) body = node.type === 'asset'
+    ? `<div class="cv-fill"><button type="button" class="ghost mini" data-cv-act="upload">上传图片</button>
+       <button type="button" class="ghost mini" data-cv-act="library">从媒体库选择</button></div>`
+    : cvIcon(node.type).replace('<svg', '<svg class="cv-ph"');
+  else if (media.kind === 'audio') body = `<audio controls preload="metadata" src="${esc(media.url)}"></audio>`;
+  else if (media.kind === 'image') body = `<img src="${esc(media.url)}" alt="" draggable="false">`;
+  else body = (media.blob ? `<video src="${esc(media.url)}" muted playsinline preload="metadata"></video>`
+    : `<img src="${esc(media.url)}/thumbnail" alt="" draggable="false" onerror="this.hidden=true">`)
+    + '<button type="button" class="cv-play" data-cv-act="open" title="播放视频" aria-label="播放视频">▶</button>';
+  const ratio = node.ratio ? `aspect-ratio:${node.ratio.replace(':', '/')}` : !media && node.type === 'asset' ? 'aspect-ratio:4/3'
+    : kind === 'video' ? 'aspect-ratio:16/9' : '';
+  const vers = run.versions.length > 1 && !run.busy ? `<div class="cv-vers"><button type="button" data-cv-act="prev" title="上一个版本" aria-label="上一个版本">‹</button>
+    <span data-no-i18n>${run.cur + 1}/${run.versions.length}</span><button type="button" data-cv-act="next" title="下一个版本" aria-label="下一个版本">›</button></div>` : '';
+  return `<div class="cv-node-head"><span class="cv-node-name"><span>${CV_NAMES[node.type]}</span> <span data-no-i18n>${node.no}${node.media ? ' · ' + esc(node.media.name) : ''}</span></span>
+      <span class="cv-node-acts">${media && media.kind !== 'audio' ? act('open', media.kind === 'video' ? '播放视频' : '打开') : ''}
+        ${media ? `<a href="${esc(media.url)}" download="${esc(media.name)}" title="下载" aria-label="下载">${cvIcon('download')}</a>` : ''}
+        ${act('copy', '创建副本')}${act('del', '删除节点')}</span></div>
+    <div class="cv-body" style="${ratio}">${body}${vers}
+      ${run.busy ? '<div class="cv-state" role="status"><span class="spin"></span><span>生成中</span><span class="mono" data-cv-elapsed data-no-i18n></span></div>' : ''}</div>
+    ${run.error ? `<div class="cv-fail" role="alert" data-mt>${esc(run.error)}</div>` : ''}
+    ${node.type === 'asset' ? '' : '<button type="button" class="cv-dot in" data-cv-dot="in" title="添加参考" aria-label="添加参考"></button>'}
+    <button type="button" class="cv-dot out" data-cv-dot="out" title="用它继续创作" aria-label="用它继续创作"></button>`;
+}
+
+const cvResize = new ResizeObserver(() => { cvDrawEdges(); cvPlacePanel(); });
+function cvRender(){
+  if (!$('tab-canvas').classList.contains('active')) return;
+  const ids = new Set(cvDoc.nodes.map(n => n.id));
+  for (const [id, c] of cvEls) if (!ids.has(id)){ cvResize.unobserve(c.el); c.el.remove(); cvEls.delete(id); }
+  for (const node of cvDoc.nodes){
+    const run = cvRuns[node.id];
+    const sig = JSON.stringify([node.media, node.ratio, run?.versions.length, run?.cur, run?.busy, run?.error]);
+    let c = cvEls.get(node.id);
+    if (!c){
+      const el = document.createElement('div');
+      el.className = 'cv-node';
+      el.dataset.id = node.id;
+      el.tabIndex = 0;
+      $('cvNodes').append(el);
+      cvEls.set(node.id, c = {el});
+      cvResize.observe(el);
+    }
+    if (c.sig !== sig){ c.sig = sig; c.el.innerHTML = cvNodeHtml(node); }
+    const box = c.el.querySelector('[data-cv-text]');
+    if (box && box.value !== node.text) box.value = node.text;
+    c.el.classList.toggle('is-tall', ['9:16', '3:4'].includes(node.ratio));
+    c.el.classList.toggle('on', cvSel?.id === node.id);
+    c.el.style.transform = `translate(${node.x}px,${node.y}px)`;
+  }
+  $('cvEmpty').hidden = cvDoc.nodes.length > 0;
+  $('cvNoAccount').hidden = authOK !== true || accounts.some(a => a.enabled);
+  document.querySelector('[data-cv-cmd=undo]').disabled = !cvUndo.length;
+  document.querySelector('[data-cv-cmd=redo]').disabled = !cvRedo.length;
+  document.querySelector('[data-cv-cmd=clear]').disabled = !cvDoc.nodes.length;
+  cvRenderPanel();
+  cvMove();
+  cvTick();
+}
+/* 只更新位置，不重建内容：平移、缩放、拖动时调用 */
+function cvMove(){
+  const {x, y, z} = cvView, dot = 24 * z;
+  $('cvWorld').style.transform = `translate(${x}px,${y}px) scale(${z})`;
+  $('cvStage').style.backgroundSize = `${dot}px ${dot}px`;
+  $('cvStage').style.backgroundPosition = `${x}px ${y}px`;
+  $('cvZoomTxt').textContent = Math.round(z * 100) + '%';
+  cvDrawEdges();
+  cvPlacePanel();
+  cvDrawMap();
+}
+const cvBox = node => { const el = cvEls.get(node.id)?.el; return {x: node.x, y: node.y, w: el?.offsetWidth || CV_W, h: el?.offsetHeight || 200}; };
+const cvCurve = (a, b) => { const d = Math.max(40, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y}C${a.x + d},${a.y} ${b.x - d},${b.y} ${b.x},${b.y}`; };
+function cvAnchor(id, side){ const b = cvBox(cvNode(id)); return {x: side === 'out' ? b.x + b.w : b.x, y: b.y + b.h / 2}; }
+let cvWire = null;                  // 正在拖出的连线 {a, b}
+function cvDrawEdges(){
+  $('cvEdges').innerHTML = cvDoc.edges.map(e => {
+    const d = cvCurve(cvAnchor(e.from, 'out'), cvAnchor(e.to, 'in'));
+    const on = cvSel && [e.id, e.from, e.to].includes(cvSel.id);
+    return `<path class="hit" data-edge="${e.id}" d="${d}"/><path class="${cvRuns[e.to]?.busy ? 'busy' : on ? 'on' : ''}" d="${d}"/>`;
+  }).join('') + (cvWire ? `<path class="on" d="${cvCurve(cvWire.a, cvWire.b)}"/>` : '');
+}
+function cvBounds(){
+  const boxes = cvDoc.nodes.map(cvBox);
+  const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y)) - 34;
+  return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
+}
+function cvDrawMap(){
+  const map = $('cvMap');
+  const off = !cvMapOn || !cvDoc.nodes.length;
+  map.toggleAttribute('hidden', off);   // SVG 元素没有 hidden 属性接口
+  if (off) return;
+  const s = cvStageBox(), v = {x: -cvView.x / cvView.z, y: -cvView.y / cvView.z, w: s.width / cvView.z, h: s.height / cvView.z}, b = cvBounds();
+  const x = Math.min(b.x, v.x), y = Math.min(b.y, v.y), w = Math.max(b.x + b.w, v.x + v.w) - x, h = Math.max(b.y + b.h, v.y + v.h) - y;
+  map.setAttribute('viewBox', `${x - w * .04} ${y - h * .04} ${w * 1.08} ${h * 1.08}`);
+  const rect = (r, cls) => `<rect class="${cls}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`;
+  map.innerHTML = cvDoc.nodes.map(n => rect(cvBox(n), cvSel?.id === n.id ? 'on' : '')).join('') + rect(v, 'view');
+}
+function cvZoom(z, cx, cy){
+  const b = cvStageBox();
+  cx = cx ?? b.left + b.width / 2; cy = cy ?? b.top + b.height / 2;
+  z = Math.min(2, Math.max(.15, z));
+  const p = cvToWorld(cx, cy);
+  cvView = {z, x: cx - b.left - p.x * z, y: cy - b.top - p.y * z};
+  cvMove();
+  cvSave();
+}
+function cvFit(){
+  if (!cvDoc.nodes.length) return;
+  const s = cvStageBox(), b = cvBounds();
+  const z = Math.min(1, Math.max(.15, Math.min((s.width - 150) / b.w, (s.height - 130) / b.h)));
+  cvView = {z, x: (s.width - b.w * z) / 2 - b.x * z, y: (s.height - b.h * z) / 2 - b.y * z};
+  cvMove();
+  cvSave();
+}
+function cvTick(){
+  for (const [id, {el}] of cvEls){
+    const box = el.querySelector('[data-cv-elapsed]');
+    if (box) box.textContent = Math.max(0, Math.floor((Date.now() - cvRuns[id].started) / 1000)) + 's';
+  }
+}
+
+/* ---------- 参数面板 ---------- */
+function cvRenderPanel(){
+  const node = cvSel?.kind === 'node' ? cvNode(cvSel.id) : null, panel = $('cvPanel');
+  panel.hidden = !node || node.type === 'asset';
+  if (panel.hidden){ cvPanelSig = ''; return; }
+  const {refs, texts} = cvInputs(node), busy = !!cvRuns[node.id]?.busy;
+  const has = kind => refs.some(r => r.kind === kind);
+  const sig = JSON.stringify([node.id, busy, refs.map(r => [r.edge.id, r.tag, r.media?.url]), texts.map(i => i.edge.id)]);
+  if (sig === cvPanelSig) return;
+  cvPanelSig = sig;
+  const chip = (edge, view, name, tag) => `<div class="studio-ref">
+    <button type="button" class="ref-tag" ${tag ? `data-cv-tag="${tag}"` : 'disabled'}><span class="ref-view">${view}</span><span class="ref-name">${name}</span></button>
+    <button type="button" class="ref-del" data-cv-cut="${edge.id}" title="断开连接" aria-label="断开连接">×</button></div>`;
+  const view = ({kind, media}) => !media ? cvIcon(kind === 'audio' ? 'asset' : kind)
+    : kind === 'image' ? `<img src="${esc(media.url)}" alt="">`
+    : kind === 'audio' ? '♪' : media.blob ? `<video src="${esc(media.url)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(media.url)}/thumbnail" alt="">`;
+  const isVideo = node.type === 'video', options = (list, value) => list.map(([v, label]) => `<option value="${v}" ${v === value ? 'selected' : ''}>${label}</option>`).join('');
+  panel.innerHTML = `<div class="cv-refs">${refs.map(r => chip(r.edge, view(r), r.tag, r.tag)).join('')}
+      ${texts.map(i => chip(i.edge, cvIcon('text'), '文本')).join('')}
+      <button type="button" class="ghost ref-add" data-cv-ref title="添加参考" aria-label="添加参考">+</button></div>
+    <textarea data-cv-field="prompt" data-no-i18n rows="3" aria-label="${t('提示词')}" placeholder="${t(node.type === 'text' ? '想让 Muse 写什么？' : isVideo ? '描述镜头里发生的事；点击素材可插入标记' : '描述你想要的画面；点击素材可插入标记')}"></textarea>
+    <div class="cv-opts">
+      ${node.type === 'text' ? '' : `<select data-cv-field="ratio" aria-label="比例">${options(ST_RATIOS[node.type].map(r => [r, r]), node.ratio)}</select>`}
+      ${isVideo ? `<label><input type="number" data-cv-field="duration" value="${node.duration}" min="4" max="30" step="1" required aria-label="时长(秒)"><span>秒</span></label>` : ''}
+      ${isVideo && has('video') ? `<select data-cv-field="mode" aria-label="参考视频用途">${options([['', '按提示词理解'], ['edit', '修改参考视频'], ['extend', '接着参考视频往下拍']], node.mode)}</select>` : ''}
+      ${node.type === 'image' && has('image') ? `<label><span class="switch"><input type="checkbox" data-cv-field="keep" ${node.keep ? 'checked' : ''}><span class="slider"></span></span><span>保留文字和 Logo</span></label>` : ''}
+      <button type="submit" ${busy ? 'disabled' : ''}>${busy ? '生成中' : node.type === 'text' ? '生成文本' : isVideo ? '生成视频' : '生成图片'}</button>
+    </div>`;
+  panel.querySelector('textarea').value = node.prompt;
+}
+/* 在节点的下、右、左、上四个位置里，选遮住节点最少的一个 */
+function cvPlacePanel(){
+  const panel = $('cvPanel');
+  if (panel.hidden || !cvSel) return;
+  const s = cvStageBox(), z = cvView.z, w = panel.offsetWidth, h = panel.offsetHeight, gap = 14, head = 34 * z;
+  const onScreen = node => { const b = cvBox(node); return {x: cvView.x + b.x * z, y: cvView.y + b.y * z, w: b.w * z, h: b.h * z}; };
+  const n = onScreen(cvNode(cvSel.id)), boxes = cvDoc.nodes.map(onScreen), mid = n.x + n.w / 2 - w / 2;
+  const span = (a, aw, b, bw) => Math.max(0, Math.min(a + aw, b + bw) - Math.max(a, b));
+  const spots = [[mid, n.y + n.h + gap], [n.x + n.w + 30, n.y], [n.x - w - 30, n.y], [mid, n.y - h - head - gap]].map(([x, y]) => {
+    x = Math.max(12, Math.min(s.width - w - 76, x));
+    y = Math.max(12, Math.min(s.height - h - 12, y));
+    return {x, y, cover: boxes.reduce((sum, b) => sum + span(x, w, b.x, b.w) * span(y, h, b.y - head, b.h + head), 0)};
+  });
+  const best = spots.reduce((a, b) => b.cover < a.cover ? b : a);
+  panel.style.left = best.x + 'px';
+  panel.style.top = best.y + 'px';
+}
+
+/* ---------- 菜单 ---------- */
+function cvOpenMenu(x, y, items){
+  const menu = $('cvMenu'), b = $('tab-canvas').getBoundingClientRect();
+  cvMenuDo = items.map(i => i[2]);
+  menu.innerHTML = items.map(([icon, label], i) => `<button type="button" role="menuitem" data-cv-item="${i}">${cvIcon(icon)}<span>${label}</span></button>`).join('');
+  menu.hidden = false;
+  menu.style.left = Math.max(8, Math.min(x - b.left, b.width - menu.offsetWidth - 8)) + 'px';
+  menu.style.top = Math.max(8, Math.min(y - b.top, b.height - menu.offsetHeight - 8)) + 'px';
+  menu.querySelector('button').focus({preventScroll: true});
+}
+function cvCloseMenu(){
+  if ($('cvMenu').hidden) return;
+  $('cvMenu').hidden = true;
+  cvWire = null;
+  cvDrawEdges();
+}
+/* link 为空是普通新建；{from} 从节点往后接；{to} 给节点添加参考 */
+function cvAddMenu(x, y, at, link = {}){
+  const make = type => [type, link.to ? CV_NAMES[type] : {text: '生成文本', image: '生成图片', video: '生成视频'}[type], () => cvAddNode(type, at, link)];
+  const src = link.from && cvKindOf(cvNode(link.from));
+  const types = ['text', 'image', 'video'].filter(type =>
+    !(type === 'text' && (src === 'video' || src === 'audio')) && !(type === 'video' && link.to && cvNode(link.to).type === 'text'));
+  cvOpenMenu(x, y, [...(link.from ? [] : [
+    ['asset', '上传文件', () => cvPickFiles(at, link)],
+    ['library', '从媒体库选择', () => cvPickLibrary(at, link)]]), ...types.map(make)]);
+}
+const cvBeside = (id, side) => { const n = cvNode(id); return {x: n.x + (side === 'out' ? 1 : -1) * (CV_W + CV_GAP), y: n.y}; };
+function cvDotMenu(id, side, x, y, at){ cvAddMenu(x, y, at || cvBeside(id, side), side === 'out' ? {from: id} : {to: id}); }
+
+/* ---------- 指针操作 ---------- */
+$('cvStage').addEventListener('pointerdown', e => {
+  cvCloseMenu();
+  if (e.button > 1 || !e.isPrimary) return;
+  const stage = $('cvStage'), dot = e.target.closest('[data-cv-dot]'), nodeEl = e.target.closest('.cv-node'), edge = e.target.closest('[data-edge]');
+  const id = nodeEl?.dataset.id, start = {x: e.clientX, y: e.clientY}, view = {...cvView};
+  if (id && !dot) cvSelect('node', id);
+  if (!dot && e.target.closest('button,a,textarea,audio,.cv-fail')) return;
+  if (!id){
+    document.activeElement?.blur();
+    cvSelect('edge', edge?.dataset.edge);
+  }
+  const node = id && cvNode(id), from = node && {x: node.x, y: node.y};
+  let moved = false, target = null;
+  const move = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    const dx = ev.clientX - start.x, dy = ev.clientY - start.y;
+    if (!moved){
+      if (Math.hypot(dx, dy) < 4) return;
+      moved = true;
+      stage.setPointerCapture(e.pointerId);
+      if (node && !dot) cvMark();
+      if (!node) stage.classList.add('is-pan');
+    }
+    if (dot){
+      const side = dot.dataset.cvDot, p = cvToWorld(ev.clientX, ev.clientY), own = cvAnchor(id, side);
+      cvWire = side === 'out' ? {a: own, b: p} : {a: p, b: own};
+      target?.classList.remove('is-target');
+      target = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cv-node');
+      if (target?.dataset.id === id) target = null;
+      target?.classList.add('is-target');
+      cvDrawEdges();
+    } else if (node){
+      node.x = Math.round(from.x + dx / cvView.z);
+      node.y = Math.round(from.y + dy / cvView.z);
+      nodeEl.style.transform = `translate(${node.x}px,${node.y}px)`;
+      cvDrawEdges(); cvPlacePanel(); cvDrawMap();
+    } else {
+      cvView = {...view, x: view.x + dx, y: view.y + dy};
+      cvMove();
+    }
+  };
+  const end = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    for (const [type, fn] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]]) removeEventListener(type, fn);
+    stage.classList.remove('is-pan');
+    target?.classList.remove('is-target');
+    if (ev.type === 'pointercancel'){ cvWire = null; return cvRender(); }
+    if (dot && moved){
+      const side = dot.dataset.cvDot;
+      if (target){
+        const pair = side === 'out' ? [id, target.dataset.id] : [target.dataset.id, id], error = cvLinkError(...pair);
+        cvWire = null;
+        if (error){ toast(error, 'warn'); return cvRender(); }
+        cvMark();
+        cvLink(...pair);
+        cvSel = {kind: 'node', id: pair[1]};   // 接下来通常是给接收参考的节点写提示词
+        cvChanged();
+      } else {
+        const p = cvToWorld(ev.clientX, ev.clientY);
+        cvDotMenu(id, side, ev.clientX, ev.clientY, {x: side === 'out' ? p.x : p.x - CV_W, y: p.y - 90});
+      }
+    } else if (moved) cvChanged();
+  };
+  for (const [type, fn] of [['pointermove', move], ['pointerup', end], ['pointercancel', end]]) addEventListener(type, fn);
+});
+$('cvStage').addEventListener('wheel', e => {
+  // 正在编辑的文本框自己滚动；其余位置：滚动平移，捏合或按住 Ctrl/⌘ 缩放
+  if (!e.ctrlKey && !e.metaKey && e.target === document.activeElement && e.target.matches('textarea')) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 16 : 1;
+  if (e.ctrlKey || e.metaKey) return cvZoom(cvView.z * Math.exp(-Math.max(-60, Math.min(60, e.deltaY * unit)) * .008), e.clientX, e.clientY);
+  cvView.x -= (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit;
+  cvView.y -= (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit;
+  cvCloseMenu();
+  cvMove();
+  cvSave();
+}, {passive: false});
+$('cvStage').addEventListener('contextmenu', e => {
+  if (e.target.closest('textarea,.cv-fail')) return;
+  e.preventDefault();
+  const id = e.target.closest('.cv-node')?.dataset.id, edge = e.target.closest('[data-edge]')?.dataset.edge;
+  if (id || edge){
+    cvSelect(id ? 'node' : 'edge', id || edge);
+    return cvOpenMenu(e.clientX, e.clientY, [...(id ? [['copy', '创建副本', () => cvDuplicate(id)]] : []), ['del', id ? '删除节点' : '断开连接', cvDelete]]);
+  }
+  cvAddMenu(e.clientX, e.clientY, cvToWorld(e.clientX, e.clientY));
+});
+$('cvStage').addEventListener('dblclick', e => {
+  if (e.target.closest('button,a,textarea,audio,.cv-fail,[data-edge]')) return;
+  const id = e.target.closest('.cv-node')?.dataset.id;
+  if (!id) return cvAddMenu(e.clientX, e.clientY, cvToWorld(e.clientX, e.clientY));
+  const media = cvMediaOf(cvNode(id));
+  if (media && media.kind !== 'audio') showMediaPreview(media);
+});
+$('cvStage').addEventListener('click', e => {
+  const id = e.target.closest('.cv-node')?.dataset.id, act = e.target.closest('[data-cv-act]')?.dataset.cvAct, dot = e.target.closest('[data-cv-dot]');
+  if (!id) return;
+  if (dot){ const b = dot.getBoundingClientRect(); return cvDotMenu(id, dot.dataset.cvDot, b.right, b.top); }
+  const node = cvNode(id), run = cvRuns[id];
+  if (act === 'open') showMediaPreview(cvMediaOf(node));
+  if (act === 'copy') cvDuplicate(id);
+  if (act === 'del'){ cvSel = {kind: 'node', id}; cvDelete(); }
+  if (act === 'upload') cvPickFiles(null, {into: id});
+  if (act === 'library') cvPickLibrary(null, {into: id});
+  if (act === 'prev' || act === 'next'){
+    run.cur = (run.cur + (act === 'next' ? 1 : -1) + run.versions.length) % run.versions.length;
+    cvChanged();
+  }
+});
+$('cvStage').addEventListener('focusin', e => {
+  const el = e.target.closest('.cv-node');
+  if (el && cvSel?.id !== el.dataset.id) cvSelect('node', el.dataset.id);
+});
+$('cvStage').addEventListener('input', e => {
+  if (!e.target.matches('[data-cv-text]')) return;
+  const id = e.target.closest('.cv-node').dataset.id;
+  cvMark('text:' + id);
+  cvNode(id).text = e.target.value;
+  cvSave();
+});
+
+/* ---------- 面板、工具栏与菜单事件 ---------- */
+$('cvPanel').addEventListener('input', e => {
+  const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
+  if (!field || !node) return;
+  cvMark(field + ':' + node.id);
+  node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;
+  cvChanged();
+});
+$('cvPanel').addEventListener('click', e => {
+  const tag = e.target.closest('[data-cv-tag]'), cut = e.target.closest('[data-cv-cut]'), add = e.target.closest('[data-cv-ref]');
+  if (tag){
+    const box = $('cvPanel').querySelector('textarea');
+    stInsertTag(tag.dataset.cvTag, box);
+    box.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  if (cut){ cvMark(); cvUnlink(cut.dataset.cvCut); cvChanged(); }
+  if (add){ const b = add.getBoundingClientRect(); cvDotMenu(cvSel.id, 'in', b.left, b.bottom + 6); }
+});
+$('cvPanel').addEventListener('submit', e => { e.preventDefault(); cvGenerate(cvSel.id); });
+$('cvPanel').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing){ e.preventDefault(); cvGenerate(cvSel.id); }
+});
+$('cvMenu').addEventListener('click', e => {
+  const item = e.target.closest('[data-cv-item]');
+  if (!item) return;
+  cvCloseMenu();
+  cvMenuDo[item.dataset.cvItem]();
+});
+$('cvMenu').addEventListener('keydown', e => {
+  const step = {ArrowDown: 1, ArrowUp: -1}[e.key], items = [...$('cvMenu').children];
+  if (!step) return;
+  e.preventDefault();
+  items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#cvMenu')) cvCloseMenu(); }, true);
+$('cvAdd').addEventListener('click', e => { const b = e.currentTarget.getBoundingClientRect(); cvAddMenu(b.left - 204, b.top, cvCenter()); });
+$('cvFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; cvFileDo(files); });
+const CV_CMDS = {
+  undo: () => cvStep(cvUndo, cvRedo), redo: () => cvStep(cvRedo, cvUndo),
+  in: () => cvZoom(cvView.z * 1.25), out: () => cvZoom(cvView.z / 1.25), reset: () => cvZoom(1), fit: cvFit,
+  library: () => cvPickLibrary(cvCenter()),
+  map: () => { cvMapOn = !cvMapOn; document.querySelector('[data-cv-cmd=map]').setAttribute('aria-pressed', cvMapOn); cvDrawMap(); },
+  clear: () => { cvMark(); cvDoc = {nodes: [], edges: []}; cvSel = null; cvChanged(); toast('画布已清空，可以撤销', 'ok'); },
+};
+$('tab-canvas').addEventListener('click', e => { const cmd = e.target.closest('[data-cv-cmd]'); if (cmd) CV_CMDS[cmd.dataset.cvCmd](); });
+$('cvMap').addEventListener('click', e => {
+  const m = $('cvMap').getScreenCTM().inverse(), s = cvStageBox(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
+  cvView = {...cvView, x: s.width / 2 - p.x * cvView.z, y: s.height / 2 - p.y * cvView.z};
+  cvMove();
+  cvSave();
+});
+$('cvTemplates').innerHTML = CV_TEMPLATES.map((x, i) => `<button type="button" class="ghost" data-cv-template="${i}">${x.name}</button>`).join('');
+$('cvTemplates').addEventListener('click', e => { const b = e.target.closest('[data-cv-template]'); if (b) cvUseTemplate(Number(b.dataset.cvTemplate)); });
+
+const cvActive = () => $('tab-canvas').classList.contains('active') && !document.querySelector('dialog[open]');
+document.addEventListener('keydown', e => {
+  if (!cvActive()) return;
+  if (e.key === 'Escape'){ if ($('cvMenu').hidden) cvSelect(); else cvCloseMenu(); return; }
+  if (e.target.closest('input,textarea,select')) return;
+  const mod = e.metaKey || e.ctrlKey, key = e.key.toLowerCase();
+  let run;
+  if (key === 'delete' || key === 'backspace') run = cvDelete;
+  else if (mod && key === 'z') run = e.shiftKey ? CV_CMDS.redo : CV_CMDS.undo;
+  else if (mod && key === 'y') run = CV_CMDS.redo;
+  else if (mod && key === 'd' && cvSel?.kind === 'node') run = () => cvDuplicate(cvSel.id);
+  if (run){ e.preventDefault(); run(); }
+});
+document.addEventListener('paste', e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (!cvActive() || !files.length) return;
+  e.preventDefault();
+  cvAddFiles(files, cvCenter());
+});
+for (const type of ['dragover', 'dragleave', 'drop']) $('cvStage').addEventListener(type, e => {
+  if (![...e.dataTransfer.types].includes('Files')) return;
+  e.preventDefault();
+  $('cvStage').classList.toggle('is-drop', type === 'dragover');
+  if (type === 'drop') cvAddFiles([...e.dataTransfer.files], cvToWorld(e.clientX, e.clientY));
+});
+new ResizeObserver(() => { if (cvActive()) cvMove(); }).observe($('cvStage'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) cvSaveNow(); else cvPoll(); });
+setInterval(cvPoll, 3000);
+setInterval(() => { if (cvActive() && !document.hidden) cvTick(); }, 1000);
 
 /* ================= 在线测试 ================= */
 async function runImage(){
@@ -3900,7 +5845,7 @@ async function runImage(){
       <pre class="out">${esc(JSON.stringify(r, null, 2))}</pre>`;
     loadMedia();
   }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out">${esc(e.message)}</pre>`;
+    box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
   }finally{ btn.disabled = false; btn.textContent = '开始生成图片'; }
 }
 
@@ -3928,7 +5873,7 @@ async function runVideo(){
         btn.disabled = false; btn.textContent = '开始生成视频';
         loadMedia(); loadTasks();
       }else if (s.status === 'failed'){
-        box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out">${esc(s.error||'')}</pre>`;
+        box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(s.error||'')}</pre>`;
         btn.disabled = false; btn.textContent = '开始生成视频';
       }else{
         box.innerHTML = `<span class="spin"></span>任务 ${esc(s.status)} · 已等待 ${el}s（视频通常 60–120 秒）…`;
@@ -3937,7 +5882,7 @@ async function runVideo(){
     };
     tick();
   }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 创建任务失败</b><pre class="out">${esc(e.message)}</pre>`;
+    box.innerHTML = `<b style="color:var(--bad)">✗ 创建任务失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
     btn.disabled = false; btn.textContent = '开始生成视频';
   }
 }
@@ -3995,7 +5940,7 @@ async function loadRepoStatus(force){
     badge.textContent = `${state} · ${lVer} (${s.local_sha || 'unknown'})`;
     topBtn.classList.toggle('updpill-alert', !!notify);
     topBtn.innerHTML = `📦 <span id="repoTopTxt">${esc(lVer)}${s.has_update && !notify ? '' : ' · ' + esc(state)}</span>`;
-    const bannerHighlights = LANG === 'en' ? (s.highlights_en || s.highlights) : s.highlights;
+    const bannerHighlights = LANG !== 'zh' ? (s.highlights_en || s.highlights) : s.highlights;
     $('updBannerVer').textContent = rVer + ' (' + (s.remote_sha || 'unknown') + ')';
     $('updBannerMsg').textContent = s.managed_deployment
       ? (LANG === 'en' ? 'Rebuild and switch the configured image to update.' : '请从配置的仓库分支重建并切换镜像。')
@@ -4011,7 +5956,7 @@ async function loadRepoStatus(force){
     }
 
     let html = '';
-    const highlights = (LANG === 'en' && Array.isArray(s.highlights_en) && s.highlights_en.length) ? s.highlights_en : s.highlights;
+    const highlights = (LANG !== 'zh' && Array.isArray(s.highlights_en) && s.highlights_en.length) ? s.highlights_en : s.highlights;
     if (Array.isArray(highlights) && highlights.length){
       html += `<div style="margin-bottom:8px"><b style="color:var(--text)">✨ 当前版本核心特性 (${esc(rVer)})：</b><ul style="margin:4px 0 0 18px;padding:0;color:var(--muted)">` +
         highlights.map(h => `<li>${esc(h)}</li>`).join('') + `</ul></div>`;
@@ -4019,7 +5964,7 @@ async function loadRepoStatus(force){
     if (Array.isArray(s.recent_commits) && s.recent_commits.length){
       html += `<div><b style="color:var(--text)">📜 官方仓库最近提交动态：</b><div style="margin-top:5px;display:flex;flex-direction:column;gap:4px">` +
         s.recent_commits.slice(0, 5).map(c =>
-          `<div style="display:flex;gap:8px;align-items:center"><a href="${esc(c.url)}" target="_blank" class="mono" style="color:var(--accent)">[${esc(c.sha)}]</a><span>${esc(c.message)}</span><span class="mono" style="margin-left:auto">${esc((c.date||'').replace('T',' ').replace('Z',''))}</span></div>`
+          `<div style="display:flex;gap:8px;align-items:center"><a href="${esc(c.url)}" target="_blank" class="mono" style="color:var(--accent)">[${esc(c.sha)}]</a><span data-mt>${esc(c.message)}</span><span class="mono" style="margin-left:auto">${esc((c.date||'').replace('T',' ').replace('Z',''))}</span></div>`
         ).join('') + `</div></div>`;
     }
     if (box) box.innerHTML = html || '<span style="color:var(--muted)">暂无提交记录</span>';

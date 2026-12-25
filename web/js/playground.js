@@ -32,7 +32,7 @@ async function runImage(){
       <pre class="out">${esc(JSON.stringify(r, null, 2))}</pre>`;
     loadMedia();
   }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out">${esc(e.message)}</pre>`;
+    box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
   }finally{ btn.disabled = false; btn.textContent = '开始生成图片'; }
 }
 
@@ -60,7 +60,7 @@ async function runVideo(){
         btn.disabled = false; btn.textContent = '开始生成视频';
         loadMedia(); loadTasks();
       }else if (s.status === 'failed'){
-        box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out">${esc(s.error||'')}</pre>`;
+        box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(s.error||'')}</pre>`;
         btn.disabled = false; btn.textContent = '开始生成视频';
       }else{
         box.innerHTML = `<span class="spin"></span>任务 ${esc(s.status)} · 已等待 ${el}s（视频通常 60–120 秒）…`;
@@ -69,7 +69,7 @@ async function runVideo(){
     };
     tick();
   }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 创建任务失败</b><pre class="out">${esc(e.message)}</pre>`;
+    box.innerHTML = `<b style="color:var(--bad)">✗ 创建任务失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
     btn.disabled = false; btn.textContent = '开始生成视频';
   }
 }

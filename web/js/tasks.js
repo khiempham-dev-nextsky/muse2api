@@ -1,5 +1,7 @@
 /* ================= 任务记录 ================= */
 let allTasks = [];
+const TASK_STATUS_VI = LANG === 'vi'
+  ? { queued: 'Đang chờ', processing: 'Đang chạy', succeeded: 'Đã xong', failed: 'Thất bại' } : {};
 let taskPage = 1;
 let taskPageSize = 20;
 let taskSortDesc = true;
@@ -108,7 +110,7 @@ function renderTasks(){
     if (item.result && item.result.url){
       out = `<a class="task-res-link" href="${esc(item.result.url)}" target="_blank">查看结果 ↗</a>${item.result.bytes ? ` <span class="mono">${fmtBytes(item.result.bytes)}</span>` : ''}`;
     } else if (item.error){
-      out = `<span style="color:var(--bad)">${esc(item.error).slice(0,120)}</span>`;
+      out = `<span class="task-err" title="${esc(item.error)}" data-mt>${esc(item.error)}</span>`;
     }
     const kindBadge = item.kind === 'video'
       ? '<span class="badge info">视频</span>'
@@ -117,7 +119,7 @@ function renderTasks(){
       <td class="mono"><b style="color:var(--text)">${esc(item.id)}</b>${item.account ? `<br><small>${esc(accountText)} · #${item.attempt || 1}</small>` : ''}</td>
       <td>${kindBadge}</td>
       <td><span class="ellip" title="${esc(item.prompt)}">${esc(item.prompt)}</span></td>
-      <td><span class="badge ${cls}">${esc(item.status)}</span></td>
+      <td><span class="badge ${cls}">${esc(TASK_STATUS_VI[norm] || item.status)}</span></td>
       <td class="mono">${taskDuration(item)}</td>
       <td class="mono">${fmtTime(item.created_at)}</td>
       <td>${out}</td>

@@ -71,11 +71,11 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
     if page.js(expr):return
     time.sleep(.1)
    raise AssertionError('Condition failed: '+expr)
-  wait("document.querySelectorAll('#poolBody tr').length===8")
-  measure="""(()=>{const s=document.querySelector('aside.sidebar'),m=document.querySelector('main'),w=document.querySelector('#poolBody').closest('.tblwrap'),n=document.querySelector('#poolBody td.ellip'),r=document.querySelector('#poolBody tr:first-child');return {viewport:innerWidth,sidebarWidth:s?s.getBoundingClientRect().width:0,mainWidth:m.getBoundingClientRect().width,bodyWidth:document.documentElement.scrollWidth,tableWidth:w.clientWidth,tableScroll:w.scrollWidth,noteDisplay:getComputedStyle(n).display,noteWhiteSpace:getComputedStyle(n).whiteSpace,buttons:r.querySelectorAll('button').length,visibleActs:r.querySelectorAll('.acts > button, .more-trigger').length,menuItems:r.querySelectorAll('.more-menu [role="menuitem"]').length,hasToggle:!!r.querySelector('input[type="checkbox"]')}})()"""
+  wait("document.querySelectorAll('#poolBody .acc').length===8")
+  measure="""(()=>{const s=document.querySelector('aside.sidebar'),m=document.querySelector('main'),r=document.querySelector('#poolBody .acc');return {viewport:innerWidth,sidebarWidth:s?s.getBoundingClientRect().width:0,mainWidth:m.getBoundingClientRect().width,bodyWidth:document.documentElement.scrollWidth,clipped:[...r.querySelectorAll('.acc-main,.acc-login,.acc-quota,.acc-acts,button')].filter(e=>e.checkVisibility()&&(e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>r.getBoundingClientRect().right+1)).map(e=>e.className||e.textContent),visibleActs:r.querySelectorAll('.acc-acts > button, .more-trigger').length,menuItems:r.querySelectorAll('.more-menu [role="menuitem"]').length,hasToggle:!!r.querySelector('input[type="checkbox"]')}})()"""
   for lang in (['zh'] if args.probe_only else ['zh','en']):
    if lang=='en':
-    page.js("localStorage.setItem('muse2api_lang','en');location.reload()");wait("typeof LANG !== 'undefined' && LANG==='en' && document.querySelectorAll('#poolBody tr').length===8")
+    page.js("localStorage.setItem('muse2api_lang','en');location.reload()");wait("typeof LANG !== 'undefined' && LANG==='en' && document.querySelectorAll('#poolBody .acc').length===8")
    network.clear()
    page.js("goTab('media')")
    wait("document.querySelectorAll('#mediaGrid .tile').length===2")
@@ -107,9 +107,8 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
     effective=m['mainWidth']+(m['sidebarWidth'] if width>960 else 0)
     assert effective>=width-24,f'Page does not fill the viewport: {m}'
     assert m['bodyWidth']<=width+1,'Page overflows the viewport'
-    if width>=1280:assert m['tableScroll']<=m['tableWidth']+1,'Desktop account controls need horizontal scrolling'
-    assert m['noteDisplay']=='table-cell' and m['noteWhiteSpace']=='normal','Notes must retain table-cell layout and wrap'
-    assert m['hasToggle'] and m['visibleActs']==4 and m['menuItems']==4 and m['buttons']==8,m
+    assert not m['clipped'],m
+    assert m['hasToggle'] and m['visibleActs']==3 and m['menuItems']==6,m
     if width==1920 and not args.probe_only and args.screenshots:
      page.js("document.querySelector('#poolBody').scrollIntoView({block:'end'})")
      image=page.send('Page.captureScreenshot',{'format':'png'})
@@ -118,8 +117,8 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
    if not args.probe_only:
     page.send('Emulation.setDeviceMetricsOverride',{'width':1280,'height':844,'deviceScaleFactor':1,'mobile':False})
     time.sleep(.1)
-    page.js("document.querySelector('#poolBody tr:first-child .more-trigger').click()")
-    menu_rect=page.js("(()=>{const m=document.querySelector('#poolBody tr:first-child .more-menu.open');if(!m)return null;const r=m.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:innerWidth,h:innerHeight}})()")
+    page.js("document.querySelector('#poolBody .acc:first-child .more-trigger').click()")
+    menu_rect=page.js("(()=>{const m=document.querySelector('#poolBody .acc:first-child .more-menu.open');if(!m)return null;const r=m.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:innerWidth,h:innerHeight}})()")
     assert menu_rect and menu_rect['left']>=0 and menu_rect['right']<=menu_rect['w']+1 and menu_rect['bottom']<=menu_rect['h']+1,menu_rect
     page.js("closeRowMenus()")
     assert not page.js("document.querySelector('.more-menu.open')")
@@ -134,7 +133,7 @@ with tempfile.TemporaryDirectory(prefix='muse-layout-',dir=Path.home()) as home:
     wait("$('proxyServer').value==='' && $('proxyPassword').value===''")
   if not args.probe_only:
    assert not page.js('window.__errors')
-   print('PASS: full-width layout, desktop controls, contained mobile scrolling, Chinese/English and test-without-saving')
+   print('PASS: full-width layout, account rows fit every width, Chinese/English and test-without-saving')
    print('FEATURE_ERRORS',json.dumps(feature_errors),flush=True)
    assert not feature_errors,feature_errors
  finally:

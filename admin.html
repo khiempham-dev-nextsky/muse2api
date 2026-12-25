@@ -138,157 +138,23 @@
     font-size:11px;font-weight:500;color:var(--muted);background:var(--bg2);
     border:1px solid var(--line2);border-radius:6px;padding:1px 8px;font-variant-numeric:tabular-nums
   }
-  .card-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px}
-  .card-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .card-bar-right{display:flex;gap:8px;align-items:center}
   .hint{color:var(--muted);font-size:12.5px;margin:2px 0 12px;line-height:1.65}
   .hint code{
     background:rgba(11,7,6,.7);border:1px solid var(--line);border-radius:5px;
     padding:1px 6px;font-size:12px;color:var(--info)
   }
-  .add-acc-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:14px;align-items:stretch}
-  .add-acc-cookie{display:flex;flex-direction:column}
-  .add-acc-cookie textarea{flex:1;min-height:92px}
-  .add-acc-side{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
-  .add-acc-actions{display:flex;gap:8px;flex-wrap:wrap}
-  .add-acc-actions .primary-lg{flex:1;padding:10px 18px}
-  .warnbar{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(248,113,113,.07));
-    border:1px solid rgba(251,191,36,.42);border-left:3px solid var(--warn);
-    border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;
-    font-size:13px;line-height:1.65;color:var(--text)
-  }
-  .warnbar b{color:var(--warn)}
   .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
   .row>div{flex:1;min-width:170px}
   .copyline{display:flex;gap:7px;align-items:center}
   .copyline input{flex:1;font-family:ui-monospace,monospace;font-size:12.5px}
 
-  /* ---------- 分步引导 & Cookie 选项 Tab ---------- */
-  .cookie-shell{padding:0;overflow:hidden}
-  .subtabs-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    padding:12px 18px;background:rgba(11,7,6,.45);border-bottom:1px solid var(--line)
-  }
-  .subtabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .subtab{
-    display:inline-flex;align-items:center;gap:7px;
-    background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--muted);box-shadow:none;
-    padding:8px 14px;font-size:13px;font-weight:500;border-radius:9px;transition:.15s
-  }
-  .subtab svg{width:15px;height:15px;opacity:.8;flex:0 0 15px}
-  .subtab:hover{color:var(--text);background:rgba(255,255,255,.06);border-color:var(--line2)}
-  .subtab:active{transform:none}
-  .subtab.active{
-    color:var(--on-fill);font-weight:600;background:var(--fill);border-color:var(--fill)
-  }
-  .subtab.active svg{opacity:1}
-  .badge.copt-meta{display:none}.badge.copt-meta.active{display:inline-flex}
+  /* ---------- 提醒条 ---------- */
   .callout-warn{
     background:linear-gradient(90deg,rgba(251,191,36,.13),rgba(248,113,113,.06));
     border:1px solid rgba(251,191,36,.4);border-left:3px solid var(--warn);
     border-radius:10px;padding:11px 15px;font-size:12.5px;line-height:1.7;color:var(--text)
   }
   .callout-warn b{color:var(--warn)}
-  .callout-warn code{background:rgba(11,7,6,.7);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;color:var(--info)}
-  .copt-panel{display:none;padding:18px 20px}.copt-panel.active{display:block;animation:fade .16s ease}
-  .stepbox{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-bottom:1px solid rgba(59,46,39,.7)}
-  .stepbox:last-child{border-bottom:0;padding-bottom:2px}
-  .stepbox:first-of-type{padding-top:6px}
-  .step-split{display:grid;grid-template-columns:28px minmax(0,1fr) 290px;gap:14px 22px;align-items:center}
-  .step-split>.stepno{align-self:start;margin-top:2px}
-  .step-main{min-width:0}
-  .step-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .step-visual{
-    background:rgba(11,7,6,.65);border:1px solid var(--line);border-radius:11px;
-    padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)
-  }
-  .viz-unzip{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0}
-  .viz-folder{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--info);font-size:11px}
-  .viz-folder svg{width:34px;height:34px;}
-  .viz-folder.zip svg{color:var(--info)}
-  .viz-folder span{color:var(--muted);font-family:ui-monospace,monospace;font-size:10.5px;white-space:nowrap}
-  .viz-arrow{color:var(--muted);font-size:18px;margin-bottom:16px}
-  .viz-browser{display:flex;flex-direction:column;gap:9px;font-size:11px}
-  .viz-bar{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--panel);border:1px solid var(--line);border-radius:7px}
-  .viz-dots{display:inline-flex;gap:4px}
-  .viz-dots i{width:6px;height:6px;border-radius:50%;background:var(--line2);display:block}
-  .viz-url{font-family:ui-monospace,monospace;color:var(--muted);font-size:11px}
-  .viz-ext-row{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
-  .viz-ext-title{color:var(--text);font-weight:600;font-size:12px}
-  .viz-devmode{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
-  .viz-sw{display:inline-block;width:24px;height:13px;border-radius:999px;background:var(--fill);position:relative}
-  .viz-sw::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#fff}
-  .viz-ext-btns{display:flex;gap:6px}
-  .viz-pill{padding:4px 9px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-size:11px}
-  .viz-pill.hi{border-color:rgba(220,181,150,.6);background:rgba(220,181,150,.16);color:var(--info);font-weight:600}
-  .viz-popup-wrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-  .viz-toolbar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:5px 8px;background:var(--panel);border:1px solid var(--line);border-radius:7px}
-  .viz-url-mini{font-family:ui-monospace,monospace;font-size:11px;color:var(--muted)}
-  .viz-ext-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(220,181,150,.22);border:1px solid rgba(220,181,150,.55);font-size:12px}
-  .viz-popup{width:168px;background:var(--panel);border:1px solid var(--line2);border-radius:9px;padding:10px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
-  .viz-popup-hd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
-  .viz-ok-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
-  .viz-popup-btn{text-align:center;padding:5px 8px;border-radius:6px;background:var(--fill);color:var(--on-fill);font-size:11.5px;font-weight:600}
-  .stepno{
-    flex:0 0 26px;width:26px;height:26px;border-radius:50%;
-    background:var(--fill);color:var(--on-fill);
-    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;margin-top:1px
-  }
-  .btnlike{
-    display:inline-flex;align-items:center;gap:6px;
-    background:var(--fill);color:var(--on-fill);
-    border-radius:9px;padding:9px 16px;font-size:13px;font-weight:500;text-decoration:none;
-    transition:.15s
-  }
-  .btnlike:hover{background:#fff;color:var(--on-fill)}
-  .btnlike.ghostlike{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
-  .btnlike.ghostlike:hover{background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--text)}
-  .olsteps{margin:8px 0 0;padding-left:0;list-style:none;counter-reset:ols}
-  .olsteps>li{position:relative;padding:5px 0 5px 30px;font-size:12.5px;color:var(--muted);line-height:1.8;counter-increment:ols}
-  .olsteps>li::before{
-    content:counter(ols);position:absolute;left:0;top:6px;width:19px;height:19px;border-radius:50%;
-    background:var(--bg2);border:1px solid var(--line2);color:var(--text);font-size:11px;font-weight:650;
-    display:flex;align-items:center;justify-content:center
-  }
-  .olsteps>li>b{color:var(--text)}
-  .olsteps>li>code{background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px;color:var(--info)}
-  kbd{
-    display:inline-block;background:var(--bg2);border:1px solid var(--line2);border-bottom-width:2px;
-    border-radius:5px;padding:1px 7px;font-size:11.5px;color:var(--text);line-height:1.6;white-space:nowrap
-  }
-
-  /* ---------- 统计 ---------- */
-  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
-  .stat{
-    display:flex;align-items:center;gap:14px;
-    background:var(--panel);
-    border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px 18px;box-shadow:none;
-    transition:border-color .18s,transform .18s
-  }
-  .stat:hover{border-color:var(--line2);transform:translateY(-1px)}
-  .stat-ic{
-    flex:0 0 42px;width:42px;height:42px;border-radius:11px;
-    display:grid;place-items:center;
-    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--text)
-  }
-  .stat-ic svg{width:20px;height:20px}
-  .stat-body{min-width:0}
-  .stat.b{background:linear-gradient(135deg,rgba(220,181,150,.16) 0%,var(--panel2) 70%);border-color:rgba(220,181,150,.28)}
-  .stat.b .stat-ic{background:rgba(220,181,150,.16);border-color:rgba(220,181,150,.35);color:var(--info)}
-  .stat.g{background:linear-gradient(135deg,rgba(126,200,150,.14) 0%,var(--panel2) 70%);border-color:rgba(126,200,150,.26)}
-  .stat.g .stat-ic{background:rgba(126,200,150,.16);border-color:rgba(126,200,150,.35);color:var(--ok)}
-  .stat.r{background:linear-gradient(135deg,rgba(248,113,113,.14) 0%,var(--panel2) 70%);border-color:rgba(248,113,113,.26)}
-  .stat.r .stat-ic{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.35);color:var(--bad)}
-  .stat.y{background:linear-gradient(135deg,rgba(251,191,36,.14) 0%,var(--panel2) 70%);border-color:rgba(251,191,36,.26)}
-  .stat.y .stat-ic{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.35);color:var(--warn)}
-  .stat.p{background:linear-gradient(135deg,rgba(201,170,180,.15) 0%,var(--panel2) 70%);border-color:rgba(201,170,180,.28)}
-  .stat.p .stat-ic{background:rgba(201,170,180,.16);border-color:rgba(201,170,180,.35);color:var(--purple)}
-  .stat .k{color:var(--muted);font-size:12px;margin-bottom:2px;white-space:nowrap}
-  .stat .v{font-size:26px;font-weight:700;letter-spacing:.2px;line-height:1.2;font-variant-numeric:tabular-nums}
-  .stat.g .v{color:var(--ok)}.stat.r .v{color:var(--bad)}.stat.y .v{color:var(--warn)}.stat.b .v{color:var(--info)}.stat.p .v{color:#cbb0b8}
 
   /* ---------- 表单 ---------- */
   label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
@@ -314,7 +180,6 @@
   .proxy-auth summary{cursor:pointer;font-size:12.5px;color:var(--text);font-weight:500;user-select:none}
   .proxy-auth summary:hover{color:var(--accent)}
   .proxy-auth[open] summary{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-  .proxy-summary{max-width:180px;font-size:11px;color:var(--muted);margin-top:4px}
   .planner-bad:not(:empty){color:var(--bad);margin-top:12px;font-size:13px;overflow-wrap:anywhere}
   .planner-actions{display:flex;gap:8px;flex-wrap:wrap}
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
@@ -326,10 +191,6 @@
   button:hover{background:#fff}
   button:active{transform:translateY(1px)}
   button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  button.secondary{
-    background:rgba(220,181,150,.12);border:1px solid rgba(220,181,150,.36);color:var(--info);box-shadow:none
-  }
-  button.secondary:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.62);color:var(--text)}
   button.ghost{background:rgba(255,255,255,.02);border:1px solid var(--line);color:var(--text);box-shadow:none}
   button.ghost:hover{background:rgba(255,255,255,.07);border-color:var(--line2)}
   button.danger{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.38);color:var(--bad);box-shadow:none}
@@ -350,7 +211,6 @@
   tbody tr{transition:background .12s}
   tbody tr:hover{background:rgba(220,181,150,.065)}
   .mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .ellip{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
   .badge{
     display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:999px;
     border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums
@@ -366,7 +226,7 @@
   .filter-chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
   .filter-chips .chip{flex:none;box-shadow:none}
   .filter-chips b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
-  .filter-chips [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+  .filter-chips :is([aria-pressed=true],[aria-selected=true]){background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
   .filter-chips [aria-pressed=true] b{color:inherit}
   .filter-sel{width:auto;min-width:120px;padding:8px 11px;font-size:12.5px;cursor:pointer}
   .pager-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(59,46,39,.65)}
@@ -385,9 +245,6 @@
   a.badge.info:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.65);color:var(--info)}
   a.badge.mute:hover{background:rgba(255,255,255,.07);border-color:var(--line2);color:var(--text)}
   a.badge.bad:hover{background:rgba(248,113,113,.22);border-color:rgba(248,113,113,.65);color:#fca5a5}
-  .acts{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
-  .act-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px!important;font-size:12px!important}
-  .act-btn svg{width:13px;height:13px;opacity:.85;flex:0 0 13px}
   .switch{position:relative;display:inline-block;width:36px;height:20px;margin:0;cursor:pointer;vertical-align:middle}
   .switch input{opacity:0;width:0;height:0;position:absolute}
   .switch .slider{
@@ -401,27 +258,6 @@
   .switch input:checked+.slider{background:var(--fill);border-color:var(--fill)}
   .switch input:checked+.slider::before{transform:translateX(16px);background:var(--on-fill)}
   .switch input:focus-visible+.slider{outline:2px solid var(--accent);outline-offset:2px}
-  .more-wrap{position:relative;display:inline-flex}
-  .more-trigger{padding:5px 8px!important;letter-spacing:1px;font-weight:700;color:var(--muted)!important}
-  .more-trigger:hover,.more-trigger[aria-expanded="true"]{color:var(--text)!important;border-color:var(--line2)!important;background:rgba(255,255,255,.08)!important}
-  .more-menu{
-    display:none;position:fixed;z-index:80;min-width:142px;padding:5px;
-    background:#211916;border:1px solid var(--line2);border-radius:10px;
-    box-shadow:0 14px 36px rgba(0,0,0,.6)
-  }
-  .more-menu.open{display:flex;flex-direction:column;gap:2px}
-  .more-menu button{
-    width:100%;text-align:left;background:transparent;border:0;box-shadow:none;
-    color:var(--text);padding:7px 10px;font-size:12.5px;border-radius:7px;font-weight:450
-  }
-  .more-menu button:hover{background:rgba(220,181,150,.14);color:#fff}
-  .more-menu button:active{transform:none}
-  .more-menu .menu-sep{height:1px;background:var(--line);margin:3px 4px}
-  .more-menu button.danger-item{color:var(--bad)}
-  .more-menu button.danger-item:hover{background:rgba(248,113,113,.15);color:#fca5a5}
-  #poolBody td.ellip{display:table-cell;white-space:normal;overflow-wrap:anywhere}
-  #poolBody .note-ellip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:240px;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
-  #poolBody .proxy-summary{display:block;max-width:100%}
   .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:13px}
 
   /* ---------- 媒体库 ---------- */
@@ -484,7 +320,10 @@
   pre.out{background:#080504;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto;max-height:280px;font-size:12px;color:#a9d9b8;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
 
   /* ---------- 提示条 ---------- */
-  #toasts{position:fixed;right:20px;bottom:20px;z-index:99;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+  #toasts{
+    position:fixed;inset:auto 20px 20px auto;z-index:99;display:flex;flex-direction:column;gap:9px;align-items:flex-end;
+    margin:0;padding:0;border:0;overflow:visible;background:none;color:inherit
+  }
   .toast{
     background:rgba(30,23,20,.92);backdrop-filter:blur(12px);
     border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:10px;
@@ -973,31 +812,199 @@
     .sel-bar button{padding:8px 12px}
   }
 
+  /* ---------- 账号池 ---------- */
+  #tab-pool [hidden],.acc-add [hidden]{display:none!important}
+  .acc-list{display:grid;gap:8px}
+  .acc{
+    display:grid;grid-template-columns:12px minmax(0,1fr) 148px 168px auto;gap:0 24px;align-items:center;
+    padding:16px 14px 16px 20px;border-radius:20px;background:rgba(255,240,228,.035);cursor:pointer;transition:background .15s
+  }
+  .acc:hover{background:rgba(255,240,228,.055)}
+  .acc.is-open{background:rgba(255,240,228,.07)}
+
+  /* 和左上角标志同样的灯：亮着表示这个账号能用 */
+  .acc-lamp{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted)}
+  .acc.is-ok .acc-lamp{border-color:var(--ok);background:var(--ok);box-shadow:0 0 0 4px rgba(126,200,150,.14)}
+  .acc.is-bad .acc-lamp{border-color:var(--bad);background:var(--bad);box-shadow:0 0 0 4px rgba(240,128,111,.14)}
+  .acc.is-new .acc-lamp{border-color:var(--warn)}
+  .acc.is-off :is(.acc-main,.acc-login,.acc-quota){opacity:.8}
+
+  .acc-main{min-width:0}
+  .acc-name{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+  .acc-meta{margin-top:2px;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .acc.is-ok .acc-state{color:var(--ok)}
+  .acc.is-new .acc-state{color:var(--warn)}
+  .acc.is-bad .acc-state{color:#f3a496}
+  .acc.is-busy .acc-state{color:var(--text)}
+  .acc-meta .spin{width:11px;height:11px;vertical-align:-1px}
+  .acc-note{margin-top:4px;max-width:92ch;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+  .acc .bad{color:#f3a496}
+  .acc .warn{color:var(--warn)}
+
+  :is(.acc-login,.acc-quota) b{display:block;font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums}
+  :is(.acc-login,.acc-quota) small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  .acc-bar{display:block;height:4px;margin-top:10px;overflow:hidden;border-radius:4px;background:rgba(255,240,228,.13)}
+  .acc-bar i{display:block;height:100%;min-width:4px;border-radius:4px;background:var(--fill)}
+  .acc-bar .warn{background:var(--warn)}
+  .acc-bar .bad{background:var(--bad)}
+
+  .acc-acts{display:flex;align-items:center;gap:6px}
+  .acc-acts .switch{margin-right:8px}
+  .acc button.mini{padding:7px 14px;border-radius:999px;font-size:12.5px}
+  .acc.is-busy [data-acc-act=test]{opacity:.45;cursor:default}
+  .acc-acts .tile-ic-btn{width:34px;height:34px;border-radius:11px;border-color:transparent;background:transparent}
+  .acc-acts :is(.tile-ic-btn:hover,.more-trigger[aria-expanded=true]){background:rgba(255,240,228,.1);color:var(--text)}
+  .acc-acts .tile-ic-btn svg{width:16px;height:16px;transition:transform .15s}
+  .acc.is-open [data-acc-act=toggle] svg{transform:rotate(180deg)}
+
+  .more-wrap{display:inline-flex}
+  .more-menu{
+    display:none;position:fixed;z-index:80;min-width:190px;padding:6px;cursor:auto;
+    background:#211916;border:1px solid var(--line2);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.6)
+  }
+  .more-menu.open{display:flex;flex-direction:column;gap:2px}
+  .more-menu button{width:100%;text-align:left;background:transparent;color:var(--text);padding:8px 11px;font-weight:400;border-radius:9px}
+  .more-menu button:hover{background:rgba(255,240,228,.1)}
+  .more-menu .menu-sep{height:1px;background:var(--line2);margin:4px 6px}
+  .more-menu .danger-item{color:var(--bad)}
+  .more-menu .danger-item:hover{background:rgba(240,128,111,.14)}
+
+  .acc .task-detail{grid-column:2/-1}
+  .acc.is-open .task-detail{display:flex}
+  .proxy-summary{font-size:12px;color:var(--muted)}
+  .acc-list .empty p{margin:0 0 14px}
+
+  .acc-foot{display:flex;align-items:center;gap:10px 20px;margin-top:18px;padding-inline:20px 14px}
+  .acc-foot p{flex:1;margin:0;max-width:92ch;font-size:12.5px;color:var(--muted)}
+  .acc-foot button{margin-left:auto;padding:7px 14px;border-radius:999px;font-size:12.5px}
+
+  /* ---------- 添加账号 ---------- */
+  /* 顶部位置固定，切换方式时窗口不会上下跳 */
+  dialog.acc-add{width:min(940px,calc(100% - 32px));margin-top:min(7vh,56px);max-height:calc(100dvh - 2*min(7vh,56px));padding:0 28px 26px;border-radius:24px}
+  .acc-add>header{
+    position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+    margin:0 -28px 14px;padding:20px 22px 14px 28px;background:var(--panel)
+  }
+  .acc-add h2{margin:0;font-size:22px;font-weight:300;letter-spacing:-.01em}
+  .acc-add>header .tile-ic-btn{width:36px;height:36px;border-radius:50%}
+  .acc-add>header svg{width:16px;height:16px}
+  .acc-add .filter-chips small{font-size:11.5px;opacity:.72}
+  .copt-panel{display:none}
+  .copt-panel.active{display:block}
+  .copt-panel>.hint{max-width:80ch;margin:4px 0 6px;font-size:13px}
+  .acc-add .hint{margin-block:2px 10px}
+
+  .stepbox{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px 18px;padding:20px 0}
+  .stepbox+.stepbox{border-top:1px solid var(--line)}
+  .step-split{grid-template-columns:28px minmax(0,1fr) 270px;align-items:center}
+  .stepno{
+    align-self:start;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+    border:1px solid var(--line2);color:var(--text);font-size:13px;font-weight:500
+  }
+  .step-main{min-width:0}
+  .step-main>b{font-weight:500;font-size:14.5px}
+  .step-main .hint:last-child{margin-bottom:0}
+  .step-main label{margin-top:12px}
+  .step-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .step-btns :is(button,a),.acc-add .copyline button{border-radius:999px}
+  .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:.15s}
+  .btnlike:hover{background:#fff;color:var(--on-fill)}
+  .btnlike.ghostlike{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btnlike.ghostlike:hover{background:rgba(255,255,255,.06);border-color:var(--line2)}
+  .acc-add pre.code{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  .olsteps{margin:8px 0 12px;padding-left:22px;font-size:13px;line-height:1.7;color:var(--muted)}
+  .olsteps li{padding:4px 0 4px 4px}
+  .olsteps b{color:var(--text);font-weight:500}
+  .olsteps code{color:var(--info);overflow-wrap:anywhere}
+  kbd{padding:1px 7px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;background:var(--bg2);font-size:11.5px;color:var(--text)}
+
+  .acc-paste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px;padding-top:4px}
+  .acc-paste form{align-self:start;padding:4px 20px 20px;border-radius:18px;background:rgba(255,240,228,.045)}
+  .acc-paste form .hint{margin:8px 0 0}
+  #accError:not(:empty){margin-top:12px;color:var(--bad);font-size:13px;overflow-wrap:anywhere}
+  #accSubmit{width:100%;margin-top:18px;border-radius:999px;padding:11px}
+
+  .acc-life{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+  .acc-life summary{width:fit-content;cursor:pointer;font-size:13px;color:var(--muted)}
+  .acc-life summary:hover{color:var(--text)}
+  .acc-life .hint{margin:10px 0}
+  .acc-life dl{margin:0}
+  .acc-life dl div{display:grid;grid-template-columns:210px 110px minmax(0,1fr);gap:2px 16px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .acc-life dd{margin:0}
+  .acc-life dd:last-child{color:var(--muted)}
+
+  /* 步骤旁的示意图 */
+  .step-visual{padding:14px;border-radius:14px;background:rgba(11,7,6,.6)}
+  .viz-unzip{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0}
+  .viz-folder{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;color:var(--info)}
+  .viz-folder svg{width:34px;height:34px}
+  .viz-folder span{color:var(--muted);font:10.5px ui-monospace,monospace;overflow-wrap:anywhere;text-align:center}
+  .viz-arrow{color:var(--muted);font-size:18px;margin-bottom:16px}
+  .viz-browser{display:flex;flex-direction:column;gap:9px;font-size:11px;color:var(--muted)}
+  .viz-bar,.viz-toolbar{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--panel);border-radius:7px}
+  .viz-dots{display:inline-flex;gap:4px}
+  .viz-dots i{width:6px;height:6px;border-radius:50%;background:var(--line2)}
+  .viz-url,.viz-url-mini{font:11px ui-monospace,monospace;color:var(--muted)}
+  .viz-ext-row{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+  .viz-ext-title{color:var(--text);font-weight:500;font-size:12px}
+  .viz-devmode{display:inline-flex;align-items:center;gap:6px}
+  .viz-sw{width:24px;height:13px;border-radius:999px;background:var(--fill);position:relative}
+  .viz-sw::after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--on-fill)}
+  .viz-ext-btns{display:flex;gap:6px}
+  .viz-pill{padding:4px 9px;border-radius:6px;border:1px solid var(--line2);background:var(--panel)}
+  .viz-pill.hi{border-color:rgba(220,181,150,.6);background:rgba(220,181,150,.16);color:var(--info)}
+  .viz-popup-wrap{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .viz-toolbar{width:100%;justify-content:space-between}
+  .viz-ext-ic{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(220,181,150,.22);font-size:12px}
+  .viz-popup{width:168px;padding:10px;background:var(--panel);border:1px solid var(--line2);border-radius:9px}
+  .viz-popup-hd{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px;color:var(--text)}
+  .viz-ok-dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .viz-popup-btn{padding:5px 8px;border-radius:6px;background:var(--fill);color:var(--on-fill);font-size:11.5px;text-align:center}
+
+  @media (max-width:1100px){
+    .acc{grid-template-columns:12px minmax(0,1fr) 128px 150px auto;gap:0 16px;padding-left:16px}
+    .step-split{grid-template-columns:28px minmax(0,1fr)}
+    .step-split>.step-visual{grid-column:2;width:min(300px,100%)}
+  }
+  @media (max-width:860px){
+    .acc{grid-template-columns:12px minmax(0,1fr) minmax(0,1fr);gap:14px;padding:16px 12px 12px 16px;align-items:start}
+    .acc-lamp{margin-top:6px}
+    .acc-main{grid-column:2/-1}
+    .acc-login{grid-column:2}
+    .acc-acts{grid-column:2/-1}
+    .acc-acts .switch{order:1;margin:0 4px 0 auto}
+    .acc .task-detail{margin:0;gap:12px 28px}
+    .acc-foot{flex-wrap:wrap;padding-inline:4px}
+    .acc-foot p{flex-basis:100%}
+    .acc-foot button{margin-left:0}
+    .acc-paste{grid-template-columns:minmax(0,1fr);gap:20px}
+    .acc-paste form{order:-1}
+  }
+  @media (max-width:600px){
+    dialog.acc-add{width:100%;max-width:none;margin:0;height:100dvh;max-height:none;border:0;border-radius:0;padding:0 16px 24px}
+    .acc-add>header{margin-inline:-16px;padding:14px 12px 12px 16px}
+    .acc-add .filter-chips{margin-inline:-16px;padding-inline:16px}
+    .stepbox{gap:12px}
+    .acc{grid-template-columns:12px minmax(0,1fr) minmax(0,1.15fr);column-gap:12px;padding-right:10px}
+    .acc-quota button.mini{padding-inline:10px}
+    .acc-life dl div{grid-template-columns:minmax(0,1fr) auto}
+    .acc-life dd:last-child{grid-column:1/-1}
+  }
+
   /* ---------- 移动端 / 窄屏适配 ---------- */
   @media (max-width:1480px){
     aside.sidebar{flex-basis:196px;width:196px}
     th,td{padding:9px 7px}
-    .acts{gap:4px}
-    .act-btn{padding:4px 7px!important;gap:3px}
     .badge{padding:2px 7px;font-size:11px}
-    .proxy-summary{max-width:140px}
   }
   @media (max-width:1360px){
     aside.sidebar{flex-basis:178px;width:178px;padding-inline:8px}
     th,td{padding:8px 6px;font-size:12.5px}
     th{font-size:11.5px}
-    .act-btn svg{display:none}
-    .act-btn{padding:4px 6px!important;font-size:11.5px!important}
-    .more-trigger{padding:4px 6px!important}
-  }
-  @media (max-width:1180px){
-    .stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-    .step-split{grid-template-columns:28px minmax(0,1fr)}
-    .step-split>.step-visual{grid-column:2;max-width:340px}
   }
   @media (max-width:1024px){
     .settings-grid{grid-template-columns:1fr}
-    .add-acc-grid{grid-template-columns:1fr}
   }
   @media (max-width:960px){
     :root{--header-h:60px}
@@ -1035,8 +1042,6 @@
     .banner>div{min-width:0!important}
     .copyline{flex-wrap:wrap}
     .copyline input{min-width:0}
-    .stat{padding:12px 14px}
-    .stat .v{font-size:21px}
     .row>div{min-width:min(170px,100%)}
     #toasts{left:12px;right:12px;bottom:12px;align-items:stretch}
     .toast{max-width:none}
@@ -1070,17 +1075,11 @@
         <span>任务记录</span><b class="nav-count" id="navRun" title="正在生成" hidden></b>
       </button>
 
-      <div class="nav-group">Muse 账号</div>
+      <div class="nav-group">管理</div>
       <button data-t="pool">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>账号池</span>
       </button>
-      <button data-t="cookie">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-        <span>获取 Cookie</span>
-      </button>
-
-      <div class="nav-group">开发与集成</div>
       <button data-t="play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span>接口测试</span>
@@ -1142,343 +1141,33 @@
   <!-- ==================== 账号池 ==================== -->
   <section class="tab" id="tab-pool">
     <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-      </div>
       <div>
         <h1>账号池</h1>
         <p class="page-sub">管理 Muse 账号、Cookie、额度与运行状态。</p>
       </div>
+      <div class="page-acts">
+        <button type="button" onclick="openAddAccount()">添加账号</button>
+      </div>
     </div>
 
-    <div class="warnbar" id="expWarn" style="display:none">
+    <div class="callout-warn studio-notice" id="expWarn" hidden>
       <span id="expWarnText"></span>
-      <button class="ghost mini" onclick="goTab('cookie')">去重新登录</button>
+      <button type="button" class="ghost mini" id="expWarnBtn">去重新登录</button>
     </div>
 
-    <div class="stats">
-      <div class="stat b">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">账号总数</div><div class="v" id="sTotal">0</div></div>
-      </div>
-      <div class="stat g">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">可用</div><div class="v" id="sOk">0</div></div>
-      </div>
-      <div class="stat r">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">异常</div><div class="v" id="sBad">0</div></div>
-      </div>
-      <div class="stat y">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">已禁用</div><div class="v" id="sDis">0</div></div>
-      </div>
-      <div class="stat p">
-        <div class="stat-ic" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        </div>
-        <div class="stat-body"><div class="k">媒体文件</div><div class="v" id="sMedia">0</div></div>
-      </div>
+    <div class="filter-chips" id="accStates" role="group" aria-label="按状态筛选">
+      <button type="button" class="chip" data-acc-state="" aria-pressed="true"><span>全部</span><b>0</b></button>
+      <button type="button" class="chip" data-acc-state="ok" aria-pressed="false"><span>可用</span><b>0</b></button>
+      <button type="button" class="chip" data-acc-state="new" aria-pressed="false" hidden><span>未检测</span><b>0</b></button>
+      <button type="button" class="chip" data-acc-state="bad" aria-pressed="false"><span>异常</span><b>0</b></button>
+      <button type="button" class="chip" data-acc-state="off" aria-pressed="false"><span>已禁用</span><b>0</b></button>
     </div>
 
-    <div class="card">
-      <h3>
-        <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        添加账号 <span class="tag">支持批量</span>
-      </h3>
-      <div class="hint" data-i18n="add-account-hint">
-        从浏览器复制 <b>muse.ai</b> 的 Cookie 字符串粘贴进来即可。必要 cookie：
-        <code>hatch_sess</code>。<code>hatch_vml</code> 为可选工作区令牌，缺少时不阻止导入。
-        批量导入时每行一个账号，格式 <code>标签 | cookie串</code>（标签可省略）。
-      </div>
-      <div class="add-acc-grid">
-        <div class="add-acc-cookie">
-          <label>Cookie 字符串</label>
-          <textarea id="newCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=...&#10;或批量：&#10;acc-01 | hatch_sess=...; hatch_vml=...&#10;acc-02 | hatch_sess=...; hatch_vml=..."></textarea>
-        </div>
-        <div class="add-acc-side">
-          <div>
-            <label>账号标签（单条导入用）</label>
-            <input type="text" id="newLabel" placeholder="例如 muse-main">
-          </div>
-          <div class="add-acc-actions">
-            <button class="primary-lg" onclick="addAccount(false)">导入账号</button>
-            <button class="ghost" onclick="document.getElementById('newCookie').value='';">清空</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="acc-list" id="poolBody"><div class="empty">加载中…</div></div>
 
-    <div class="card">
-      <div class="card-bar">
-        <div class="card-bar-left">
-          <h3 style="margin:0">
-            <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            账号列表 <span class="tag" id="poolCount">0</span>
-          </h3>
-          <span class="badge ok" id="keepaliveBadge" style="font-size:11px">● 自动保活轮转中 (30m)</span>
-        </div>
-        <div class="card-bar-right">
-          <button class="secondary" id="btnKeepaliveAll" onclick="keepaliveAll()" style="font-size:12px;padding:6px 14px">⚡ 一键保活所有账号</button>
-        </div>
-      </div>
-      <div class="hint" data-i18n="keepalive-hint">系统已开启<b>后台每 15 分钟双层静默保活（48h VM 续租 + One-Tap 30d/90d 自动免密续签）</b>与<b>多账号公平轮转（LRU）</b>；「测试」会真实打开 muse.ai 验证会话。</div>
-      <div class="tblwrap"><table>
-        <thead><tr>
-          <th>标签</th><th>账号 ID</th><th>状态</th><th>有效期</th><th>额度</th><th data-i18n="col-enabled">启用</th><th>Cookie</th>
-          <th>最后使用</th><th>备注</th><th>操作</th>
-        </tr></thead>
-        <tbody id="poolBody"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
-      </table></div>
-    </div>
-  </section>
-
-  <!-- ==================== 获取 Cookie ==================== -->
-  <section class="tab" id="tab-cookie">
-    <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><circle cx="8.5" cy="10.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="10.5" cy="16.5" r="1"/></svg>
-      </div>
-      <div>
-        <h1>获取 Cookie</h1>
-        <p class="page-sub">安装浏览器扩展、手动复制或使用本机脚本导入 muse.ai 登录态。</p>
-      </div>
-    </div>
-
-    <div class="card cookie-shell">
-      <div class="subtabs-bar">
-        <div class="subtabs" role="tablist" aria-label="获取方式">
-          <button type="button" class="subtab active" role="tab" aria-selected="true" data-copt="ext" onclick="setCookieOpt('ext')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
-            <span>方式一：浏览器扩展</span>
-          </button>
-          <button type="button" class="subtab" role="tab" aria-selected="false" data-copt="manual" onclick="setCookieOpt('manual')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span>方式二：手动复制</span>
-          </button>
-          <button type="button" class="subtab" role="tab" aria-selected="false" data-copt="cli" onclick="setCookieOpt('cli')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            <span>方式三：粘贴导入 / 本机脚本</span>
-          </button>
-        </div>
-        <div class="subtabs-meta">
-          <span class="badge ok copt-meta active" data-copt-meta="ext">● 推荐 · 零命令行 · 全平台</span>
-          <span class="badge mute copt-meta" data-copt-meta="manual">零安装 · 兜底</span>
-          <span class="badge info copt-meta" data-copt-meta="cli">进阶</span>
-        </div>
-      </div>
-
-      <!-- 方式一：浏览器扩展 -->
-      <div class="copt-panel active" data-copt-panel="ext" role="tabpanel">
-        <div class="hint" data-i18n="ext-why-hint">
-          用一个浏览器小扩展，把你<b>自己电脑上已经登录好的 muse.ai 登录态</b>同步过来。
-          不用装 Python、不用开终端、不用敲命令。<br>
-          <b>为什么必须用扩展</b>：muse.ai 的登录会话 cookie 带
-          <code>httpOnly</code> 标记，网页脚本（F12 里敲 <code>document.cookie</code>、
-          小书签）读不到；只有浏览器扩展的 <code>cookies</code> 接口能拿到。
-        </div>
-
-        <div class="stepbox step-split">
-          <div class="stepno">1</div>
-          <div class="step-main">
-            <b>下载并解压扩展</b>
-            <div class="hint" style="margin:4px 0 10px" data-i18n="ext-unzip-hint">
-              解压到一个你不会删掉的目录，比如 <code>D:\muse2api-extension</code>。
-            </div>
-            <div class="step-btns">
-              <a class="btnlike" href="/admin/extension" download>⬇ 下载 muse2api-extension.zip</a>
-              <button class="ghost" onclick="loadExtFiles()">查看包含哪些文件</button>
-            </div>
-            <div class="hint" id="extFiles" style="margin:8px 0 0"></div>
-          </div>
-          <div class="step-visual" aria-hidden="true">
-            <div class="viz-unzip">
-              <div class="viz-folder zip">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="currentColor"/>
-                  <path d="M11 7h1.4v1.5H11zm1.4 1.5h1.4V10h-1.4zM11 10h1.4v1.5H11zm1.4 1.5h1.4V13h-1.4zM11 13h1.4v1.5H11z" fill="#080c15" opacity=".72"/>
-                  <rect x="10.7" y="14.7" width="3.2" height="3.6" rx="1" fill="#e2e8f0"/>
-                  <rect x="11.6" y="15.8" width="1.4" height="1.4" rx=".4" fill="#1d4ed8"/>
-                </svg>
-                <span>muse2api-extension.zip</span>
-              </div>
-              <span class="viz-arrow">→</span>
-              <div class="viz-folder">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
-                <span>muse2api-extension</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stepbox step-split">
-          <div class="stepno">2</div>
-          <div class="step-main">
-            <b>在浏览器里加载扩展</b>
-            <div class="hint" style="margin:4px 0 9px">
-              以 Chrome 为例（Edge / Brave / 360 极速 等 Chromium 内核浏览器步骤类似）：
-            </div>
-            <ol class="olsteps" data-i18n="ext-load-steps">
-              <li>地址栏输入 <code>chrome://extensions</code> 回车</li>
-              <li>打开右上角 <b>开发者模式</b> 开关</li>
-              <li>点左上角 <b>加载已解压的扩展程序</b></li>
-              <li>选中第 1 步解压出来的<b>文件夹</b>（不是里面的单个文件）</li>
-            </ol>
-          </div>
-          <div class="step-visual" aria-hidden="true">
-            <div class="viz-browser">
-              <div class="viz-bar">
-                <span class="viz-dots"><i></i><i></i><i></i></span>
-                <span class="viz-url">chrome://extensions</span>
-              </div>
-              <div class="viz-ext-row">
-                <span class="viz-ext-title">Extensions</span>
-                <span class="viz-devmode">Developer mode <i class="viz-sw"></i></span>
-              </div>
-              <div class="viz-ext-btns">
-                <span class="viz-pill hi">Load unpacked</span>
-                <span class="viz-pill">Pack</span>
-                <span class="viz-pill">Update</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stepbox step-split">
-          <div class="stepno">3</div>
-          <div class="step-main">
-            <b>登录 muse.ai，然后点扩展图标导入</b>
-            <div class="hint" style="margin:4px 0 10px" data-i18n="ext-login-hint">
-              先在你自己的浏览器里打开 <code>https://muse.ai/</code> 并登录
-              （登录到能看到聊天界面为止），再点浏览器工具栏上的扩展图标，
-              把下面两项填进去，点「读取并导入」。
-            </div>
-            <div class="row">
-              <div style="flex:3">
-                <label>BASE URL（填进扩展）</label>
-                <div class="copyline">
-                  <input type="text" id="exBase" readonly>
-                  <button class="ghost mini" onclick="copyEl('exBase')">复制</button>
-                </div>
-              </div>
-              <div style="flex:3">
-                <label>API Key（填进扩展）</label>
-                <div class="copyline">
-                  <input type="text" id="exKey" readonly>
-                  <button class="ghost mini" onclick="copyExKey()">复制</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="step-visual" aria-hidden="true">
-            <div class="viz-popup-wrap">
-              <div class="viz-toolbar">
-                <span class="viz-url-mini">muse.ai</span>
-                <span class="viz-ext-ic">🧩</span>
-              </div>
-              <div class="viz-popup">
-                <div class="viz-popup-hd"><span class="viz-ok-dot"></span>muse2api</div>
-                <div class="viz-popup-btn">Read &amp; Import</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 方式二：手动复制 -->
-      <div class="copt-panel" data-copt-panel="manual" role="tabpanel">
-        <div class="hint" data-i18n="manual-copy-hint">
-          不想装扩展的话，可以手动把 cookie 串抠出来。关键是用
-          <b>「网络」面板的请求标头</b>，而不是 Console —— 请求头里的
-          <code>cookie:</code> 一行<b>包含 httpOnly 的那几条</b>，Console 读不到。
-        </div>
-        <ol class="olsteps" style="margin-top:10px" data-i18n="manual-copy-steps">
-          <li>在你自己的浏览器里打开并登录 <code>https://muse.ai/</code>，停在聊天界面</li>
-          <li>按 <kbd>F12</kbd> 打开开发者工具，切到 <b>网络 / Network</b> 面板</li>
-          <li>按 <kbd>F5</kbd> 刷新页面，让请求列表出现内容</li>
-          <li>点列表里<b>任意一条 muse.ai 的请求</b>（第一个就行）</li>
-          <li>右侧找到 <b>标头 / Headers</b> → 往下滚到 <b>请求标头 / Request Headers</b></li>
-          <li>找到以 <code>cookie:</code> 开头的那一行，<b>把冒号后面的整串复制</b>
-              （从 <code>hatch_sess=</code> 开始，一直到行尾）</li>
-          <li>粘到下面「方式三」的输入框里，点导入</li>
-        </ol>
-        <div class="callout-warn" style="margin-top:14px" data-i18n="manual-copy-warn">
-          注意：是<b>请求标头</b>里的 <code>cookie:</code>，不是「响应标头」。
-          响应标头里的 <code>set-cookie</code> 只有部分 cookie，会缺东西。
-        </div>
-        <div style="margin-top:14px">
-          <button type="button" class="secondary" onclick="setCookieOpt('cli')">去「方式三」粘贴导入 →</button>
-        </div>
-      </div>
-
-      <!-- 方式三：粘贴导入 / 本机脚本 -->
-      <div class="copt-panel" data-copt-panel="cli" role="tabpanel">
-        <div class="hint">已经拿到 cookie 串的话，直接粘在这里导入（方式二手动复制的串也粘这里）。</div>
-        <div class="add-acc-grid" style="margin-top:10px">
-          <div class="add-acc-cookie">
-            <label>Cookie 字符串</label>
-            <textarea id="mCookie" rows="3" placeholder="hatch_sess=...; hatch_vml=..."></textarea>
-          </div>
-          <div class="add-acc-side">
-            <div>
-              <label>账号标签</label>
-              <input type="text" id="mLabel" placeholder="例如 acc-01">
-            </div>
-            <div class="add-acc-actions">
-              <button class="primary-lg" onclick="addAccount(true)">导入账号</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="hint" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)" data-i18n="cli-script-hint">
-          如果你习惯命令行、或者想用独立浏览器登录（不碰日常浏览器），也可以用这个脚本。
-          它只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。
-        </div>
-        <div class="row" style="margin-top:10px">
-          <div style="flex:2">
-            <label>① 下载脚本</label>
-            <div class="copyline">
-              <a class="btnlike ghostlike" href="/admin/cookie-helper?download=1" download>⬇ get_muse_cookie.py</a>
-              <a class="btnlike ghostlike" href="/admin/cookie-helper" target="_blank">查看源码</a>
-            </div>
-          </div>
-          <div style="flex:4;min-width:0">
-            <label>② 运行（地址和密钥已帮你填好）</label>
-            <pre class="code" id="cmdBox"><span class="cp" onclick="copyCmd()">复制</span><span id="cmdText">正在生成命令…</span></pre>
-          </div>
-        </div>
-        <div class="hint" style="margin-top:8px;margin-bottom:0">
-          ③ 在弹出的浏览器窗口里登录 muse.ai → 脚本自动抓取并上传 → 自动关窗。
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>
-        <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        Cookie 有效期说明 <span class="tag">实测</span>
-      </h3>
-      <div class="hint" style="margin:0 0 12px">
-        实测 muse.ai 各条 cookie 的有效期（不同账号可能略有差异）：
-      </div>
-      <div class="tblwrap"><table>
-        <thead><tr><th>cookie</th><th>httpOnly</th><th>实测有效期</th><th>作用</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">hatch_sess</td><td>是</td><td><b style="color:var(--ok)">约 30 天</b></td><td>主会话，决定能不能登录</td></tr>
-          <tr><td class="mono">hatch_gw</td><td>是</td><td><b style="color:var(--ok)">约 1 年</b></td><td>可选的网关路由缓存（不是登录必要项）</td></tr>
-          <tr><td class="mono">hatch_vml</td><td>是</td><td><b style="color:var(--bad)">约 2 天</b></td><td data-i18n="vml-role">可选工作区令牌，<b>不是导入必要项</b></td></tr>
-          <tr><td class="mono">hatch_native_auth_device</td><td>是</td><td><b style="color:var(--ok)">约 30 天</b></td><td>可选设备标识（匿名访客也有，不是登录凭证）</td></tr>
-        </tbody>
-      </table></div>
-      <div class="hint" style="margin:12px 0 0;line-height:1.85" data-i18n="lifetime-hint">登录会话是否有效以上游认证为准。hatch_vml 是可选工作区令牌，可能缺失或重新签发，不能仅凭缺少它或其到期时间判断账号失效。导入后请点击“测试”；收到 HTTP 401 时再重新登录并导入。</div>
+    <div class="acc-foot">
+      <p>系统每 15 分钟在后台自动续期登录，并把任务平均分给可用的账号。「测试」会真实打开 muse.ai 验证会话。</p>
+      <button type="button" class="ghost mini" id="btnKeepaliveAll" onclick="keepaliveAll()">立即续期全部</button>
     </div>
   </section>
 
@@ -1488,7 +1177,7 @@
 
     <div class="callout-warn studio-notice" id="stNoAccount" hidden>
       <span>还没有可用的 Muse 账号，暂时无法生成。</span>
-      <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+      <button type="button" class="ghost mini" onclick="openAddAccount()">添加账号</button>
     </div>
 
     <div class="studio">
@@ -1557,7 +1246,7 @@
       <div class="cv-empty" id="cvEmpty" hidden>
         <div class="callout-warn studio-notice" id="cvNoAccount" hidden>
           <span>还没有可用的 Muse 账号，暂时无法生成。</span>
-          <button type="button" class="ghost mini" onclick="goTab('cookie')">添加账号</button>
+          <button type="button" class="ghost mini" onclick="openAddAccount()">添加账号</button>
         </div>
         <h1 class="hero-title">用节点搭建你的创作流程</h1>
         <p>右键点击空白处添加节点，再从节点右侧的圆点拖出连线，把结果交给下一步。</p>
@@ -2016,11 +1705,197 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
   </div>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" popover="manual"></div>
 
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
   <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><small id="mediaPreviewInfo"></small><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
   <div id="mediaPlayer"></div>
+</dialog>
+
+<!-- ==================== 添加账号：三种方式拿到 muse.ai 登录态 ==================== -->
+<dialog id="accDialog" class="proxy-dialog acc-add" aria-labelledby="accDialogTitle">
+  <header>
+    <h2 id="accDialogTitle">添加账号</h2>
+    <button type="button" class="tile-ic-btn" onclick="$('accDialog').close()" title="关闭" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+
+  <div class="filter-chips" role="tablist" aria-label="获取方式">
+    <button type="button" class="chip" role="tab" id="coptTabExt" aria-controls="coptExt" aria-selected="true" data-copt="ext" onclick="setCookieOpt('ext')"><span>浏览器扩展</span><small>推荐</small></button>
+    <button type="button" class="chip" role="tab" id="coptTabPaste" aria-controls="coptPaste" aria-selected="false" data-copt="paste" onclick="setCookieOpt('paste')"><span>粘贴 Cookie</span></button>
+    <button type="button" class="chip" role="tab" id="coptTabCli" aria-controls="coptCli" aria-selected="false" data-copt="cli" onclick="setCookieOpt('cli')"><span>本机脚本</span></button>
+  </div>
+
+  <!-- 浏览器扩展 -->
+  <div class="copt-panel" id="coptExt" data-copt-panel="ext" role="tabpanel" aria-labelledby="coptTabExt">
+    <p class="hint" data-i18n="ext-why-hint">把你在这台电脑上已经登录的 muse.ai 同步过来，不用装 Python，也不用敲命令。muse.ai 的登录 cookie 带 <code>httpOnly</code> 标记，网页脚本读不到，只有浏览器扩展能读取。</p>
+
+    <div class="stepbox step-split">
+      <div class="stepno">1</div>
+      <div class="step-main">
+        <b>下载并解压扩展</b>
+        <p class="hint" data-i18n="ext-unzip-hint">解压到一个你不会删掉的目录，比如 <code>D:\muse2api-extension</code>。</p>
+        <div class="step-btns">
+          <a class="btnlike" href="/admin/extension" download>下载 muse2api-extension.zip</a>
+          <button type="button" class="ghost" onclick="loadExtFiles()">查看包含哪些文件</button>
+        </div>
+        <p class="hint" id="extFiles"></p>
+      </div>
+      <div class="step-visual" aria-hidden="true">
+        <div class="viz-unzip">
+          <div class="viz-folder zip">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z" fill="currentColor"/>
+              <path d="M11 7h1.4v1.5H11zm1.4 1.5h1.4V10h-1.4zM11 10h1.4v1.5H11zm1.4 1.5h1.4V13h-1.4zM11 13h1.4v1.5H11z" fill="#0b0706" opacity=".72"/>
+              <rect x="10.7" y="14.7" width="3.2" height="3.6" rx="1" fill="#f2ece6"/>
+              <rect x="11.6" y="15.8" width="1.4" height="1.4" rx=".4" fill="#1b120e"/>
+            </svg>
+            <span>muse2api-extension.zip</span>
+          </div>
+          <span class="viz-arrow">→</span>
+          <div class="viz-folder">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+            <span>muse2api-extension</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepbox step-split">
+      <div class="stepno">2</div>
+      <div class="step-main">
+        <b>在浏览器里加载扩展</b>
+        <p class="hint">以 Chrome 为例（Edge / Brave / 360 极速 等 Chromium 内核浏览器步骤类似）：</p>
+        <ol class="olsteps" data-i18n="ext-load-steps">
+          <li>地址栏输入 <code>chrome://extensions</code> 回车</li>
+          <li>打开右上角 <b>开发者模式</b> 开关</li>
+          <li>点左上角 <b>加载已解压的扩展程序</b></li>
+          <li>选中第 1 步解压出来的<b>文件夹</b>（不是里面的单个文件）</li>
+        </ol>
+      </div>
+      <div class="step-visual" aria-hidden="true">
+        <div class="viz-browser">
+          <div class="viz-bar">
+            <span class="viz-dots"><i></i><i></i><i></i></span>
+            <span class="viz-url">chrome://extensions</span>
+          </div>
+          <div class="viz-ext-row">
+            <span class="viz-ext-title">Extensions</span>
+            <span class="viz-devmode">Developer mode <i class="viz-sw"></i></span>
+          </div>
+          <div class="viz-ext-btns">
+            <span class="viz-pill hi">Load unpacked</span>
+            <span class="viz-pill">Pack</span>
+            <span class="viz-pill">Update</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stepbox step-split">
+      <div class="stepno">3</div>
+      <div class="step-main">
+        <b>登录 muse.ai，然后点扩展图标导入</b>
+        <p class="hint" data-i18n="ext-login-hint">先在你自己的浏览器里打开 <code>https://muse.ai/</code> 并登录（登录到能看到聊天界面为止），再点浏览器工具栏上的扩展图标，把下面两项填进去，点「读取并导入」。</p>
+        <label for="exBase">BASE URL（填进扩展）</label>
+        <div class="copyline">
+          <input type="text" id="exBase" readonly>
+          <button type="button" class="ghost" onclick="copyEl('exBase')">复制</button>
+        </div>
+        <label for="exKey">API Key（填进扩展）</label>
+        <div class="copyline">
+          <input type="text" id="exKey" readonly>
+          <button type="button" class="ghost" onclick="copyExKey()">复制</button>
+        </div>
+      </div>
+      <div class="step-visual" aria-hidden="true">
+        <div class="viz-popup-wrap">
+          <div class="viz-toolbar">
+            <span class="viz-url-mini">muse.ai</span>
+            <span class="viz-ext-ic">🧩</span>
+          </div>
+          <div class="viz-popup">
+            <div class="viz-popup-hd"><span class="viz-ok-dot"></span>muse2api</div>
+            <div class="viz-popup-btn">Read &amp; Import</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 粘贴 Cookie：左边是复制步骤，右边是导入表单；也用来给已有账号换 cookie -->
+  <div class="copt-panel" id="coptPaste" data-copt-panel="paste" role="tabpanel" aria-labelledby="coptTabPaste">
+    <div class="acc-paste">
+      <div>
+        <p class="hint" data-i18n="manual-copy-hint">不用装扩展，从浏览器<b>「网络」面板的请求标头</b>里复制 cookie。Console 读不到 httpOnly 的 cookie，所以不能用。</p>
+        <ol class="olsteps" data-i18n="manual-copy-steps">
+          <li>打开并登录 <code>https://muse.ai/</code>，停在聊天界面</li>
+          <li>按 <kbd>F12</kbd> 打开开发者工具，切到 <b>网络 / Network</b> 面板</li>
+          <li>按 <kbd>F5</kbd> 刷新页面，让请求列表出现内容</li>
+          <li>点列表里<b>任意一条 muse.ai 的请求</b>（第一个就行）</li>
+          <li>右侧找到 <b>标头 / Headers</b>，往下滚到 <b>请求标头 / Request Headers</b></li>
+          <li>找到以 <code>cookie:</code> 开头的那一行，<b>把冒号后面的整串复制</b>（从 <code>hatch_sess=</code> 一直到行尾）</li>
+        </ol>
+        <p class="hint" data-i18n="manual-copy-warn">不要复制「响应标头」里的 <code>set-cookie</code>，它只有部分 cookie。</p>
+      </div>
+      <form id="accForm">
+        <div id="accTargetBox">
+          <label for="accTarget">导入到</label>
+          <select id="accTarget"></select>
+        </div>
+        <label for="newCookie">Cookie 字符串</label>
+        <textarea id="newCookie" rows="7" placeholder="hatch_sess=...; hatch_vml=..." spellcheck="false"></textarea>
+        <div id="accNewOnly">
+          <p class="hint" data-i18n="add-account-hint">必须包含 <code>hatch_sess</code>。一次导入多个账号时，每行写一个：<code>标签 | cookie串</code>。</p>
+          <label for="newLabel">账号标签</label>
+          <input type="text" id="newLabel" placeholder="例如 muse-main" autocomplete="off">
+        </div>
+        <div id="accError" role="alert"></div>
+        <button type="submit" id="accSubmit">导入账号</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 本机脚本 -->
+  <div class="copt-panel" id="coptCli" data-copt-panel="cli" role="tabpanel" aria-labelledby="coptTabCli">
+    <p class="hint" data-i18n="cli-script-hint">适合习惯命令行，或者想用独立浏览器登录的人。脚本只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。</p>
+    <div class="stepbox">
+      <div class="stepno">1</div>
+      <div class="step-main">
+        <b>下载脚本</b>
+        <div class="step-btns">
+          <a class="btnlike" href="/admin/cookie-helper?download=1" download data-no-i18n>get_muse_cookie.py</a>
+          <a class="btnlike ghostlike" href="/admin/cookie-helper" target="_blank">查看源码</a>
+        </div>
+      </div>
+    </div>
+    <div class="stepbox">
+      <div class="stepno">2</div>
+      <div class="step-main">
+        <b>运行（地址和密钥已帮你填好）</b>
+        <pre class="code"><span id="cmdText">正在生成命令…</span></pre>
+        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd()">复制命令</button></div>
+      </div>
+    </div>
+    <div class="stepbox">
+      <div class="stepno">3</div>
+      <div class="step-main">
+        <b>在弹出的浏览器窗口里登录 muse.ai</b>
+        <p class="hint">脚本会自动抓取并上传 cookie，然后关闭窗口。</p>
+      </div>
+    </div>
+  </div>
+
+  <details class="acc-life">
+    <summary>Cookie 有效期说明</summary>
+    <p class="hint">实测 muse.ai 各条 cookie 的有效期（不同账号可能略有差异）：</p>
+    <dl>
+      <div><dt class="mono">hatch_sess</dt><dd>约 30 天</dd><dd>主会话，决定能不能登录</dd></div>
+      <div><dt class="mono">hatch_gw</dt><dd>约 1 年</dd><dd>可选的网关路由缓存（不是登录必要项）</dd></div>
+      <div><dt class="mono">hatch_vml</dt><dd>约 2 天</dd><dd>可选工作区令牌，缺少时不阻止导入</dd></div>
+      <div><dt class="mono">hatch_native_auth_device</dt><dd>约 30 天</dd><dd>可选设备标识（匿名访客也有，不是登录凭证）</dd></div>
+    </dl>
+    <p class="hint">登录会话是否有效以上游认证为准。hatch_vml 可能缺失或重新签发，不能仅凭缺少它判断账号失效。导入后请点击「测试」；收到 HTTP 401 时再重新登录并导入。</p>
+  </details>
 </dialog>
 
 <dialog id="proxyDialog" class="proxy-dialog" aria-labelledby="proxyTitle" aria-describedby="proxyHelp">
@@ -2127,7 +2002,6 @@ const I18N_VI = {
   "代理配置已保存，账号浏览器状态待测试": "Đã lưu proxy, chưa kiểm tra trình duyệt của tài khoản",
   "保活任务正在执行中，请稍候": "Đang chạy giữ phiên đăng nhập, vui lòng đợi",
   "保活任务正在后台运行中，请稍候查看": "Đang chạy giữ phiên đăng nhập ở nền, vui lòng xem lại sau",
-  "正在唤醒无头浏览器，为账号池执行静默续期与保活…": "Đang mở trình duyệt ngầm để gia hạn phiên cho các tài khoản…",
   "另一路并行生成已先出片，本路已取消": "Lượt chạy song song khác đã xong trước nên lượt này được hủy",
   "生成时限已到（不含排队时间），已停止等待": "Đã hết thời gian tạo (không tính lúc xếp hàng) nên app ngừng chờ",
   "生成准备超时（不含排队时间），尚未发送本次提示词": "Chuẩn bị tạo quá lâu (không tính lúc xếp hàng), prompt chưa được gửi",
@@ -2370,7 +2244,6 @@ const I18N_VI_UI = {
   "保存": "Lưu",
   "主导航": "Menu chính",
   "创作": "Sáng tạo",
-  "Muse 账号": "Tài khoản Muse",
   "正在生成": "Đang tạo",
   "正在连接…": "Đang kết nối…",
   "服务连接失败": "Không gọi được app",
@@ -2384,11 +2257,8 @@ const I18N_VI_UI = {
   "最近作品": "Vừa tạo gần đây",
   "打开媒体库": "Mở thư viện",
   "没有正在生成的任务，提交后可在这里查看进度": "Chưa có gì đang chạy. Bấm tạo rồi theo dõi tiến độ ở đây.",
-  "🔑 请先填入 API Key 并点「保存」": "🔑 Hãy nhập API Key rồi bấm Lưu",
   "（先填入 API Key，这里会生成完整命令）": "(Nhập API Key trước, lệnh đầy đủ sẽ hiện ở đây)",
-  "开发与集成": "Lập trình",
   "账号池": "Tài khoản",
-  "获取 Cookie": "Lấy cookie",
   "获取方式": "Cách lấy cookie",
   "任务记录": "Tác vụ",
   "媒体库": "Thư viện",
@@ -2433,22 +2303,14 @@ const I18N_VI_UI = {
 
   /* 账号池 */
   "管理 Muse 账号、Cookie、额度与运行状态。": "Quản lý tài khoản Muse, cookie, hạn mức và tình trạng hoạt động.",
-  "账号总数": "Tổng tài khoản",
   "可用": "Dùng được",
   "异常": "Lỗi",
   "已禁用": "Đã tắt",
   "已启用": "Đã bật",
-  "媒体文件": "File ảnh/video",
   "添加账号": "Thêm tài khoản",
-  "支持批量": "Nhập được nhiều",
-  "账号标签（单条导入用）": "Tên tài khoản (khi nhập một)",
   "例如 muse-main": "ví dụ: muse-main",
   "Cookie 字符串": "Chuỗi cookie",
-  "hatch_sess=...; hatch_vml=...\n或批量：\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...": "hatch_sess=...; hatch_vml=...\nhoặc nhập nhiều:\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...",
   "导入账号": "Nhập tài khoản",
-  "账号列表": "Danh sách tài khoản",
-  "● 自动保活轮转中 (30m)": "● Tự giữ đăng nhập (30 phút/lần)",
-  "⚡ 一键保活所有账号": "⚡ Giữ đăng nhập tất cả ngay",
   "标签": "Tên",
   "账号 ID": "ID",
   "状态": "Trạng thái",
@@ -2459,37 +2321,68 @@ const I18N_VI_UI = {
   "备注": "Ghi chú",
   "操作": "Thao tác",
   "更多操作": "Thao tác khác",
+  "账号列表": "Danh sách tài khoản",
+  "管理": "Quản lý",
+  "未检测": "Chưa kiểm tra",
+  "系统每 15 分钟在后台自动续期登录，并把任务平均分给可用的账号。「测试」会真实打开 muse.ai 验证会话。": "App tự gia hạn đăng nhập ở nền mỗi 15 phút và chia đều việc cho các tài khoản dùng được. Nút Kiểm tra sẽ mở muse.ai thật để xác nhận phiên.",
+  "立即续期全部": "Gia hạn tất cả ngay",
+  "正在续期…": "Đang gia hạn…",
+  "正在检测…": "Đang kiểm tra…",
+  "请先填入 API Key 并点「保存」": "Hãy nhập API Key trước rồi bấm Lưu",
+  "没有符合条件的账号": "Không có tài khoản nào ở mục này",
+  "还没有账号。添加一个 muse.ai 账号后就能开始生成。": "Chưa có tài khoản nào. Thêm một tài khoản muse.ai là bắt đầu tạo được.",
+  "需要重新登录": "Cần đăng nhập lại",
+  "登录，自动续签": "Đăng nhập, tự gia hạn",
+  "登录有效期": "Thời hạn đăng nhập",
+  "估算有效期": "Thời hạn ước tính",
+  "查询额度": "Xem hạn mức",
+  "刷新额度": "Cập nhật hạn mức",
+  "续期登录": "Gia hạn đăng nhập",
+  "套餐": "Gói",
+  "网络": "Mạng",
+  "登录到期": "Đăng nhập hết hạn",
+  "工作区到期": "Máy ảo Muse hết hạn",
+  "工作区到期（估算）": "Máy ảo Muse hết hạn (ước tính)",
+  "One-Tap 免密续签": "Tự gia hạn (One-Tap)",
+  "已就绪": "Sẵn sàng",
+  "周额度重置": "Hạn mức tuần làm mới",
+  "额外代币": "Token thêm",
+  "额度更新": "Hạn mức xem lúc",
+  "近 24 小时视频": "Video trong 24 giờ qua",
+  "Cookie 数量": "Số cookie",
+  "冷却原因": "Lý do tạm ngưng",
+  "还没用过": "Chưa dùng lần nào",
+  "浏览器扩展": "Tiện ích trình duyệt",
+  "推荐": "Nên dùng",
+  "粘贴 Cookie": "Dán cookie",
+  "本机脚本": "Chạy script",
+  "下载 muse2api-extension.zip": "Tải muse2api-extension.zip",
+  "导入到": "Nhập vào",
+  "新账号": "Tài khoản mới",
+  "下载脚本": "Tải script",
+  "运行（地址和密钥已帮你填好）": "Chạy lệnh (đã điền sẵn địa chỉ và key)",
+  "复制命令": "Sao chép lệnh",
+  "在弹出的浏览器窗口里登录 muse.ai": "Đăng nhập muse.ai trong cửa sổ vừa mở",
+  "脚本会自动抓取并上传 cookie，然后关闭窗口。": "Script tự lấy cookie, gửi lên app rồi đóng cửa sổ.",
+  "可选工作区令牌，缺少时不阻止导入": "Token máy ảo Muse, thiếu vẫn nhập được",
+  "登录会话是否有效以上游认证为准。hatch_vml 可能缺失或重新签发，不能仅凭缺少它判断账号失效。导入后请点击「测试」；收到 HTTP 401 时再重新登录并导入。": "Phiên còn hiệu lực hay không là do Muse quyết định. hatch_vml có thể thiếu hoặc được cấp lại, nên thiếu nó chưa có nghĩa là tài khoản hỏng. Sau khi nhập, hãy bấm Kiểm tra. Chỉ khi gặp HTTP 401 mới cần đăng nhập và nhập lại.",
   "点击启用": "Bấm để bật",
   "点击禁用": "Bấm để tắt",
-  "● 可用": "● Dùng được",
-  "● 异常": "● Lỗi",
-  "○ 未检测": "○ Chưa kiểm tra",
   "缺少核心 cookie，无法生成": "Thiếu cookie quan trọng nên không tạo được",
-  "缺核心": "Thiếu cookie",
   "测试": "Kiểm tra",
   "保活": "Gia hạn",
-  "静默刷新会话令牌与有效期": "Gia hạn phiên đăng nhập ở nền",
   "禁用": "Tắt",
   "改名": "Đổi tên",
   "更新Cookie": "Cập nhật cookie",
   "解除视频冷却": "Gỡ tạm ngưng video",
   "已解除该账号的视频冷却": "Đã gỡ tạm ngưng video cho tài khoản này",
-  "近24小时滚动视频完成数": "Số video đã tạo trong 24 giờ qua",
-  "未查": "Chưa xem",
-  "还没查过。点「操作」里的「额度」实时查询": "Chưa xem lần nào. Bấm Hạn mức ở cột Thao tác để xem.",
-  "额度数据已超过 1 小时，需重新查询": "Số liệu đã cũ hơn 1 giờ, nên xem lại",
   "未记录有效期": "Không có thông tin thời hạn",
   "已过期": "Đã hết hạn",
   "去重新登录": "Đăng nhập lại",
-  "还没有账号。去「获取 Cookie」页签按三步导入一个": "Chưa có tài khoản nào. Mở tab Lấy cookie và làm theo 3 bước để thêm.",
-  "正在真实打开 muse.ai 校验会话…": "Đang mở muse.ai để kiểm tra phiên đăng nhập…",
-  "正在为该账号执行会话静默续期…": "Đang gia hạn phiên cho tài khoản này…",
   "✓ 账号保活成功，新到期时间已更新": "✓ Đã gia hạn, thời hạn mới đã cập nhật",
   "会话充足且近期已保活": "Phiên còn dài và vừa được gia hạn",
-  "保活执行中…": "Đang gia hạn…",
   "新的账号标签：": "Tên mới của tài khoản:",
   "标签已更新": "Đã đổi tên",
-  "粘贴该账号最新的 Cookie 字符串：": "Dán chuỗi cookie mới nhất của tài khoản này:",
   "免费计划": "Miễn phí",
   "免費計劃": "Miễn phí",
   "免费方案": "Miễn phí",
@@ -2534,14 +2427,8 @@ const I18N_VI_UI = {
   "Muse 会话：未通过": "Phiên Muse: thất bại",
   "Muse 会话：未确认": "Phiên Muse: chưa rõ",
 
-  /* 获取 Cookie */
-  "安装浏览器扩展、手动复制或使用本机脚本导入 muse.ai 登录态。": "Đưa đăng nhập muse.ai vào app bằng tiện ích trình duyệt, sao chép tay hoặc script.",
-  "● 推荐 · 零命令行 · 全平台": "● Nên dùng · Không cần gõ lệnh · Mọi máy",
-  "推荐 · 零命令行 · 全平台": "Nên dùng · Không cần gõ lệnh · Mọi máy",
-  "去「方式三」粘贴导入 →": "Sang Cách 3 để dán →",
-  "方式一：浏览器扩展": "Cách 1: Tiện ích trình duyệt",
+  /* 添加账号 */
   "下载并解压扩展": "Tải và giải nén tiện ích",
-  "⬇ 下载 muse2api-extension.zip": "⬇ Tải muse2api-extension.zip",
   "查看包含哪些文件": "Xem các file bên trong",
   "（扩展目录为空，请检查部署）": "(Thư mục tiện ích trống, hãy kiểm tra lại bản cài)",
   "在浏览器里加载扩展": "Thêm tiện ích vào trình duyệt",
@@ -2549,23 +2436,11 @@ const I18N_VI_UI = {
   "登录 muse.ai，然后点扩展图标导入": "Đăng nhập muse.ai rồi bấm biểu tượng tiện ích để nhập",
   "BASE URL（填进扩展）": "BASE URL (điền vào tiện ích)",
   "API Key（填进扩展）": "API Key (điền vào tiện ích)",
-  "方式二：手动复制": "Cách 2: Sao chép tay",
-  "零安装 · 兜底": "Không cần cài · Dự phòng",
-  "方式三：粘贴导入 / 本机脚本": "Cách 3: Dán vào / dùng script",
-  "进阶": "Nâng cao",
-  "已经拿到 cookie 串的话，直接粘在这里导入（方式二手动复制的串也粘这里）。": "Nếu đã có chuỗi cookie, dán vào đây để nhập (chuỗi chép tay ở Cách 2 cũng dán ở đây).",
   "账号标签": "Tên tài khoản",
-  "例如 acc-01": "ví dụ: acc-01",
-  "① 下载脚本": "① Tải script",
   "查看源码": "Xem mã nguồn",
-  "② 运行（地址和密钥已帮你填好）": "② Chạy lệnh (đã điền sẵn địa chỉ và key)",
   "正在生成命令…": "Đang tạo lệnh…",
-  "③ 在弹出的浏览器窗口里登录 muse.ai → 脚本自动抓取并上传 → 自动关窗。": "③ Đăng nhập muse.ai trong cửa sổ vừa mở. Script tự lấy cookie, gửi lên rồi đóng cửa sổ.",
   "Cookie 有效期说明": "Thời hạn của cookie",
-  "实测": "Đo thực tế",
   "实测 muse.ai 各条 cookie 的有效期（不同账号可能略有差异）：": "Thời hạn đo được của từng cookie muse.ai (mỗi tài khoản có thể hơi khác):",
-  "实测有效期": "Thời hạn đo được",
-  "作用": "Công dụng",
   "约 30 天": "khoảng 30 ngày",
   "约 1 年": "khoảng 1 năm",
   "约 2 天": "khoảng 2 ngày",
@@ -2882,24 +2757,20 @@ const I18N_VI_UI = {
 const I18N_VI_HTML = {
   "auth-banner": "\n      <b>Hãy nhập API Key để trang tải được dữ liệu</b><br>\n      <span style=\"color:var(--muted)\">\n        API Key là mật khẩu riêng của app này, để người khác không dùng ké hạn mức Muse của bạn.\n        Đây <b style=\"color:var(--text)\">không phải</b> mật khẩu Muse mà là chuỗi ngẫu nhiên tạo ra khi cài app.<br>\n        Dán vào là app tự kiểm tra và dùng cho trang này. Bấm Lưu hoặc Enter để trình duyệt ghi nhớ.\n      </span>\n    ",
   "model-names-hint": "\n        Tên model: <code>muse-spark</code> (chat/code), <code>muse-image</code> (ảnh), <code>muse-video</code> (video).\n        Xem ví dụ đầy đủ ở tab Hướng dẫn API.\n      ",
-  "add-account-hint": "\n        Sao chép chuỗi cookie của <b>muse.ai</b> từ trình duyệt rồi dán vào đây. Cookie bắt buộc:\n        <code>hatch_sess</code>. <code>hatch_vml</code> không bắt buộc, thiếu vẫn nhập được.\n        Khi nhập nhiều, mỗi dòng một tài khoản theo dạng <code>tên | chuỗi cookie</code> (có thể bỏ tên).\n      ",
-  "keepalive-hint": "App <b>tự gia hạn phiên ở nền mỗi 15 phút (máy ảo Muse 48 giờ và One-Tap 30/90 ngày)</b> và <b>chia đều việc cho các tài khoản</b>. Nút Kiểm tra sẽ mở muse.ai thật để xác nhận phiên.",
-  "ext-why-hint": "\n        Tiện ích nhỏ này chuyển <b>đăng nhập muse.ai có sẵn trên máy bạn</b> vào app.\n        Không cần Python, không cần gõ lệnh.<br>\n        <b>Vì sao phải dùng tiện ích</b>: cookie phiên của muse.ai được đánh dấu\n        <code>httpOnly</code> nên mã trong trang (gõ <code>document.cookie</code> ở F12,\n        bookmarklet) không đọc được. Chỉ API <code>cookies</code> của tiện ích trình duyệt mới đọc được.\n      ",
-  "ext-unzip-hint": "\n            Giải nén vào thư mục bạn sẽ không xóa, ví dụ <code>D:\\muse2api-extension</code>.\n          ",
+  "add-account-hint": "Bắt buộc phải có <code>hatch_sess</code>. Muốn nhập nhiều tài khoản một lúc thì mỗi dòng viết một cái: <code>tên | chuỗi cookie</code>.",
+  "ext-why-hint": "Chuyển đăng nhập muse.ai có sẵn trên máy này vào app, không cần Python, không cần gõ lệnh. Cookie đăng nhập của muse.ai được đánh dấu <code>httpOnly</code> nên mã trong trang không đọc được, chỉ tiện ích trình duyệt đọc được.",
+  "ext-unzip-hint": "Giải nén vào thư mục bạn sẽ không xóa, ví dụ <code>D:\\muse2api-extension</code>.",
   "ext-load-steps": "\n            <li>Gõ <code>chrome://extensions</code> vào thanh địa chỉ rồi Enter</li>\n            <li>Bật <b>Chế độ dành cho nhà phát triển</b> (Developer mode) ở góc phải trên</li>\n            <li>Bấm <b>Tải tiện ích đã giải nén</b> (Load unpacked) ở góc trái trên</li>\n            <li>Chọn <b>thư mục</b> vừa giải nén ở bước 1 (không chọn file lẻ bên trong)</li>\n          ",
   "ext-login-hint": "\n            Mở <code>https://muse.ai/</code> trong trình duyệt của bạn và đăng nhập\n            (đến khi thấy màn hình chat), rồi bấm biểu tượng tiện ích trên thanh công cụ,\n            điền hai mục dưới đây và bấm nút đọc và nhập cookie.\n          ",
-  "manual-copy-hint": "\n        Nếu không muốn cài tiện ích, bạn có thể chép tay chuỗi cookie. Hãy lấy ở\n        <b>request headers trong tab Network</b>, không phải Console: dòng\n        <code>cookie:</code> ở đó <b>có đủ các cookie httpOnly</b> mà Console không đọc được.\n      ",
-  "manual-copy-steps": "\n        <li>Mở và đăng nhập <code>https://muse.ai/</code>, dừng ở màn hình chat</li>\n        <li>Nhấn <kbd>F12</kbd> để mở công cụ nhà phát triển, chọn tab <b>Network</b></li>\n        <li>Nhấn <kbd>F5</kbd> tải lại trang để danh sách yêu cầu hiện ra</li>\n        <li>Bấm vào <b>một yêu cầu muse.ai bất kỳ</b> (cái đầu tiên cũng được)</li>\n        <li>Bên phải, mở <b>Headers</b> → kéo xuống <b>Request Headers</b></li>\n        <li>Tìm dòng bắt đầu bằng <code>cookie:</code> và <b>chép toàn bộ phần sau dấu hai chấm</b>\n            (từ <code>hatch_sess=</code> đến hết dòng)</li>\n        <li>Dán vào ô ở Cách 3 rồi bấm nhập</li>\n      ",
-  "manual-copy-warn": "\n        Lưu ý: lấy dòng <code>cookie:</code> trong <b>request headers</b>, không phải response headers.\n        Dòng <code>set-cookie</code> ở response headers chỉ có một phần nên sẽ bị thiếu.\n      ",
-  "cli-script-hint": "\n        Nếu quen dùng dòng lệnh, hoặc muốn đăng nhập bằng trình duyệt riêng (không đụng trình duyệt hằng ngày), bạn có thể dùng script này.\n        Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.\n      ",
-  "vml-role": "Token không gian làm việc, <b>không bắt buộc khi nhập</b>",
-  "lifetime-hint": "Phiên còn hiệu lực hay không là do Muse quyết định. hatch_vml không bắt buộc, có thể thiếu hoặc được cấp lại; thiếu hay hết hạn nó chưa có nghĩa là tài khoản hỏng. Sau khi nhập, hãy bấm Kiểm tra. Chỉ khi gặp HTTP 401 mới cần đăng nhập và nhập lại.",
+  "manual-copy-hint": "Không cần cài gì: chép cookie từ <b>request headers trong tab Network</b>. Console không đọc được cookie httpOnly nên không dùng được.",
+  "manual-copy-steps": "<li>Mở và đăng nhập <code>https://muse.ai/</code>, dừng ở màn hình chat</li><li>Nhấn <kbd>F12</kbd> để mở công cụ nhà phát triển, chọn tab <b>Network</b></li><li>Nhấn <kbd>F5</kbd> tải lại trang để danh sách yêu cầu hiện ra</li><li>Bấm vào <b>một yêu cầu muse.ai bất kỳ</b> (cái đầu tiên cũng được)</li><li>Bên phải, mở <b>Headers</b> rồi kéo xuống <b>Request Headers</b></li><li>Tìm dòng bắt đầu bằng <code>cookie:</code> và <b>chép toàn bộ phần sau dấu hai chấm</b> (từ <code>hatch_sess=</code> đến hết dòng)</li>",
+  "manual-copy-warn": "Đừng chép dòng <code>set-cookie</code> ở response headers, dòng đó chỉ có một phần cookie.",
+  "cli-script-hint": "Dành cho người quen dòng lệnh hoặc muốn đăng nhập bằng trình duyệt riêng. Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.",
   "docs-intro": "\n        API theo chuẩn OpenAI, dự án của bạn chỉ cần đổi <code>base_url</code> và <code>api_key</code>.\n        <br>BASE URL: <code id=\"dBase\">—</code>\n      ",
   "models-hint": "\n        Đây là ba khả năng thật của Muse: <b>Muse Spark</b> (ngôn ngữ / code), <b>Muse Image</b> (ảnh),\n        <b>Muse Video</b> (video). Trang muse.ai tự chọn khả năng phù hợp và không có chỗ chọn model,\n        nên trường <code>model</code> chỉ để tương thích: các tên quen thuộc như <code>gpt-4o</code>,\n        <code>claude-sonnet-4</code>, <code>dall-e-3</code> được tự chuyển sang khả năng tương ứng.\n      ",
   "auth-hint": "\n        Trừ <code>/healthz</code>, <code>/readyz</code> và <code>/v1/media/*</code>, mọi API đều cần\n        <code>Authorization: Bearer &lt;API Key&gt;</code>. API Key đặt ở\n        <code>MUSE2API_KEY</code> trong <code>/opt/muse2api/.env</code> trên máy chủ.\n      ",
   "model-alias-hint": "\n        <b>Điền tên model nào cũng được</b>: các tên quen thuộc (<code>gpt-4o</code>, <code>gpt-5</code>,\n        <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>…)\n        được tự chuyển sang khả năng tương ứng; tên lạ được gửi nguyên. muse.ai vốn tự chọn\n        nên kết quả không đổi.\n      ",
   "tool-calls-hint": "\n        <b>Về giới hạn gọi công cụ (quan trọng, đã thử thật):</b><br>\n        Trợ lý web của muse.ai từ chối xuất JSON gọi công cụ giả. Khi thử, Muse trả lời đại ý:\n        \"Tôi sẽ không xuất lệnh gọi công cụ giả theo dạng JSON này, tôi không có công cụ get_weather.\"\n        Đã thử ba kiểu prompt khác nhau và đều thất bại.<br>\n        Vì vậy, <b>agent tự động</b> dựa vào <code>tool_calls</code> (tự đọc ghi file, chạy lệnh…) không dùng được;\n        còn mọi kiểu <b>hỏi đáp</b> (chat, viết code, giải thích, dịch, tóm tắt, tạo ảnh, tạo video) <b>đều dùng tốt</b>.<br>\n        Nếu app vẫn gửi trường <code>tools</code>, API không báo lỗi mà bỏ qua phần đó và trả lời như chat thường.\n      ",
-  "col-enabled": "Bật",
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
@@ -2914,30 +2785,17 @@ const I18N_VI_UI_PATTERNS = ([
   ["(\\d+) 分钟前", "$1 phút trước"],
   ["(\\d+) 小时前", "$1 giờ trước"],
   ["(\\d+) 天前", "$1 ngày trước"],
-  ["查询 (.*前|从未)", "xem $1"],
-  ["会话 (\\d+)d( · 免密✓)?", "Phiên $1 ngày$2"],
-  ["· 免密✓", "· One-Tap ✓"],
+  ["本周已用 ([\\d.]+)%", "Tuần này đã dùng $1%"],
+  ["已用 ([\\d.]+)%", "đã dùng $1%"],
+  ["工作区剩 (\\d+) 小时", "Máy ảo Muse còn $1 giờ"],
   ["剩 ([\\d.]+) 天", "Còn $1 ngày"],
   ["剩 (\\d+) 小时", "Còn $1 giờ"],
   ["出口 IP：(.*)", "IP ra mạng: $1"],
   ["工作区状态：(.*)", "Không gian làm việc: $1"],
   ["(python get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1API_KEY_CUA_BAN$2"],
   ["包含 (\\d+) 个文件：", "Có $1 file: "],
-  ["计划：(.*)", "Gói: $1"],
-  ["周限额重置：(.*)", "Hạn mức tuần làm mới: $1"],
-  ["周用量：已用 (.*)%", "Tuần này: đã dùng $1%"],
-  ["额外代币：剩 (.*)（已用 (.*)%）", "Token thêm: còn $1 (đã dùng $2%)"],
-  ["查询时间：(.*)", "Xem lúc: $1"],
-  ["(.*) · 已用 ([\\d.?]+)%", "$1 · đã dùng $2%"],
   ["额度：(.*?)，周用量已用 (.*?)%，额外剩 (.*)", "Hạn mức: gói $1, tuần này đã dùng $2%, còn thêm $3"],
   ["额度：(.*?)，周用量已用 (.*?)%", "Hạn mức: gói $1, tuần này đã dùng $2%"],
-  ["当前租约到期：(.*?)（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）", "Hết hạn: $1 (ước tính theo hatch_vml, khoảng 2 ngày)"],
-  ["当前租约到期：(.*?)（VM 租约 / 登录会话实测最早到期时间）", "Hết hạn: $1 (mốc sớm nhất đo được)"],
-  ["登录会话 \\(hatch_sess\\)：(.*)", "Phiên đăng nhập (hatch_sess): $1"],
-  ["免密续签令牌 \\(One-Tap\\)：已就绪", "Tự gia hạn (One-Tap): sẵn sàng"],
-  ["免密续签令牌 \\(One-Tap\\)：(.*)", "Tự gia hạn (One-Tap): $1"],
-  ["已于 (.*?) 过期（.*）", "Đã hết hạn lúc $1"],
-  ["到期时间：(.*?)（.*）", "Hết hạn: $1"],
   ["(\\d+) 个账号已过期", "$1 tài khoản đã hết hạn"],
   ["，另有 (\\d+) 个即将过期（(.*)）。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1 tài khoản khác sắp hết hạn ($2). Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
   ["，(.*)。过期的账号无法生成，请重新登录一次（约 30 秒）。", ": $1. Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
@@ -2958,8 +2816,6 @@ const I18N_VI_UI_PATTERNS = ([
   ["共 (\\d+) 条任务", "Tổng $1 tác vụ"],
   ["(排队|生成|总计) ([\\d.]+s)", "$1 $2"],
   ["⏳ 视频周额度暂停调度至 (.*)", "⏳ Hết lượt video tuần, tạm ngưng đến $1"],
-  ["⏳ 冷却 (.*)", "⏳ Tạm ngưng $1"],
-  ["24h视频: (\\d+)条", "24 giờ: $1 video"],
   ["最早一条将于 (.*) 滚出24h窗口", "Lượt sớm nhất được tính lại lúc $1"],
   ["视频自动冷却至 (.*?)（期间自动跳过该号发视频，图片/对话不受影响）", "Tạm ngưng tạo video đến $1 (ảnh và chat vẫn dùng bình thường)"],
   ["原因：(.*)", "Lý do: $1"],
@@ -3028,7 +2884,6 @@ const I18N_EN = {
   "请先描述你的想法": "Describe your idea first",
   "主导航": "Main navigation",
   "创作": "Create",
-  "Muse 账号": "Muse accounts",
   "正在生成": "Generating now",
   "正在连接…": "Connecting…",
   "服务连接失败": "Service not responding",
@@ -3042,7 +2897,6 @@ const I18N_EN = {
   "最近作品": "Recent work",
   "打开媒体库": "Open library",
   "没有正在生成的任务，提交后可在这里查看进度": "Nothing is running. Submit a prompt and follow it here.",
-  "🔑 请先填入 API Key 并点「保存」": "🔑 Enter the API Key and click \"Save\" first",
   "（先填入 API Key，这里会生成完整命令）": "(Enter the API Key first; the full command will be generated here)",
   "排队与生成时限": "Queue and generation timeouts",
   "排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。": "Queue time does not consume the generation budget. Execution starts after acquiring a slot and account; retry account waits are excluded too.",
@@ -3110,9 +2964,7 @@ const I18N_EN = {
   "自动刷新": "Auto refresh",
   "粘贴 API Key": "Paste API Key",
   "保存": "Save",
-  "开发与集成": "Developer",
   "账号池": "Account Pool",
-  "获取 Cookie": "Get Cookies",
   "任务记录": "Tasks",
   "媒体库": "Media Library",
   "创作画布": "Canvas",
@@ -3290,11 +3142,53 @@ const I18N_EN = {
   "系统设置": "Settings",
   "管理 Muse 账号、Cookie、额度与运行状态。": "Manage Muse accounts, cookies, quotas, and health status.",
   "更多操作": "More actions",
+  "账号列表": "Accounts",
+  "管理": "Manage",
+  "未检测": "Not tested",
+  "系统每 15 分钟在后台自动续期登录，并把任务平均分给可用的账号。「测试」会真实打开 muse.ai 验证会话。": "Logins are renewed in the background every 15 minutes, and jobs are shared evenly between the usable accounts. \"Test\" opens muse.ai for real to verify the session.",
+  "立即续期全部": "Renew all now",
+  "正在续期…": "Renewing…",
+  "正在检测…": "Testing…",
+  "请先填入 API Key 并点「保存」": "Enter your API Key first, then click \"Save\"",
+  "没有符合条件的账号": "No accounts match this filter",
+  "还没有账号。添加一个 muse.ai 账号后就能开始生成。": "No accounts yet. Add a muse.ai account to start generating.",
+  "需要重新登录": "Log in again",
+  "登录，自动续签": "Login, renews itself",
+  "登录有效期": "Login lifetime",
+  "估算有效期": "Estimated lifetime",
+  "查询额度": "Check quota",
+  "刷新额度": "Refresh quota",
+  "续期登录": "Renew login",
+  "套餐": "Plan",
+  "网络": "Network",
+  "登录到期": "Login expires",
+  "工作区到期": "Workspace lease ends",
+  "工作区到期（估算）": "Workspace lease ends (estimate)",
+  "One-Tap 免密续签": "One-Tap renewal",
+  "已就绪": "Ready",
+  "周额度重置": "Weekly quota resets",
+  "额外代币": "Extra tokens",
+  "额度更新": "Quota checked",
+  "近 24 小时视频": "Videos in the last 24 h",
+  "Cookie 数量": "Cookies",
+  "冷却原因": "Cooldown reason",
+  "还没用过": "Not used yet",
+  "浏览器扩展": "Browser extension",
+  "推荐": "Recommended",
+  "粘贴 Cookie": "Paste a cookie",
+  "本机脚本": "Local script",
+  "下载 muse2api-extension.zip": "Download muse2api-extension.zip",
+  "导入到": "Import into",
+  "新账号": "New account",
+  "下载脚本": "Download the script",
+  "运行（地址和密钥已帮你填好）": "Run it (address and key are already filled in)",
+  "复制命令": "Copy command",
+  "在弹出的浏览器窗口里登录 muse.ai": "Log in to muse.ai in the window that opens",
+  "脚本会自动抓取并上传 cookie，然后关闭窗口。": "The script captures and uploads the cookies, then closes the window.",
+  "可选工作区令牌，缺少时不阻止导入": "Optional workspace token; a missing one does not block import",
+  "登录会话是否有效以上游认证为准。hatch_vml 可能缺失或重新签发，不能仅凭缺少它判断账号失效。导入后请点击「测试」；收到 HTTP 401 时再重新登录并导入。": "Session validity is decided by Muse. hatch_vml may be absent or reissued, so its absence alone does not mean the account is invalid. Click \"Test\" after importing; log in and import again only when you get HTTP 401.",
   "点击启用": "Click to enable",
   "点击禁用": "Click to disable",
-  "安装浏览器扩展、手动复制或使用本机脚本导入 muse.ai 登录态。": "Install the browser extension, copy manually, or use the local script to import muse.ai cookies.",
-  "● 推荐 · 零命令行 · 全平台": "● Recommended · No command line · All platforms",
-  "去「方式三」粘贴导入 →": "Go to Option 3 to paste & import →",
   "查看图片与视频生成任务的执行状态、耗时与结果。": "Inspect status, duration, and results for image and video generation tasks.",
   "已完成": "Succeeded",
   "排队中": "Queued",
@@ -3335,22 +3229,14 @@ const I18N_EN = {
   "API Key（访问密钥）": "API Key (access key)",
   "显示": "Show",
   "重新生成": "Regenerate",
-  "账号总数": "Total accounts",
   "可用": "Available",
   "异常": "Error",
   "已禁用": "Disabled",
-  "媒体文件": "Media files",
   "添加账号": "Add accounts",
-  "支持批量": "Batch supported",
-  "账号标签（单条导入用）": "Account label (single import)",
   "例如 muse-main": "e.g. muse-main",
   "Cookie 字符串": "Cookie string",
-  "hatch_sess=...; hatch_vml=...\n或批量：\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...": "hatch_sess=...; hatch_vml=...\nor in batch:\nacc-01 | hatch_sess=...; hatch_vml=...\nacc-02 | hatch_sess=...; hatch_vml=...",
   "导入账号": "Import accounts",
   "清空": "Clear",
-  "账号列表": "Accounts",
-  "● 自动保活轮转中 (30m)": "● Auto keep-alive rotation on (30m)",
-  "⚡ 一键保活所有账号": "⚡ Keep all accounts alive now",
   "标签": "Label",
   "账号 ID": "Account ID",
   "状态": "Status",
@@ -3361,33 +3247,18 @@ const I18N_EN = {
   "备注": "Notes",
   "操作": "Actions",
   "加载中…": "Loading…",
-  "方式一：浏览器扩展": "Option 1: Browser extension",
-  "推荐 · 零命令行 · 全平台": "Recommended · No command line · All platforms",
   "下载并解压扩展": "Download and unzip the extension",
-  "⬇ 下载 muse2api-extension.zip": "⬇ Download muse2api-extension.zip",
   "查看包含哪些文件": "Show included files",
   "在浏览器里加载扩展": "Load the extension in your browser",
   "以 Chrome 为例（Edge / Brave / 360 极速 等 Chromium 内核浏览器步骤类似）：": "Using Chrome as an example (Edge / Brave / 360 and other Chromium-based browsers are similar):",
   "登录 muse.ai，然后点扩展图标导入": "Log in to muse.ai, then click the extension icon to import",
   "BASE URL（填进扩展）": "BASE URL (enter in the extension)",
   "API Key（填进扩展）": "API Key (enter in the extension)",
-  "方式二：手动复制": "Option 2: Copy manually",
-  "零安装 · 兜底": "No install · Fallback",
-  "方式三：粘贴导入 / 本机脚本": "Option 3: Paste to import / local script",
-  "进阶": "Advanced",
-  "已经拿到 cookie 串的话，直接粘在这里导入（方式二手动复制的串也粘这里）。": "If you already have a cookie string, paste it here to import (strings copied manually in Option 2 go here too).",
   "账号标签": "Account label",
-  "例如 acc-01": "e.g. acc-01",
-  "① 下载脚本": "① Download the script",
   "查看源码": "View source",
-  "② 运行（地址和密钥已帮你填好）": "② Run it (address and key are pre-filled)",
   "正在生成命令…": "Generating command…",
-  "③ 在弹出的浏览器窗口里登录 muse.ai → 脚本自动抓取并上传 → 自动关窗。": "③ Log in to muse.ai in the browser window that opens → the script captures and uploads the cookies → the window closes automatically.",
   "Cookie 有效期说明": "Cookie lifetime",
-  "实测": "Measured",
   "实测 muse.ai 各条 cookie 的有效期（不同账号可能略有差异）：": "Measured lifetime of each muse.ai cookie (may vary slightly between accounts):",
-  "实测有效期": "Measured lifetime",
-  "作用": "Purpose",
   "是": "Yes",
   "约 30 天": "~30 days",
   "主会话，决定能不能登录": "Main session; decides whether you are logged in",
@@ -3505,45 +3376,30 @@ const I18N_EN = {
   "、": ", ",
   "重新生成 API Key？\n\n旧 Key 会立即失效，已经接入的下游项目必须同步更新，否则会报 401。": "Regenerate the API Key?\n\nThe old key stops working immediately; downstream projects already using it must be updated, or they will get 401 errors.",
   "已生成新 Key 并立即生效，本页已自动更新": "New key generated and active immediately; this page has been updated",
-  "未查": "Unchecked",
-  "还没查过。点「操作」里的「额度」实时查询": "Not checked yet. Click \"Quota\" under Actions to query it live",
-  "额度数据已超过 1 小时，需重新查询": "Quota data is over 1 hour old; please re-check",
   "查询中…": "Checking…",
   "设置面板里没有读到额度数据（可能是页面结构变了）": "No quota data found in the settings panel (the page structure may have changed)",
   "未知": "Unknown",
   "未记录有效期": "No expiry recorded",
   "已过期": "Expired",
   "的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，建议现在重新登录一次，避免生成时突然失败。": "expire(s) in less than 12 hours. muse.ai sessions expire in about 2 days and are not extended by use; log in again now to avoid sudden failures during generation.",
-  "还没有账号。去「获取 Cookie」页签按三步导入一个": "No accounts yet. Go to the \"Get cookies\" tab and import one in three steps",
-  "● 可用": "● Healthy",
-  "● 异常": "● Error",
-  "○ 未检测": "○ Untested",
   "缺少核心 cookie，无法生成": "Core cookies missing; cannot generate",
-  "缺核心": "Missing core",
   "开": "On",
   "关": "Off",
   "测试": "Test",
   "保活": "Keep alive",
-  "静默刷新会话令牌与有效期": "Silently refresh the session token and expiry",
   "禁用": "Disable",
   "改名": "Rename",
   "更新Cookie": "Update cookies",
   "解除视频冷却": "Clear video cooldown",
   "已解除该账号的视频冷却": "Video cooldown cleared for this account",
-  "近24小时滚动视频完成数": "Completed videos in rolling 24h window",
   "删除": "Delete",
   "请先粘贴 Cookie": "Please paste a cookie first",
-  "正在真实打开 muse.ai 校验会话…": "Opening muse.ai to verify the session…",
-  "正在为该账号执行会话静默续期…": "Silently renewing the session for this account…",
   "✓ 账号保活成功，新到期时间已更新": "✓ Keep-alive succeeded; new expiry updated",
   "未知错误": "unknown error",
-  "保活执行中…": "Keeping alive…",
-  "正在唤醒无头浏览器，为账号池执行静默续期与保活…": "Waking the headless browser to silently renew and keep the account pool alive…",
   "保活任务正在后台运行中，请稍候查看": "A keep-alive job is already running in the background; check back shortly",
   "已启用": "Enabled",
   "新的账号标签：": "New account label:",
   "标签已更新": "Label updated",
-  "粘贴该账号最新的 Cookie 字符串：": "Paste the latest cookie string for this account:",
   "已删除": "Deleted",
   "暂无任务记录": "No tasks yet",
   "视频": "Video",
@@ -3645,24 +3501,20 @@ const I18N_EN = {
 const I18N_EN_HTML = {
   "auth-banner": "\n      <b>Enter your API Key first so the page can load data</b><br>\n      <span style=\"color:var(--muted)\">\n        The API Key is this service's own \"access password\". It stops other people from using your Muse account quota.\n        It is <b style=\"color:var(--text)\">not</b> your Muse password. It is a random string generated at deploy time.<br>\n        Paste to verify and use the key on this page. Click Save or press Enter to remember it in this browser.\n      </span>\n    ",
   "model-names-hint": "\n        Model names: <code>muse-spark</code> (chat/code), <code>muse-image</code> (images), <code>muse-video</code> (videos).\n        See the \"Integration Docs\" tab for full examples.\n      ",
-  "add-account-hint": "\n        Copy the <b>muse.ai</b> cookie string from your browser and paste it here. Required cookies:\n        <code>hatch_sess</code>. <code>hatch_vml</code> is an optional workspace token and does not block import.\n        For batch import, put one account per line in the format <code>label | cookie string</code> (label is optional).\n      ",
-  "keepalive-hint": "The system runs <b>a dual-layer silent keep-alive every 15 minutes (48h VM lease + One-Tap 30d/90d auto session renewal)</b> and <b>fair multi-account rotation (LRU)</b>. \"Test\" actually opens muse.ai to verify the session.",
-  "ext-why-hint": "\n        A small browser extension syncs <b>the muse.ai login you already have on your own computer</b>.\n        No Python, no terminal, no commands.<br>\n        <b>Why an extension is required</b>: muse.ai's login session cookie is marked\n        <code>httpOnly</code>, so page scripts (typing <code>document.cookie</code> in F12,\n        bookmarklets) can't read them. Only a browser extension's <code>cookies</code> API can.\n      ",
-  "ext-unzip-hint": "\n            Unzip it to a folder you won't delete, e.g. <code>D:\\muse2api-extension</code>.\n          ",
+  "add-account-hint": "Required cookies: <code>hatch_sess</code>. To import several accounts at once, write one per line: <code>label | cookie string</code>.",
+  "ext-why-hint": "Syncs the muse.ai login you already have on this computer. No Python and no commands. The muse.ai login cookie is marked <code>httpOnly</code>, so page scripts cannot read it; only a browser extension can.",
+  "ext-unzip-hint": "Unzip it to a folder you won't delete, e.g. <code>D:\\muse2api-extension</code>.",
   "ext-load-steps": "\n            <li>Type <code>chrome://extensions</code> in the address bar and press Enter</li>\n            <li>Turn on the <b>Developer mode</b> switch at the top right</li>\n            <li>Click <b>Load unpacked</b> at the top left</li>\n            <li>Select the <b>folder</b> you unzipped in step 1 (not a single file inside it)</li>\n          ",
   "ext-login-hint": "\n            First open <code>https://muse.ai/</code> in your own browser and log in\n            (until you can see the chat screen), then click the extension icon in the toolbar,\n            fill in the two values below, and click \"Read and import\".\n          ",
-  "manual-copy-hint": "\n        If you don't want to install the extension, you can copy the cookie string by hand. The key is to use\n        <b>the request headers in the \"Network\" panel</b>, not the Console: the request header's\n        <code>cookie:</code> line <b>includes the httpOnly cookies</b>, which the Console can't read.\n      ",
-  "manual-copy-steps": "\n        <li>Open and log in to <code>https://muse.ai/</code> in your own browser and stay on the chat screen</li>\n        <li>Press <kbd>F12</kbd> to open developer tools and switch to the <b>Network</b> panel</li>\n        <li>Press <kbd>F5</kbd> to reload the page so the request list fills up</li>\n        <li>Click <b>any muse.ai request</b> in the list (the first one is fine)</li>\n        <li>On the right, find <b>Headers</b> → scroll down to <b>Request Headers</b></li>\n        <li>Find the line starting with <code>cookie:</code> and <b>copy the whole string after the colon</b>\n            (from <code>hatch_sess=</code> to the end of the line)</li>\n        <li>Paste it into the box under \"Option 3\" below and click Import</li>\n      ",
-  "manual-copy-warn": "\n        Note: use the <code>cookie:</code> line in the <b>request headers</b>, not the \"response headers\".\n        The <code>set-cookie</code> in the response headers only has some of the cookies, so things will be missing.\n      ",
-  "cli-script-hint": "\n        If you prefer the command line, or want to log in with a separate browser (without touching your everyday browser), you can use this script.\n        It only uses the Python standard library and <b>needs nothing installed via pip</b>.\n      ",
-  "vml-role": "Optional workspace token; <b>not required for import</b>",
-  "lifetime-hint": "Session validity is determined by upstream authentication. hatch_vml is an optional workspace token that may be absent or reissued; its absence or expiry alone does not prove the login is invalid. Test the account after import. Log in and import again when the upstream returns HTTP 401.",
+  "manual-copy-hint": "No extension needed: copy the cookie from <b>the request headers in the \"Network\" panel</b>. The Console cannot read httpOnly cookies, so it won't work there.",
+  "manual-copy-steps": "<li>Open and log in to <code>https://muse.ai/</code> and stay on the chat screen</li><li>Press <kbd>F12</kbd> to open developer tools and switch to the <b>Network</b> panel</li><li>Press <kbd>F5</kbd> to reload the page so the request list fills up</li><li>Click <b>any muse.ai request</b> in the list (the first one is fine)</li><li>On the right, open <b>Headers</b> and scroll down to <b>Request Headers</b></li><li>Find the line starting with <code>cookie:</code> and <b>copy the whole string after the colon</b> (from <code>hatch_sess=</code> to the end of the line)</li>",
+  "manual-copy-warn": "Do not copy <code>set-cookie</code> from the response headers; it only has some of the cookies.",
+  "cli-script-hint": "For people who like the command line or want to log in with a separate browser. The script only uses the Python standard library and <b>needs nothing installed via pip</b>.",
   "docs-intro": "\n        The API follows the OpenAI style; downstream projects only need to change <code>base_url</code> and <code>api_key</code>.\n        <br>BASE URL: <code id=\"dBase\">—</code>\n      ",
   "models-hint": "\n        These three are the real capabilities of the Muse family: <b>Muse Spark</b> (language / code), <b>Muse Image</b> (images),\n        <b>Muse Video</b> (videos). The muse.ai web app is an auto-routing agent with no model picker in the UI,\n        so the <code>model</code> field is only for downstream compatibility: common names like <code>gpt-4o</code>,\n        <code>claude-sonnet-4</code> and <code>dall-e-3</code> are mapped to the matching capability automatically.\n      ",
   "auth-hint": "\n        Except for <code>/healthz</code>, <code>/readyz</code> and <code>/v1/media/*</code>, all endpoints require\n        <code>Authorization: Bearer &lt;API Key&gt;</code>. The API Key is configured in\n        <code>MUSE2API_KEY</code> in <code>/opt/muse2api/.env</code> on the server.\n      ",
   "model-alias-hint": "\n        <b>Any model name works</b>: common names (<code>gpt-4o</code>, <code>gpt-5</code>,\n        <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>, etc.)\n        are mapped to the matching capability automatically; unknown names are passed through unchanged. muse.ai routes automatically anyway,\n        so the result is the same.\n      ",
   "tool-calls-hint": "\n        <b>About the \"tool calling\" limitation (important, tested):</b><br>\n        The muse.ai web assistant has an explicit alignment policy that refuses to \"output fake tool-call JSON\". Its actual reply in testing was\n        \"I won't output 'fake tool calls' in this JSON format — I don't have a get_weather tool.\"\n        Three prompt protocols with different wording and placement were tried, and all failed.<br>\n        So: <b>autonomous agent modes</b> that depend on <code>tool_calls</code> (reading/writing files, running commands, etc.) can't be supported;\n        but all <b>Q&amp;A-style</b> usage (chat, coding, explaining, translating, summarizing, images, videos) <b>works fully</b>.<br>\n        If a client sends a <code>tools</code> field anyway, the API won't error: it ignores the tool declarations and answers as a normal chat.\n      ",
-  "col-enabled": "Enabled",
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
@@ -3674,7 +3526,6 @@ const I18N_EN_PATTERNS = ([
   ["由 (.*) 规划，描述和照片会发送到 (.*)", "Planned by $1. Your description and photos are sent to $2"],
   ["✓ 连接成功，用时 (.*) 秒", "✓ Connected in $1 s"],
   ["模型服务返回错误 \\(HTTP (\\d+)\\)：(.*)", "The model service returned an error (HTTP $1): $2"],
-  ["会话 (\\d+d)", "Session $1"],
   ["账号代理请求失败 \\((.*?)\\)；请检查代理连接或认证，未回退直连", "Account proxy request failed ($1); check the proxy connection or credentials. Direct fallback was not used"],
   ["经账号代理唤醒或确认 VM 失败 \\((.*?)\\)；未回退直连", "VM wake or verification through the account proxy failed ($1); direct fallback was not used"],
   ["代理异常: (.*)", "Proxy error: $1"],
@@ -3684,26 +3535,15 @@ const I18N_EN_PATTERNS = ([
   ["(\\d+) 分钟前", "$1 min ago"],
   ["(\\d+) 小时前", "$1 h ago"],
   ["(\\d+) 天前", "$1 d ago"],
-  ["查询 (\\d+) 秒前", "checked $1s ago"],
-  ["查询 (\\d+) 分钟前", "checked $1 min ago"],
-  ["查询 (\\d+) 小时前", "checked $1 h ago"],
-  ["查询 (\\d+) 天前", "checked $1 d ago"],
   ["服务返回了无法解析的响应 \\(HTTP (\\d+)\\)，请稍后重试或查看服务器日志", "The service returned an unparseable response (HTTP $1); try again later or check the server logs"],
   ["(python get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1YOUR_API_KEY$2"],
   ["包含 (\\d+) 个文件：", "Contains $1 files: "],
-  ["计划：(.*)", "Plan: $1"],
-  ["周限额重置：(.*)", "Weekly limit resets: $1"],
-  ["周用量：已用 (.*)%", "Weekly usage: $1% used"],
-  ["额外代币：剩 (.*)（已用 (.*)%）", "Extra tokens: $1 left ($2% used)"],
-  ["查询时间：(.*)", "Checked at: $1"],
-  ["(.*) · 已用 ([\\d.?]+)%", "$1 · $2% used"],
   ["额度：(.*?)，周用量已用 (.*?)%，额外剩 (.*)", "Quota: $1, weekly usage $2% used, extra left $3"],
   ["额度：(.*?)，周用量已用 (.*?)%", "Quota: $1, weekly usage $2% used"],
-  ["已于 (.*?) 过期（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）", "Expired at $1 (estimated from the ~2-day hatch_vml lifetime; exact expiry not available)"],
-  ["已于 (.*?) 过期（hatch_vml 实测到期时间）", "Expired at $1 (measured hatch_vml expiry)"],
-  ["到期时间：(.*?)（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）", "Expires at: $1 (estimated from the ~2-day hatch_vml lifetime; exact expiry not available)"],
-  ["到期时间：(.*?)（hatch_vml 实测到期时间）", "Expires at: $1 (measured hatch_vml expiry)"],
-  ["剩 ([\\d.]+) 天", "$1 d left"],
+  ["本周已用 ([\\d.]+)%", "$1% used this week"],
+  ["已用 ([\\d.]+)%", "$1% used"],
+  ["工作区剩 (\\d+) 小时", "Workspace: $1 h left"],
+  ["剩 ([\\d.]+) 天", "$1 days left"],
   ["剩 (\\d+) 小时", "$1 h left"],
   ["(\\d+) 个账号已过期", "$1 account(s) expired"],
   ["，另有 (\\d+) 个即将过期（(.*)）。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1 more expiring soon ($2). Expired accounts cannot generate; please log in again (about 30 seconds)."],
@@ -3743,8 +3583,6 @@ const I18N_EN_PATTERNS = ([
   ["解除冷却失败：(.*)", "Failed to clear cooldown: $1"],
   ["视频周额度已耗尽（恢复时间未知）: (.*)", "Weekly video limit reached (reset time unknown): $1"],
   ["⏳ 视频周额度暂停调度至 (.*)", "Weekly video quota: scheduling paused until $1"],
-  ["⏳ 冷却 (.*)", "⏳ Cooldown $1"],
-  ["24h视频: (\\d+)条", "24h video: $1"],
   ["最早一条将于 (.*) 滚出24h窗口", "Oldest slot frees at $1"],
   ["视频自动冷却至 (.*?)（期间自动跳过该号发视频，图片/对话不受影响）", "Video auto-cooldown until $1 (skipped for video; image/chat unaffected)"],
   ["删除失败：(.*)", "Delete failed: $1"],
@@ -4008,6 +3846,8 @@ function toast(msg, kind){
   d.dataset.mt = '';
   d.textContent = msg;
   $('toasts').appendChild(d);
+  $('toasts').togglePopover(false);           // 重新打开才会排在弹窗上面
+  $('toasts').togglePopover(true);
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
   setTimeout(() => d.remove(), 4000);
 }
@@ -4110,20 +3950,6 @@ function goTab(name){
   const b = document.querySelector(`nav.tabs button[data-t="${name}"]`);
   if (b) b.click();
 }
-function setCookieOpt(opt){
-  document.querySelectorAll('.subtab[data-copt]').forEach(b => {
-    const on = b.dataset.copt === opt;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  document.querySelectorAll('.copt-panel[data-copt-panel]').forEach(p => {
-    p.classList.toggle('active', p.dataset.coptPanel === opt);
-  });
-  document.querySelectorAll('.copt-meta[data-copt-meta]').forEach(m => {
-    m.classList.toggle('active', m.dataset.coptMeta === opt);
-  });
-  if (opt === 'cli' && $('inBase')) $('cmdText').textContent = buildCmd($('inBase').value);
-}
 document.querySelectorAll('nav.tabs button').forEach(b => {
   b.onclick = () => {
     closeMediaPreview();
@@ -4137,7 +3963,6 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
-    if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
   };
 });
 
@@ -4231,89 +4056,14 @@ async function rotateKey(){
   }catch(e){ toast('生成失败：' + e.message, 'bad'); }
 }
 
-/* ================= 额度显示 ================= */
-function fmtCooldownLeft(sec){
-  const s = Math.max(0, Number(sec) || 0);
-  if (s < 60) return '<1m';
-  const h = Math.floor(s / 3600);
-  const m = Math.ceil((s % 3600) / 60);
-  return h > 0 ? `${h}h${m}m` : `${m}m`;
-}
-function videoUsageLine(a){
-  if (a.video_24h_count == null) return '';
-  const cnt = Number(a.video_24h_count || 0);
-  const cls = cnt >= 30 ? 'color:var(--bad)' : cnt >= 20 ? 'color:var(--warn)' : 'color:var(--muted)';
-  const nextStr = a.video_next_slot_at ? `\n最早一条将于 ${fmtTime(a.video_next_slot_at)} 滚出24h窗口` : '';
-  return `<div class="mono" style="font-size:11px;margin-top:2px;${cls}" title="近24小时滚动视频完成数${nextStr}">24h视频: ${cnt}条</div>`;
-}
-function quotaBadge(a){
-  const q = a.quota;
-  const vline = videoUsageLine(a);
-  if (!q || !q.found){
-    return '<span class="badge mute" title="还没查过。点「操作」里的「额度」实时查询">未查</span>' + vline;
-  }
-  const pct = (q.weekly_used_pct != null) ? q.weekly_used_pct : null;
-  const cls = pct == null ? 'info' : pct < 50 ? 'ok' : pct < 80 ? 'warn' : 'bad';
-  const plan = (q.plan || '').replace(/\s*plan\s*$/i, '') || '—';
-  let title = `计划：${q.plan || '?'}`;
-  if (q.weekly_reset) title += `\n周限额重置：${q.weekly_reset}`;
-  if (pct != null) title += `\n周用量：已用 ${pct}%`;
-  if (q.extra_left) title += `\n额外代币：剩 ${q.extra_left}（已用 ${q.extra_used_pct ?? '?'}%）`;
-  if (q.checked_at) title += `\n查询时间：${fmtTime(q.checked_at)}`;
-  if (q.checked_at && Date.now()/1000 - q.checked_at > 3600) title += '\n额度数据已超过 1 小时，需重新查询';
-  const main = pct != null ? `${plan} · 已用 ${pct}%` : plan;
-  const age = q.checked_at ? `<div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">查询 ${ago(q.checked_at)}</div>` : '';
-  const sub = (q.extra_left ? `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:2px">+${esc(q.extra_left)}</div>` : '') + age;
-  return `<span class="badge ${cls}" title="${esc(title)}">${esc(main)}</span>${sub}${vline}`;
-}
-
-async function queryQuota(aid, btn){
-  if (btn){ btn.disabled = true; btn.textContent = '查询中…'; }
-  try{
-    const q = await api(`/admin/accounts/${aid}/quota`, {method:'POST'});
-    if (q.found){
-      const extra = q.extra_left ? `，额外剩 ${q.extra_left}` : '';
-      toast(`额度：${q.plan || '?'}，周用量已用 ${q.weekly_used_pct ?? '?'}%${extra}`, 'ok');
-    }else{
-      toast('设置面板里没有读到额度数据（可能是页面结构变了）', 'warn');
-    }
-    loadPool();
-  }catch(e){
-    toast('额度查询失败：' + e.message, 'bad');
-    if (btn){ btn.disabled = false; btn.textContent = '额度'; }
-  }
-}
-
-/* ================= 有效期显示 ================= */
-function expiryBadge(a){
-  const ts = a && a.expires_at;
-  if (!ts) return '<span class="badge mute" title="未记录有效期">未知</span>';
-  const nowSec = Math.floor(Date.now() / 1000);
-  const est = a.expires_estimated
-    ? '（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）'
-    : '（VM 租约 / 登录会话实测最早到期时间）';
-  let tip = `当前租约到期：${fmtTime(ts)}${est}`;
-  if (a.sess_expires_at) tip += `\n登录会话 (hatch_sess)：${fmtTime(a.sess_expires_at)}`;
-  if (a.onetap_expires_at) tip += `\n免密续签令牌 (One-Tap)：${fmtTime(a.onetap_expires_at)}`;
-  else if (a.one_tap_ready) tip += `\n免密续签令牌 (One-Tap)：已就绪`;
-  const left = ts - nowSec;
-  if (left <= 0) return `<span class="badge bad" title="${esc(tip)}">已过期</span>`;
-  const days = left / 86400;
-  const txt = days >= 1
-    ? `剩 ${days >= 10 ? Math.round(days) : days.toFixed(1)} 天`
-    : `剩 ${Math.max(1, Math.floor(left / 3600))} 小时`;
-  const cls = days < 1 ? 'bad' : (days < 1.5 && !a.one_tap_ready) ? 'warn' : 'ok';
-  let sub = '';
-  if (a.sess_expires_at){
-    const sDays = Math.max(0, Math.round((a.sess_expires_at - nowSec) / 86400));
-    const ot = a.one_tap_ready ? ' · 免密✓' : '';
-    sub = `<div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">会话 ${sDays}d${ot}</div>`;
-  }
-  return `<span class="badge ${cls}" title="${esc(tip)}">${txt}</span>${sub}`;
-}
-
 /* ================= 账号池 ================= */
 let accounts = [];
+let accFilter = '';               // 状态筛选，空为全部
+const accOpen = new Set();        // 已展开详情的账号，刷新列表后保持展开
+const accBusy = new Map();        // 正在检测 / 续期 / 查额度的账号 -> 提示文字
+const ACC_STATES = {ok: '可用', new: '未检测', bad: '异常', off: '已禁用'};
+
+const accState = a => !a.enabled ? 'off' : a.ok === false || !a.essential_ok ? 'bad' : a.ok ? 'ok' : 'new';
 
 function proxyStatus(account){
   if (!account.proxy) return '';
@@ -4327,103 +4077,177 @@ function proxyStatus(account){
 
 async function loadPool(){
   try{
-    const d = await api('/admin/accounts');
-    accounts = d.accounts || [];
+    accounts = (await api('/admin/accounts')).accounts || [];
     accountsReady = true;
     renderConn();
-    const st = d.stats || {};
-    $('sTotal').textContent = st.total ?? accounts.length;
-    $('sOk').textContent    = st.healthy ?? 0;
-    $('sBad').textContent   = st.error ?? 0;
-    $('sDis').textContent   = st.disabled ?? 0;
-    $('poolCount').textContent = accounts.length;
     $('pAcc').className = 'pill ' + (accounts.length ? 'on' : 'off');
     $('pAcc').innerHTML = `<span class="led"></span>账号 <b>${accounts.length}</b>`;
-
-    // 快过期 / 已过期提醒。hatch_vml 只有约 2 天寿命，且不会因为使用而延长，
-    // 所以这里是刚需提醒，不是锦上添花。
-    const now = Math.floor(Date.now() / 1000);
-    const soon = accounts.filter(a => a.enabled && a.expires_at &&
-                                      a.expires_at - now < 12 * 3600);
-    const bar = $('expWarn');
-    if (soon.length){
-      const dead = soon.filter(a => a.expires_at <= now).length;
-      const names = soon.slice(0, 4).map(a => esc(a.label)).join('、') +
-                    (soon.length > 4 ? ` 等 ${soon.length} 个` : '');
-      $('expWarnText').innerHTML = dead
-        ? `⚠️ <b>${dead} 个账号已过期</b>，${soon.length - dead ? `另有 ${soon.length - dead} 个即将过期（${names}）` : names}。` +
-          `过期的账号无法生成，请重新登录一次（约 30 秒）。`
-        : `⏳ <b>${names}</b> 的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，` +
-          `建议现在重新登录一次，避免生成时突然失败。`;
-      bar.style.display = '';
-    }else{
-      bar.style.display = 'none';
-    }
-
-    if (!accounts.length){
-      $('poolBody').innerHTML = '<tr><td colspan="10" class="empty">还没有账号。去「获取 Cookie」页签按三步导入一个</td></tr>';
-      return;
-    }
-    $('poolBody').innerHTML = accounts.map(a => {
-      const ok = a.ok;
-      const badge = !a.enabled ? '<span class="badge mute">已禁用</span>'
-                  : ok === true  ? '<span class="badge ok">● 可用</span>'
-                  : ok === false ? '<span class="badge bad">● 异常</span>'
-                  : '<span class="badge warn">○ 未检测</span>';
-      const cool = (a.enabled && a.video_cooldown_left > 0)
-                  ? ` <span class="badge warn" data-mt title="视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）\n原因：${esc(a.video_cooldown_reason || '')}">⏳ 冷却 ${fmtCooldownLeft(a.video_cooldown_left)}</span>`
-                  : '';
-      const miss = a.essential_ok ? '' : ' <span class="badge bad" title="缺少核心 cookie，无法生成">缺核心</span>';
-      return `<tr>
-        <td><b>${esc(a.label)}</b><div class="mono ellip proxy-summary" title="${esc(a.proxy?.server || '默认网络')}">${esc(a.proxy?.server || '默认网络')}</div>${proxyStatus(a)}</td>
-        <td class="mono">${esc(a.id)}</td>
-        <td>${badge}${cool}${miss}</td>
-        <td>${expiryBadge(a)}</td>
-        <td>${quotaBadge(a)}</td>
-        <td><label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAcc('${a.id}', this.checked)"><span class="slider"></span></label></td>
-        <td class="mono">${a.cookie_count}</td>
-        <td class="mono" title="${a.last_used ? fmtTime(a.last_used) : ''}">${ago(a.last_used)}</td>
-        <td class="mono ellip" title="${esc(a.note||'')}"><div class="note-ellip" data-mt title="${esc(a.note||'')}">${esc(a.note || '—')}</div></td>
-        <td><div class="acts">
-          <button class="ghost mini act-btn" onclick="testAcc('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>测试</span></button>
-          <button class="ghost mini act-btn" onclick="keepaliveOne('${a.id}')" title="静默刷新会话令牌与有效期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>保活</span></button>
-          <button class="ghost mini act-btn" onclick="queryQuota('${a.id}', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>额度</span></button>
-          <div class="more-wrap">
-            <button class="ghost mini more-trigger" type="button" aria-label="更多操作" aria-expanded="false" onclick="toggleRowMenu(event, this)">···</button>
-            <div class="more-menu" role="menu">
-              <button type="button" role="menuitem" onclick="closeRowMenus();openProxy('${a.id}')">代理</button>
-              <button type="button" role="menuitem" onclick="closeRowMenus();renameAcc('${a.id}','${esc(a.label)}')">改名</button>
-              <button type="button" role="menuitem" onclick="closeRowMenus();updateCookies('${a.id}')">更新Cookie</button>${a.video_cooldown_left > 0 ? `
-              <button type="button" role="menuitem" onclick="closeRowMenus();clearCooldown('${a.id}')">解除视频冷却</button>` : ''}
-              <div class="menu-sep"></div>
-              <button type="button" role="menuitem" class="danger-item" onclick="closeRowMenus();delAcc('${a.id}','${esc(a.label)}')">删除</button>
-            </div>
-          </div>
-        </div></td>
-      </tr>`;
-    }).join('');
+    renderExpiryWarning();
+    renderPool();
   }catch(e){
-    $('poolBody').innerHTML = authOK === false
-      ? '<tr><td colspan="10" class="empty">🔑 请先填入 API Key 并点「保存」</td></tr>'
-      : `<tr><td colspan="10" class="empty">加载失败：${esc(e.message)}</td></tr>`;
+    $('poolBody').innerHTML = `<div class="empty">${authOK === false ? '请先填入 API Key 并点「保存」' : '加载失败：' + esc(e.message)}</div>`;
   }
 }
 
-async function clearCooldown(aid){
-  try{
-    await api(`/admin/accounts/${aid}/clear-cooldown`, {method:'POST'});
-    toast('已解除该账号的视频冷却', 'ok');
-    loadPool();
-  }catch(e){
-    toast('解除冷却失败：' + e.message, 'bad');
-  }
+/* 快过期 / 已过期提醒。hatch_vml 只有约 2 天寿命，且不会因为使用而延长，
+   所以这里是刚需提醒，不是锦上添花。 */
+function renderExpiryWarning(){
+  const now = Math.floor(Date.now() / 1000);
+  const soon = accounts.filter(a => a.enabled && a.expires_at && a.expires_at - now < 12 * 3600)
+    .sort((a, b) => a.expires_at - b.expires_at);
+  $('expWarn').hidden = !soon.length;
+  if (!soon.length) return;
+  const dead = soon.filter(a => a.expires_at <= now).length;
+  const names = soon.slice(0, 4).map(a => esc(a.label)).join(LANG === 'zh' ? '、' : ', ') +
+                (soon.length > 4 ? ` 等 ${soon.length} 个` : '');
+  $('expWarnText').innerHTML = dead
+    ? `<b>${dead} 个账号已过期</b>，${soon.length - dead ? `另有 ${soon.length - dead} 个即将过期（${names}）` : names}。` +
+      `过期的账号无法生成，请重新登录一次（约 30 秒）。`
+    : `<b>${names}</b> 的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，` +
+      `建议现在重新登录一次，避免生成时突然失败。`;
+  $('expWarnBtn').onclick = () => openAddAccount('paste', soon[0].id);
 }
+
+function renderPool(){
+  for (const b of $('accStates').children){
+    const state = b.dataset.accState;
+    const n = accounts.filter(a => !state || accState(a) === state).length;
+    if (state === 'new') b.hidden = !n;
+    if (accFilter === state && b.hidden) accFilter = '';
+    b.querySelector('b').textContent = n;
+  }
+  for (const b of $('accStates').children) b.setAttribute('aria-pressed', b.dataset.accState === accFilter);
+  if ($('poolBody').querySelector('.more-menu.open')) return;   // 菜单打开时不换掉它所在的行
+
+  const focus = document.activeElement?.closest('[data-acc-act]');
+  const focusRow = focus?.closest('.acc')?.dataset.stTask;
+  const rows = accounts.filter(a => !accFilter || accState(a) === accFilter)
+    .map(a => ({id: a.id, status: accRow(a)}));                 // 内容没变的行会被复用
+  stSync($('poolBody'), rows, row => {
+    const el = document.createElement('article');
+    el.innerHTML = row.status;
+    accShow(el, row.id);
+    return el;
+  }, accounts.length ? '没有符合条件的账号'
+    : '<p>还没有账号。添加一个 muse.ai 账号后就能开始生成。</p><button type="button" onclick="openAddAccount()">添加账号</button>');
+  if (focusRow && !focus.isConnected)
+    $('poolBody').querySelector(`[data-st-task="${CSS.escape(focusRow)}"] [data-acc-act="${focus.dataset.accAct}"]`)?.focus();
+}
+
+function accShow(el, id){
+  const a = accounts.find(x => x.id === id), open = accOpen.has(id);
+  el.className = `acc is-${accState(a)}${accBusy.has(id) ? ' is-busy' : ''}${open ? ' is-open' : ''}`;
+  el.querySelector('[data-acc-act=toggle]').setAttribute('aria-expanded', open);
+}
+
+const accLeft = sec => sec >= 86400 ? `剩 ${Math.floor(sec / 86400)} 天` : `剩 ${Math.max(1, Math.floor(sec / 3600))} 小时`;
+
+/* 登录还剩多久。工作区租约约 2 天一换，由后台自动续，只有快到期还没续上才提示 */
+function accLogin(a){
+  const now = Date.now() / 1000, lease = a.expires_at;
+  if (!lease) return '<b>未知</b><small>未记录有效期</small>';
+  if (lease <= now) return '<b class="bad">已过期</b><small>需要重新登录</small>';
+  const left = Math.max(lease, a.sess_expires_at || 0) - now;
+  const cls = left < 86400 ? 'bad' : left < 3 * 86400 && !a.one_tap_ready ? 'warn' : '';
+  const sub = a.sess_expires_at > lease && lease - now < 86400 ? `<small class="warn">工作区${accLeft(lease - now)}</small>`
+    : a.one_tap_ready ? '<small>登录，自动续签</small>'
+    : a.sess_expires_at ? '<small>登录有效期</small>' : '<small>估算有效期</small>';
+  return `<b class="${cls}">${accLeft(left)}</b>${sub}`;
+}
+
+function accQuota(a){
+  const q = a.quota;
+  if (!q?.found) return '<button type="button" class="ghost mini" data-acc-act="quota">查询额度</button>';
+  if (q.weekly_used_pct == null) return `<b data-no-i18n>${esc(q.plan || '—')}</b><small>套餐</small>`;
+  const pct = Math.min(100, Math.max(0, Number(q.weekly_used_pct) || 0));
+  return `<b>本周已用 ${pct}%</b><span class="acc-bar" aria-hidden="true"><i class="${pct < 50 ? '' : pct < 80 ? 'warn' : 'bad'}" style="width:${pct}%"></i></span>`;
+}
+
+function accDetail(a){
+  const q = a.quota?.found ? a.quota : {}, videos = Number(a.video_24h_count || 0);
+  const item = (label, html) => html ? `<div><dt>${label}</dt><dd>${html}</dd></div>` : '';
+  const raw = text => text ? `<span data-no-i18n>${esc(text)}</span>` : '';
+  const at = ts => ts ? fmtTime(ts) : '';
+  return item('账号 ID', `<span class="mono" data-no-i18n>${esc(a.id)}</span>`)
+    + item('网络', (a.proxy ? raw(a.proxy.server) : '默认网络') + proxyStatus(a))
+    + item('登录到期', at(a.sess_expires_at))
+    + item(a.expires_estimated ? '工作区到期（估算）' : '工作区到期', at(a.expires_at))
+    + item('One-Tap 免密续签', at(a.onetap_expires_at) || (a.one_tap_ready ? '已就绪' : ''))
+    + item('套餐', raw(q.plan))
+    + item('周额度重置', raw(q.weekly_reset))
+    + item('额外代币', q.extra_left ? raw(q.extra_left) + (q.extra_used_pct == null ? '' : ` · <span>已用 ${Number(q.extra_used_pct)}%</span>`) : '')
+    + item('额度更新', q.checked_at ? ago(q.checked_at) : '')
+    + item('近 24 小时视频', a.video_24h_count == null ? '' : `<span class="${videos >= 30 ? 'bad' : videos >= 20 ? 'warn' : ''}">${videos} 段视频</span>`
+        + (a.video_next_slot_at ? `<div>最早一条将于 ${fmtTime(a.video_next_slot_at)} 滚出24h窗口</div>` : ''))
+    + item('Cookie 数量', a.cookie_count)
+    + item('冷却原因', a.video_cooldown_left > 0 && a.video_cooldown_reason ? `<span data-mt>${esc(a.video_cooldown_reason)}</span>` : '')
+    + item('备注', a.note ? `<span data-mt>${esc(a.note)}</span>` : '');
+}
+
+function accRow(a){
+  const state = accState(a), busy = accBusy.get(a.id);
+  const problem = !a.enabled ? '' : !a.essential_ok ? '缺少核心 cookie，无法生成' : a.ok === false ? a.note : '';
+  const menu = (act, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" data-acc-act="${act}">${label}</button>`;
+  return `
+    <span class="acc-lamp" aria-hidden="true"></span>
+    <div class="acc-main">
+      <div class="acc-name" data-no-i18n>${esc(a.label)}</div>
+      <div class="acc-meta"><span class="acc-state">${busy ? `<span class="spin"></span>${busy}` : ACC_STATES[state]}</span>
+        · ${a.last_used ? `<span title="${fmtTime(a.last_used)}"><span>最后使用</span> <span>${ago(a.last_used)}</span></span>` : '<span>还没用过</span>'}
+        ${a.proxy ? `· <span data-no-i18n>${esc(a.proxy.server)}</span>` : ''}</div>
+      ${problem ? `<div class="acc-note bad" data-mt>${esc(problem)}</div>` : ''}
+      ${a.enabled && a.video_cooldown_left > 0 ? `<div class="acc-note warn">视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）</div>` : ''}
+    </div>
+    <div class="acc-login">${accLogin(a)}</div>
+    <div class="acc-quota">${accQuota(a)}</div>
+    <div class="acc-acts">
+      <label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" aria-label="启用" data-acc-act="enable" ${a.enabled ? 'checked' : ''}><span class="slider"></span></label>
+      <button type="button" class="ghost mini" data-acc-act="test">测试</button>
+      <div class="more-wrap">
+        <button type="button" class="tile-ic-btn more-trigger" data-acc-act="menu" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        <div class="more-menu" role="menu">
+          ${menu('renew', '续期登录')}${menu('quota', '刷新额度')}${menu('proxy', '代理')}${menu('rename', '改名')}${menu('cookie', '更新Cookie')}
+          ${a.video_cooldown_left > 0 ? menu('uncool', '解除视频冷却') : ''}
+          <div class="menu-sep"></div>
+          ${menu('delete', '删除', 'danger-item')}
+        </div>
+      </div>
+      <button type="button" class="tile-ic-btn" data-acc-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
+    </div>
+    <dl class="task-detail">${accDetail(a)}</dl>`;
+}
+
+$('accStates').addEventListener('click', e => {
+  const b = e.target.closest('[data-acc-state]');
+  if (!b) return;
+  accFilter = b.dataset.accState;
+  renderPool();
+});
+$('poolBody').addEventListener('change', e => {
+  if (e.target.dataset.accAct === 'enable') toggleAcc(e.target.closest('.acc').dataset.stTask, e.target.checked);
+});
+$('poolBody').addEventListener('click', e => {
+  const el = e.target.closest('.acc'), a = el && accounts.find(x => x.id === el.dataset.stTask);
+  if (!a) return;
+  const btn = e.target.closest('[data-acc-act]'), act = btn?.dataset.accAct;
+  if (act === 'menu'){ e.stopPropagation(); return toggleRowMenu(btn); }
+  closeRowMenus();
+  const run = {
+    test: testAcc, renew: keepaliveOne, quota: queryQuota, proxy: openProxy, rename: renameAcc,
+    cookie: id => openAddAccount('paste', id), uncool: clearCooldown, delete: delAcc,
+  }[act];
+  if (run) return run(a.id);
+  // 点整行也能展开；开关、选中文字、点详情里的内容时不收起
+  if (act !== 'toggle' && (e.target.closest('.switch,.more-menu,.task-detail') || !getSelection().isCollapsed)) return;
+  if (!accOpen.delete(a.id)) accOpen.add(a.id);
+  accShow(el, a.id);
+});
+
 function closeRowMenus(){
   document.querySelectorAll('.more-menu.open').forEach(m => m.classList.remove('open'));
   document.querySelectorAll('.more-trigger[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
-function toggleRowMenu(ev, btn){
-  ev.stopPropagation();
+function toggleRowMenu(btn){
   const menu = btn.nextElementSibling;
   const wasOpen = menu.classList.contains('open');
   closeRowMenus();
@@ -4431,12 +4255,9 @@ function toggleRowMenu(ev, btn){
   menu.classList.add('open');
   btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect();
-  const mw = menu.offsetWidth || 142;
-  const mh = menu.offsetHeight || 160;
-  let left = r.right - mw;
-  if (left < 8) left = 8;
+  const left = Math.max(8, r.right - menu.offsetWidth);
   let top = r.bottom + 6;
-  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 6);
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
 }
@@ -4444,37 +4265,146 @@ document.addEventListener('click', closeRowMenus);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenus(); });
 window.addEventListener('scroll', closeRowMenus, true);
 
-async function addAccount(fromManual){
-  const labelEl = $(fromManual ? 'mLabel' : 'newLabel');
-  const ckEl    = $(fromManual ? 'mCookie' : 'newCookie');
-  const label = labelEl.value.trim();
-  const raw = ckEl.value.trim();
-  if (!raw) return toast('请先粘贴 Cookie', 'warn');
-  const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
-  const body = (lines.length > 1) ? {batch: raw} : {label: label, cookie_header: raw};
+/* ================= 添加账号 / 更新 Cookie ================= */
+/* opt 是方式（ext / paste / cli）；给了 id 就是替换该账号的 cookie */
+function openAddAccount(opt = 'ext', id = ''){
+  clearAccForm();
+  $('accTarget').innerHTML = '<option value="">新账号</option>'
+    + accounts.map(a => `<option value="${esc(a.id)}" data-no-i18n>${esc(a.label)}</option>`).join('');
+  $('accTarget').value = id;
+  $('accTargetBox').hidden = !accounts.length;
+  if (realKey){
+    fillExtFields($('inBase').value);
+    $('cmdText').textContent = buildCmd($('inBase').value);
+  }
+  updateAccTarget();
+  setCookieOpt(opt);
+  $('accDialog').showModal();
+  $('accDialog').scrollTop = 0;
+  if (opt === 'paste') $('newCookie').focus();
+}
+function setCookieOpt(opt){
+  document.querySelectorAll('[data-copt]').forEach(b => b.setAttribute('aria-selected', b.dataset.copt === opt));
+  document.querySelectorAll('[data-copt-panel]').forEach(p => p.classList.toggle('active', p.dataset.coptPanel === opt));
+}
+function updateAccTarget(){
+  const existing = !!$('accTarget').value;
+  $('accNewOnly').hidden = existing;
+  $('accSubmit').textContent = existing ? '更新Cookie' : '导入账号';
+}
+$('accTarget').addEventListener('change', updateAccTarget);
+$('accForm').addEventListener('submit', e => { e.preventDefault(); addAccount(); });
+function clearAccForm(){
+  $('accForm').reset();
+  $('accError').textContent = '';
+}
+/* close 事件可能迟到：窗口已经重新打开时不能清掉新填的内容 */
+$('accDialog').addEventListener('close', () => { if (!$('accDialog').open) clearAccForm(); });
+
+async function addAccount(){
+  const id = $('accTarget').value, raw = $('newCookie').value.trim();
+  $('accError').textContent = raw ? '' : '请先粘贴 Cookie';
+  if (!raw) return $('newCookie').focus();
+  $('accSubmit').disabled = true;
   try{
-    const r = await api('/admin/accounts', {method:'POST', body: JSON.stringify(body)});
-    if (r.warning) toast(r.warning, 'warn');
-    else toast(`成功导入 ${r.count} 个账号`, 'ok');
-    ckEl.value = ''; labelEl.value = '';
-    loadPool();
+    if (id){
+      const r = await api(`/admin/accounts/${id}/cookies`, {method:'POST', body: JSON.stringify({cookie_header: raw})});
+      toast(`Cookie 已更新（${r.cookie_count} 条）`, 'ok');
+    }else{
+      const batch = raw.split('\n').filter(line => line.trim()).length > 1;
+      const r = await api('/admin/accounts', {method:'POST', body: JSON.stringify(batch ? {batch: raw} : {label: $('newLabel').value.trim(), cookie_header: raw})});
+      if (r.warning) toast(r.warning, 'warn');
+      else toast(`成功导入 ${r.count} 个账号`, 'ok');
+    }
+    $('accDialog').close();
+    accFilter = '';
+    goTab('pool');
   }catch(e){
-    // 请求失败后立即重新读取后端，避免页面继续显示旧的账号数量。
-    await loadPool();
-    toast('导入失败：' + e.message, 'bad');
+    $('accError').textContent = '导入失败：' + e.message;
+  }finally{
+    $('accSubmit').disabled = false;
+    loadPool();                                   // 失败时也重新读取，避免显示旧的账号数量
   }
 }
 
-async function testAcc(id){
-  toast('正在真实打开 muse.ai 校验会话…');
-  try{
-    const r = await api(`/admin/accounts/${id}/test`, {method:'POST'});
-    const quotaStatus = r.quota_error ? `；额度读取失败：${r.quota_error}` : r.quota ? `；额度已刷新：${r.quota.weekly_used_pct ?? '?'}%` : '';
-    toast((r.ok ? '✓ ' : '✗ ') + r.message + quotaStatus, r.ok && !r.quota_error ? 'ok' : 'warn');
-    loadPool();
-  }catch(e){ toast('测试失败：' + e.message, 'bad'); }
+/* ================= 单个账号的操作 ================= */
+/* 打开浏览器的操作要等十几秒：期间行内显示进度，不能重复点 */
+async function accRun(id, text, failed, fn){
+  if (accBusy.has(id)) return;
+  accBusy.set(id, text);
+  renderPool();
+  try{ await fn(); }
+  catch(e){ toast(failed + e.message, 'bad'); }
+  finally{ accBusy.delete(id); loadPool(); }
 }
 
+const testAcc = id => accRun(id, '正在检测…', '测试失败：', async () => {
+  const r = await api(`/admin/accounts/${id}/test`, {method:'POST'});
+  const quotaStatus = r.quota_error ? `；额度读取失败：${r.quota_error}` : r.quota ? `；额度已刷新：${r.quota.weekly_used_pct ?? '?'}%` : '';
+  toast((r.ok ? '✓ ' : '✗ ') + r.message + quotaStatus, r.ok && !r.quota_error ? 'ok' : 'warn');
+});
+
+const keepaliveOne = id => accRun(id, '正在续期…', '保活失败：', async () => {
+  const r = await api(`/admin/accounts/${id}/keepalive`, {method:'POST'});
+  toast(r.ok ? `✓ 账号保活成功，新到期时间已更新` : `✗ 保活失败: ${r.error||'未知错误'}`, r.ok ? 'ok' : 'bad');
+});
+
+const queryQuota = id => accRun(id, '查询中…', '额度查询失败：', async () => {
+  const q = await api(`/admin/accounts/${id}/quota`, {method:'POST'});
+  if (!q.found) return toast('设置面板里没有读到额度数据（可能是页面结构变了）', 'warn');
+  const extra = q.extra_left ? `，额外剩 ${q.extra_left}` : '';
+  toast(`额度：${q.plan || '?'}，周用量已用 ${q.weekly_used_pct ?? '?'}%${extra}`, 'ok');
+});
+
+async function keepaliveAll(){
+  const btn = $('btnKeepaliveAll');
+  btn.disabled = true;
+  btn.textContent = '正在续期…';
+  try{
+    const r = await api('/admin/accounts/keepalive?force=true', {method:'POST'});
+    if (r.status === 'busy') toast('保活任务正在后台运行中，请稍候查看', 'warn');
+    else toast(`✓ 成功保活 ${r.refreshed_count || 0} 个账号，跳过 ${r.skipped_count || 0} 个`, 'ok');
+    loadPool();
+  }catch(e){ toast('保活执行失败：' + e.message, 'bad'); }
+  finally{ btn.disabled = false; btn.textContent = '立即续期全部'; }
+}
+
+async function clearCooldown(id){
+  try{
+    await api(`/admin/accounts/${id}/clear-cooldown`, {method:'POST'});
+    toast('已解除该账号的视频冷却', 'ok');
+  }catch(e){ toast('解除冷却失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function toggleAcc(id, enabled){
+  try{
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
+    toast(enabled ? '已启用' : '已禁用', 'ok');
+  }catch(e){ toast('操作失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function renameAcc(id){
+  const label = prompt('新的账号标签：', accounts.find(a => a.id === id).label);
+  if (!label?.trim()) return;
+  try{
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
+    toast('标签已更新', 'ok');
+  }catch(e){ toast('改名失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function delAcc(id){
+  if (!confirm(`确定删除账号「${accounts.find(a => a.id === id).label}」？此操作不可撤销。`)) return;
+  try{
+    await api(`/admin/accounts/${id}`, {method:'DELETE'});
+    toast('已删除', 'ok');
+  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+/* ================= 账号代理 ================= */
 let proxyAccountId = null;
 let proxyBusy = false;
 function updateProxyMode(){
@@ -4510,6 +4440,7 @@ function openProxy(id){
   $(account.proxy ? 'proxyServer' : 'proxyMode').focus();
 }
 $('proxyDialog').addEventListener('close', () => {
+  if ($('proxyDialog').open) return;              // 迟到的事件，窗口已重新打开
   $('proxyForm').reset();
   proxyAccountId = null;
   proxyBusy = false;
@@ -4581,66 +4512,6 @@ async function testProxy(){
 $('proxyForm').addEventListener('submit', event => { event.preventDefault(); saveProxy(false); });
 $('proxyRemove').addEventListener('click', () => saveProxy(true));
 $('proxyTest').addEventListener('click', testProxy);
-
-async function keepaliveOne(id){
-  toast('正在为该账号执行会话静默续期…');
-  try{
-    const r = await api(`/admin/accounts/${id}/keepalive`, {method:'POST'});
-    toast(r.ok ? `✓ 账号保活成功，新到期时间已更新` : `✗ 保活失败: ${r.error||'未知错误'}`, r.ok ? 'ok' : 'bad');
-    loadPool();
-  }catch(e){ toast('保活失败：' + e.message, 'bad'); }
-}
-
-async function keepaliveAll(){
-  const btn = $('btnKeepaliveAll');
-  if (btn) { btn.disabled = true; btn.innerText = '保活执行中…'; }
-  toast('正在唤醒无头浏览器，为账号池执行静默续期与保活…', 'warn');
-  try{
-    const r = await api('/admin/accounts/keepalive?force=true', {method:'POST'});
-    if (r.status === 'busy') {
-      toast('保活任务正在后台运行中，请稍候查看', 'warn');
-    } else {
-      toast(`✓ 成功保活 ${r.refreshed_count || 0} 个账号，跳过 ${r.skipped_count || 0} 个`, 'ok');
-    }
-    loadPool();
-  }catch(e){ toast('保活执行失败：' + e.message, 'bad'); }
-  finally{
-    if (btn) { btn.disabled = false; btn.innerText = '⚡ 一键保活所有账号'; }
-  }
-}
-
-async function toggleAcc(id, enabled){
-  try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
-    toast(enabled ? '已启用' : '已禁用', 'ok'); loadPool();
-  }catch(e){ toast('操作失败：' + e.message, 'bad'); }
-}
-
-async function renameAcc(id, old){
-  const label = prompt('新的账号标签：', old);
-  if (label === null || !label.trim()) return;
-  try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
-    toast('标签已更新', 'ok'); loadPool();
-  }catch(e){ toast('改名失败：' + e.message, 'bad'); }
-}
-
-async function updateCookies(id){
-  const v = prompt('粘贴该账号最新的 Cookie 字符串：');
-  if (!v || !v.trim()) return;
-  try{
-    const r = await api(`/admin/accounts/${id}/cookies`, {method:'POST', body: JSON.stringify({cookie_header: v.trim()})});
-    toast(`Cookie 已更新（${r.cookie_count} 条）`, 'ok'); loadPool();
-  }catch(e){ toast('更新失败：' + e.message, 'bad'); }
-}
-
-async function delAcc(id, label){
-  if (!confirm(`确定删除账号「${label}」？此操作不可撤销。`)) return;
-  try{
-    await api(`/admin/accounts/${id}`, {method:'DELETE'});
-    toast('已删除', 'ok'); loadPool();
-  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
-}
 
 /* ================= 任务记录 ================= */
 let allTasks = [];
@@ -5092,7 +4963,6 @@ async function loadMedia(){
     for (const name of Array.from(_selectedMedia)) {
       if (!validNames.has(name)) _selectedMedia.delete(name);
     }
-    $('sMedia').textContent = ms.length;
     renderMedia();
   }catch(e){ $('mediaGrid').innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`; }
 }
@@ -6715,7 +6585,6 @@ async function loadStatus(){
     $('pSvc').innerHTML = '<span class="led"></span>服务 <b>正常</b>';
     $('pBr').className = 'pill ' + (d.browser_running ? 'on' : '');
     $('pBr').innerHTML = `<span class="led"></span>浏览器 <b>${d.browser_running ? '运行中' : '空闲'}</b>`;
-    $('sMedia').textContent = d.media_count ?? 0;
     if (d.base_url){ $('dBase').textContent = d.base_url; $('inBase').value = d.base_url; }
   }catch(e){
     if (authOK === false){

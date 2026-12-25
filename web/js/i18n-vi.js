@@ -68,7 +68,6 @@ const I18N_VI = {
   "代理配置已保存，账号浏览器状态待测试": "Đã lưu proxy, chưa kiểm tra trình duyệt của tài khoản",
   "保活任务正在执行中，请稍候": "Đang chạy giữ phiên đăng nhập, vui lòng đợi",
   "保活任务正在后台运行中，请稍候查看": "Đang chạy giữ phiên đăng nhập ở nền, vui lòng xem lại sau",
-  "正在唤醒无头浏览器，为账号池执行静默续期与保活…": "Đang mở trình duyệt ngầm để gia hạn phiên cho các tài khoản…",
   "另一路并行生成已先出片，本路已取消": "Lượt chạy song song khác đã xong trước nên lượt này được hủy",
   "生成时限已到（不含排队时间），已停止等待": "Đã hết thời gian tạo (không tính lúc xếp hàng) nên app ngừng chờ",
   "生成准备超时（不含排队时间），尚未发送本次提示词": "Chuẩn bị tạo quá lâu (không tính lúc xếp hàng), prompt chưa được gửi",

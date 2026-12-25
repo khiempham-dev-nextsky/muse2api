@@ -1,86 +1,11 @@
-/* ================= 额度显示 ================= */
-function fmtCooldownLeft(sec){
-  const s = Math.max(0, Number(sec) || 0);
-  if (s < 60) return '<1m';
-  const h = Math.floor(s / 3600);
-  const m = Math.ceil((s % 3600) / 60);
-  return h > 0 ? `${h}h${m}m` : `${m}m`;
-}
-function videoUsageLine(a){
-  if (a.video_24h_count == null) return '';
-  const cnt = Number(a.video_24h_count || 0);
-  const cls = cnt >= 30 ? 'color:var(--bad)' : cnt >= 20 ? 'color:var(--warn)' : 'color:var(--muted)';
-  const nextStr = a.video_next_slot_at ? `\n最早一条将于 ${fmtTime(a.video_next_slot_at)} 滚出24h窗口` : '';
-  return `<div class="mono" style="font-size:11px;margin-top:2px;${cls}" title="近24小时滚动视频完成数${nextStr}">24h视频: ${cnt}条</div>`;
-}
-function quotaBadge(a){
-  const q = a.quota;
-  const vline = videoUsageLine(a);
-  if (!q || !q.found){
-    return '<span class="badge mute" title="还没查过。点「操作」里的「额度」实时查询">未查</span>' + vline;
-  }
-  const pct = (q.weekly_used_pct != null) ? q.weekly_used_pct : null;
-  const cls = pct == null ? 'info' : pct < 50 ? 'ok' : pct < 80 ? 'warn' : 'bad';
-  const plan = (q.plan || '').replace(/\s*plan\s*$/i, '') || '—';
-  let title = `计划：${q.plan || '?'}`;
-  if (q.weekly_reset) title += `\n周限额重置：${q.weekly_reset}`;
-  if (pct != null) title += `\n周用量：已用 ${pct}%`;
-  if (q.extra_left) title += `\n额外代币：剩 ${q.extra_left}（已用 ${q.extra_used_pct ?? '?'}%）`;
-  if (q.checked_at) title += `\n查询时间：${fmtTime(q.checked_at)}`;
-  if (q.checked_at && Date.now()/1000 - q.checked_at > 3600) title += '\n额度数据已超过 1 小时，需重新查询';
-  const main = pct != null ? `${plan} · 已用 ${pct}%` : plan;
-  const age = q.checked_at ? `<div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">查询 ${ago(q.checked_at)}</div>` : '';
-  const sub = (q.extra_left ? `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:2px">+${esc(q.extra_left)}</div>` : '') + age;
-  return `<span class="badge ${cls}" title="${esc(title)}">${esc(main)}</span>${sub}${vline}`;
-}
-
-async function queryQuota(aid, btn){
-  if (btn){ btn.disabled = true; btn.textContent = '查询中…'; }
-  try{
-    const q = await api(`/admin/accounts/${aid}/quota`, {method:'POST'});
-    if (q.found){
-      const extra = q.extra_left ? `，额外剩 ${q.extra_left}` : '';
-      toast(`额度：${q.plan || '?'}，周用量已用 ${q.weekly_used_pct ?? '?'}%${extra}`, 'ok');
-    }else{
-      toast('设置面板里没有读到额度数据（可能是页面结构变了）', 'warn');
-    }
-    loadPool();
-  }catch(e){
-    toast('额度查询失败：' + e.message, 'bad');
-    if (btn){ btn.disabled = false; btn.textContent = '额度'; }
-  }
-}
-
-/* ================= 有效期显示 ================= */
-function expiryBadge(a){
-  const ts = a && a.expires_at;
-  if (!ts) return '<span class="badge mute" title="未记录有效期">未知</span>';
-  const nowSec = Math.floor(Date.now() / 1000);
-  const est = a.expires_estimated
-    ? '（按 hatch_vml 约 2 天寿命推算，未取到精确 expires）'
-    : '（VM 租约 / 登录会话实测最早到期时间）';
-  let tip = `当前租约到期：${fmtTime(ts)}${est}`;
-  if (a.sess_expires_at) tip += `\n登录会话 (hatch_sess)：${fmtTime(a.sess_expires_at)}`;
-  if (a.onetap_expires_at) tip += `\n免密续签令牌 (One-Tap)：${fmtTime(a.onetap_expires_at)}`;
-  else if (a.one_tap_ready) tip += `\n免密续签令牌 (One-Tap)：已就绪`;
-  const left = ts - nowSec;
-  if (left <= 0) return `<span class="badge bad" title="${esc(tip)}">已过期</span>`;
-  const days = left / 86400;
-  const txt = days >= 1
-    ? `剩 ${days >= 10 ? Math.round(days) : days.toFixed(1)} 天`
-    : `剩 ${Math.max(1, Math.floor(left / 3600))} 小时`;
-  const cls = days < 1 ? 'bad' : (days < 1.5 && !a.one_tap_ready) ? 'warn' : 'ok';
-  let sub = '';
-  if (a.sess_expires_at){
-    const sDays = Math.max(0, Math.round((a.sess_expires_at - nowSec) / 86400));
-    const ot = a.one_tap_ready ? ' · 免密✓' : '';
-    sub = `<div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px">会话 ${sDays}d${ot}</div>`;
-  }
-  return `<span class="badge ${cls}" title="${esc(tip)}">${txt}</span>${sub}`;
-}
-
 /* ================= 账号池 ================= */
 let accounts = [];
+let accFilter = '';               // 状态筛选，空为全部
+const accOpen = new Set();        // 已展开详情的账号，刷新列表后保持展开
+const accBusy = new Map();        // 正在检测 / 续期 / 查额度的账号 -> 提示文字
+const ACC_STATES = {ok: '可用', new: '未检测', bad: '异常', off: '已禁用'};
+
+const accState = a => !a.enabled ? 'off' : a.ok === false || !a.essential_ok ? 'bad' : a.ok ? 'ok' : 'new';
 
 function proxyStatus(account){
   if (!account.proxy) return '';
@@ -94,103 +19,177 @@ function proxyStatus(account){
 
 async function loadPool(){
   try{
-    const d = await api('/admin/accounts');
-    accounts = d.accounts || [];
+    accounts = (await api('/admin/accounts')).accounts || [];
     accountsReady = true;
     renderConn();
-    const st = d.stats || {};
-    $('sTotal').textContent = st.total ?? accounts.length;
-    $('sOk').textContent    = st.healthy ?? 0;
-    $('sBad').textContent   = st.error ?? 0;
-    $('sDis').textContent   = st.disabled ?? 0;
-    $('poolCount').textContent = accounts.length;
     $('pAcc').className = 'pill ' + (accounts.length ? 'on' : 'off');
     $('pAcc').innerHTML = `<span class="led"></span>账号 <b>${accounts.length}</b>`;
-
-    // 快过期 / 已过期提醒。hatch_vml 只有约 2 天寿命，且不会因为使用而延长，
-    // 所以这里是刚需提醒，不是锦上添花。
-    const now = Math.floor(Date.now() / 1000);
-    const soon = accounts.filter(a => a.enabled && a.expires_at &&
-                                      a.expires_at - now < 12 * 3600);
-    const bar = $('expWarn');
-    if (soon.length){
-      const dead = soon.filter(a => a.expires_at <= now).length;
-      const names = soon.slice(0, 4).map(a => esc(a.label)).join('、') +
-                    (soon.length > 4 ? ` 等 ${soon.length} 个` : '');
-      $('expWarnText').innerHTML = dead
-        ? `⚠️ <b>${dead} 个账号已过期</b>，${soon.length - dead ? `另有 ${soon.length - dead} 个即将过期（${names}）` : names}。` +
-          `过期的账号无法生成，请重新登录一次（约 30 秒）。`
-        : `⏳ <b>${names}</b> 的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，` +
-          `建议现在重新登录一次，避免生成时突然失败。`;
-      bar.style.display = '';
-    }else{
-      bar.style.display = 'none';
-    }
-
-    if (!accounts.length){
-      $('poolBody').innerHTML = '<tr><td colspan="10" class="empty">还没有账号。去「获取 Cookie」页签按三步导入一个</td></tr>';
-      return;
-    }
-    $('poolBody').innerHTML = accounts.map(a => {
-      const ok = a.ok;
-      const badge = !a.enabled ? '<span class="badge mute">已禁用</span>'
-                  : ok === true  ? '<span class="badge ok">● 可用</span>'
-                  : ok === false ? '<span class="badge bad">● 异常</span>'
-                  : '<span class="badge warn">○ 未检测</span>';
-      const cool = (a.enabled && a.video_cooldown_left > 0)
-                  ? ` <span class="badge warn" data-mt title="视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）\n原因：${esc(a.video_cooldown_reason || '')}">⏳ 冷却 ${fmtCooldownLeft(a.video_cooldown_left)}</span>`
-                  : '';
-      const miss = a.essential_ok ? '' : ' <span class="badge bad" title="缺少核心 cookie，无法生成">缺核心</span>';
-      return `<tr>
-        <td><b>${esc(a.label)}</b><div class="mono ellip proxy-summary" title="${esc(a.proxy?.server || '默认网络')}">${esc(a.proxy?.server || '默认网络')}</div>${proxyStatus(a)}</td>
-        <td class="mono">${esc(a.id)}</td>
-        <td>${badge}${cool}${miss}</td>
-        <td>${expiryBadge(a)}</td>
-        <td>${quotaBadge(a)}</td>
-        <td><label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="toggleAcc('${a.id}', this.checked)"><span class="slider"></span></label></td>
-        <td class="mono">${a.cookie_count}</td>
-        <td class="mono" title="${a.last_used ? fmtTime(a.last_used) : ''}">${ago(a.last_used)}</td>
-        <td class="mono ellip" title="${esc(a.note||'')}"><div class="note-ellip" data-mt title="${esc(a.note||'')}">${esc(a.note || '—')}</div></td>
-        <td><div class="acts">
-          <button class="ghost mini act-btn" onclick="testAcc('${a.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>测试</span></button>
-          <button class="ghost mini act-btn" onclick="keepaliveOne('${a.id}')" title="静默刷新会话令牌与有效期"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>保活</span></button>
-          <button class="ghost mini act-btn" onclick="queryQuota('${a.id}', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>额度</span></button>
-          <div class="more-wrap">
-            <button class="ghost mini more-trigger" type="button" aria-label="更多操作" aria-expanded="false" onclick="toggleRowMenu(event, this)">···</button>
-            <div class="more-menu" role="menu">
-              <button type="button" role="menuitem" onclick="closeRowMenus();openProxy('${a.id}')">代理</button>
-              <button type="button" role="menuitem" onclick="closeRowMenus();renameAcc('${a.id}','${esc(a.label)}')">改名</button>
-              <button type="button" role="menuitem" onclick="closeRowMenus();updateCookies('${a.id}')">更新Cookie</button>${a.video_cooldown_left > 0 ? `
-              <button type="button" role="menuitem" onclick="closeRowMenus();clearCooldown('${a.id}')">解除视频冷却</button>` : ''}
-              <div class="menu-sep"></div>
-              <button type="button" role="menuitem" class="danger-item" onclick="closeRowMenus();delAcc('${a.id}','${esc(a.label)}')">删除</button>
-            </div>
-          </div>
-        </div></td>
-      </tr>`;
-    }).join('');
+    renderExpiryWarning();
+    renderPool();
   }catch(e){
-    $('poolBody').innerHTML = authOK === false
-      ? '<tr><td colspan="10" class="empty">🔑 请先填入 API Key 并点「保存」</td></tr>'
-      : `<tr><td colspan="10" class="empty">加载失败：${esc(e.message)}</td></tr>`;
+    $('poolBody').innerHTML = `<div class="empty">${authOK === false ? '请先填入 API Key 并点「保存」' : '加载失败：' + esc(e.message)}</div>`;
   }
 }
 
-async function clearCooldown(aid){
-  try{
-    await api(`/admin/accounts/${aid}/clear-cooldown`, {method:'POST'});
-    toast('已解除该账号的视频冷却', 'ok');
-    loadPool();
-  }catch(e){
-    toast('解除冷却失败：' + e.message, 'bad');
-  }
+/* 快过期 / 已过期提醒。hatch_vml 只有约 2 天寿命，且不会因为使用而延长，
+   所以这里是刚需提醒，不是锦上添花。 */
+function renderExpiryWarning(){
+  const now = Math.floor(Date.now() / 1000);
+  const soon = accounts.filter(a => a.enabled && a.expires_at && a.expires_at - now < 12 * 3600)
+    .sort((a, b) => a.expires_at - b.expires_at);
+  $('expWarn').hidden = !soon.length;
+  if (!soon.length) return;
+  const dead = soon.filter(a => a.expires_at <= now).length;
+  const names = soon.slice(0, 4).map(a => esc(a.label)).join(LANG === 'zh' ? '、' : ', ') +
+                (soon.length > 4 ? ` 等 ${soon.length} 个` : '');
+  $('expWarnText').innerHTML = dead
+    ? `<b>${dead} 个账号已过期</b>，${soon.length - dead ? `另有 ${soon.length - dead} 个即将过期（${names}）` : names}。` +
+      `过期的账号无法生成，请重新登录一次（约 30 秒）。`
+    : `<b>${names}</b> 的有效期不足 12 小时。muse.ai 的会话约 2 天到期且不会因使用而延长，` +
+      `建议现在重新登录一次，避免生成时突然失败。`;
+  $('expWarnBtn').onclick = () => openAddAccount('paste', soon[0].id);
 }
+
+function renderPool(){
+  for (const b of $('accStates').children){
+    const state = b.dataset.accState;
+    const n = accounts.filter(a => !state || accState(a) === state).length;
+    if (state === 'new') b.hidden = !n;
+    if (accFilter === state && b.hidden) accFilter = '';
+    b.querySelector('b').textContent = n;
+  }
+  for (const b of $('accStates').children) b.setAttribute('aria-pressed', b.dataset.accState === accFilter);
+  if ($('poolBody').querySelector('.more-menu.open')) return;   // 菜单打开时不换掉它所在的行
+
+  const focus = document.activeElement?.closest('[data-acc-act]');
+  const focusRow = focus?.closest('.acc')?.dataset.stTask;
+  const rows = accounts.filter(a => !accFilter || accState(a) === accFilter)
+    .map(a => ({id: a.id, status: accRow(a)}));                 // 内容没变的行会被复用
+  stSync($('poolBody'), rows, row => {
+    const el = document.createElement('article');
+    el.innerHTML = row.status;
+    accShow(el, row.id);
+    return el;
+  }, accounts.length ? '没有符合条件的账号'
+    : '<p>还没有账号。添加一个 muse.ai 账号后就能开始生成。</p><button type="button" onclick="openAddAccount()">添加账号</button>');
+  if (focusRow && !focus.isConnected)
+    $('poolBody').querySelector(`[data-st-task="${CSS.escape(focusRow)}"] [data-acc-act="${focus.dataset.accAct}"]`)?.focus();
+}
+
+function accShow(el, id){
+  const a = accounts.find(x => x.id === id), open = accOpen.has(id);
+  el.className = `acc is-${accState(a)}${accBusy.has(id) ? ' is-busy' : ''}${open ? ' is-open' : ''}`;
+  el.querySelector('[data-acc-act=toggle]').setAttribute('aria-expanded', open);
+}
+
+const accLeft = sec => sec >= 86400 ? `剩 ${Math.floor(sec / 86400)} 天` : `剩 ${Math.max(1, Math.floor(sec / 3600))} 小时`;
+
+/* 登录还剩多久。工作区租约约 2 天一换，由后台自动续，只有快到期还没续上才提示 */
+function accLogin(a){
+  const now = Date.now() / 1000, lease = a.expires_at;
+  if (!lease) return '<b>未知</b><small>未记录有效期</small>';
+  if (lease <= now) return '<b class="bad">已过期</b><small>需要重新登录</small>';
+  const left = Math.max(lease, a.sess_expires_at || 0) - now;
+  const cls = left < 86400 ? 'bad' : left < 3 * 86400 && !a.one_tap_ready ? 'warn' : '';
+  const sub = a.sess_expires_at > lease && lease - now < 86400 ? `<small class="warn">工作区${accLeft(lease - now)}</small>`
+    : a.one_tap_ready ? '<small>登录，自动续签</small>'
+    : a.sess_expires_at ? '<small>登录有效期</small>' : '<small>估算有效期</small>';
+  return `<b class="${cls}">${accLeft(left)}</b>${sub}`;
+}
+
+function accQuota(a){
+  const q = a.quota;
+  if (!q?.found) return '<button type="button" class="ghost mini" data-acc-act="quota">查询额度</button>';
+  if (q.weekly_used_pct == null) return `<b data-no-i18n>${esc(q.plan || '—')}</b><small>套餐</small>`;
+  const pct = Math.min(100, Math.max(0, Number(q.weekly_used_pct) || 0));
+  return `<b>本周已用 ${pct}%</b><span class="acc-bar" aria-hidden="true"><i class="${pct < 50 ? '' : pct < 80 ? 'warn' : 'bad'}" style="width:${pct}%"></i></span>`;
+}
+
+function accDetail(a){
+  const q = a.quota?.found ? a.quota : {}, videos = Number(a.video_24h_count || 0);
+  const item = (label, html) => html ? `<div><dt>${label}</dt><dd>${html}</dd></div>` : '';
+  const raw = text => text ? `<span data-no-i18n>${esc(text)}</span>` : '';
+  const at = ts => ts ? fmtTime(ts) : '';
+  return item('账号 ID', `<span class="mono" data-no-i18n>${esc(a.id)}</span>`)
+    + item('网络', (a.proxy ? raw(a.proxy.server) : '默认网络') + proxyStatus(a))
+    + item('登录到期', at(a.sess_expires_at))
+    + item(a.expires_estimated ? '工作区到期（估算）' : '工作区到期', at(a.expires_at))
+    + item('One-Tap 免密续签', at(a.onetap_expires_at) || (a.one_tap_ready ? '已就绪' : ''))
+    + item('套餐', raw(q.plan))
+    + item('周额度重置', raw(q.weekly_reset))
+    + item('额外代币', q.extra_left ? raw(q.extra_left) + (q.extra_used_pct == null ? '' : ` · <span>已用 ${Number(q.extra_used_pct)}%</span>`) : '')
+    + item('额度更新', q.checked_at ? ago(q.checked_at) : '')
+    + item('近 24 小时视频', a.video_24h_count == null ? '' : `<span class="${videos >= 30 ? 'bad' : videos >= 20 ? 'warn' : ''}">${videos} 段视频</span>`
+        + (a.video_next_slot_at ? `<div>最早一条将于 ${fmtTime(a.video_next_slot_at)} 滚出24h窗口</div>` : ''))
+    + item('Cookie 数量', a.cookie_count)
+    + item('冷却原因', a.video_cooldown_left > 0 && a.video_cooldown_reason ? `<span data-mt>${esc(a.video_cooldown_reason)}</span>` : '')
+    + item('备注', a.note ? `<span data-mt>${esc(a.note)}</span>` : '');
+}
+
+function accRow(a){
+  const state = accState(a), busy = accBusy.get(a.id);
+  const problem = !a.enabled ? '' : !a.essential_ok ? '缺少核心 cookie，无法生成' : a.ok === false ? a.note : '';
+  const menu = (act, label, cls = '') => `<button type="button" role="menuitem" class="${cls}" data-acc-act="${act}">${label}</button>`;
+  return `
+    <span class="acc-lamp" aria-hidden="true"></span>
+    <div class="acc-main">
+      <div class="acc-name" data-no-i18n>${esc(a.label)}</div>
+      <div class="acc-meta"><span class="acc-state">${busy ? `<span class="spin"></span>${busy}` : ACC_STATES[state]}</span>
+        · ${a.last_used ? `<span title="${fmtTime(a.last_used)}"><span>最后使用</span> <span>${ago(a.last_used)}</span></span>` : '<span>还没用过</span>'}
+        ${a.proxy ? `· <span data-no-i18n>${esc(a.proxy.server)}</span>` : ''}</div>
+      ${problem ? `<div class="acc-note bad" data-mt>${esc(problem)}</div>` : ''}
+      ${a.enabled && a.video_cooldown_left > 0 ? `<div class="acc-note warn">视频自动冷却至 ${fmtTime(a.video_cooldown_until)}（期间自动跳过该号发视频，图片/对话不受影响）</div>` : ''}
+    </div>
+    <div class="acc-login">${accLogin(a)}</div>
+    <div class="acc-quota">${accQuota(a)}</div>
+    <div class="acc-acts">
+      <label class="switch" title="${a.enabled ? '点击禁用' : '点击启用'}"><input type="checkbox" aria-label="启用" data-acc-act="enable" ${a.enabled ? 'checked' : ''}><span class="slider"></span></label>
+      <button type="button" class="ghost mini" data-acc-act="test">测试</button>
+      <div class="more-wrap">
+        <button type="button" class="tile-ic-btn more-trigger" data-acc-act="menu" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        <div class="more-menu" role="menu">
+          ${menu('renew', '续期登录')}${menu('quota', '刷新额度')}${menu('proxy', '代理')}${menu('rename', '改名')}${menu('cookie', '更新Cookie')}
+          ${a.video_cooldown_left > 0 ? menu('uncool', '解除视频冷却') : ''}
+          <div class="menu-sep"></div>
+          ${menu('delete', '删除', 'danger-item')}
+        </div>
+      </div>
+      <button type="button" class="tile-ic-btn" data-acc-act="toggle" title="详情" aria-label="详情" aria-expanded="false">${taskIcon('more')}</button>
+    </div>
+    <dl class="task-detail">${accDetail(a)}</dl>`;
+}
+
+$('accStates').addEventListener('click', e => {
+  const b = e.target.closest('[data-acc-state]');
+  if (!b) return;
+  accFilter = b.dataset.accState;
+  renderPool();
+});
+$('poolBody').addEventListener('change', e => {
+  if (e.target.dataset.accAct === 'enable') toggleAcc(e.target.closest('.acc').dataset.stTask, e.target.checked);
+});
+$('poolBody').addEventListener('click', e => {
+  const el = e.target.closest('.acc'), a = el && accounts.find(x => x.id === el.dataset.stTask);
+  if (!a) return;
+  const btn = e.target.closest('[data-acc-act]'), act = btn?.dataset.accAct;
+  if (act === 'menu'){ e.stopPropagation(); return toggleRowMenu(btn); }
+  closeRowMenus();
+  const run = {
+    test: testAcc, renew: keepaliveOne, quota: queryQuota, proxy: openProxy, rename: renameAcc,
+    cookie: id => openAddAccount('paste', id), uncool: clearCooldown, delete: delAcc,
+  }[act];
+  if (run) return run(a.id);
+  // 点整行也能展开；开关、选中文字、点详情里的内容时不收起
+  if (act !== 'toggle' && (e.target.closest('.switch,.more-menu,.task-detail') || !getSelection().isCollapsed)) return;
+  if (!accOpen.delete(a.id)) accOpen.add(a.id);
+  accShow(el, a.id);
+});
+
 function closeRowMenus(){
   document.querySelectorAll('.more-menu.open').forEach(m => m.classList.remove('open'));
   document.querySelectorAll('.more-trigger[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
-function toggleRowMenu(ev, btn){
-  ev.stopPropagation();
+function toggleRowMenu(btn){
   const menu = btn.nextElementSibling;
   const wasOpen = menu.classList.contains('open');
   closeRowMenus();
@@ -198,12 +197,9 @@ function toggleRowMenu(ev, btn){
   menu.classList.add('open');
   btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect();
-  const mw = menu.offsetWidth || 142;
-  const mh = menu.offsetHeight || 160;
-  let left = r.right - mw;
-  if (left < 8) left = 8;
+  const left = Math.max(8, r.right - menu.offsetWidth);
   let top = r.bottom + 6;
-  if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+  if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 6);
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
 }
@@ -211,37 +207,146 @@ document.addEventListener('click', closeRowMenus);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenus(); });
 window.addEventListener('scroll', closeRowMenus, true);
 
-async function addAccount(fromManual){
-  const labelEl = $(fromManual ? 'mLabel' : 'newLabel');
-  const ckEl    = $(fromManual ? 'mCookie' : 'newCookie');
-  const label = labelEl.value.trim();
-  const raw = ckEl.value.trim();
-  if (!raw) return toast('请先粘贴 Cookie', 'warn');
-  const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
-  const body = (lines.length > 1) ? {batch: raw} : {label: label, cookie_header: raw};
+/* ================= 添加账号 / 更新 Cookie ================= */
+/* opt 是方式（ext / paste / cli）；给了 id 就是替换该账号的 cookie */
+function openAddAccount(opt = 'ext', id = ''){
+  clearAccForm();
+  $('accTarget').innerHTML = '<option value="">新账号</option>'
+    + accounts.map(a => `<option value="${esc(a.id)}" data-no-i18n>${esc(a.label)}</option>`).join('');
+  $('accTarget').value = id;
+  $('accTargetBox').hidden = !accounts.length;
+  if (realKey){
+    fillExtFields($('inBase').value);
+    $('cmdText').textContent = buildCmd($('inBase').value);
+  }
+  updateAccTarget();
+  setCookieOpt(opt);
+  $('accDialog').showModal();
+  $('accDialog').scrollTop = 0;
+  if (opt === 'paste') $('newCookie').focus();
+}
+function setCookieOpt(opt){
+  document.querySelectorAll('[data-copt]').forEach(b => b.setAttribute('aria-selected', b.dataset.copt === opt));
+  document.querySelectorAll('[data-copt-panel]').forEach(p => p.classList.toggle('active', p.dataset.coptPanel === opt));
+}
+function updateAccTarget(){
+  const existing = !!$('accTarget').value;
+  $('accNewOnly').hidden = existing;
+  $('accSubmit').textContent = existing ? '更新Cookie' : '导入账号';
+}
+$('accTarget').addEventListener('change', updateAccTarget);
+$('accForm').addEventListener('submit', e => { e.preventDefault(); addAccount(); });
+function clearAccForm(){
+  $('accForm').reset();
+  $('accError').textContent = '';
+}
+/* close 事件可能迟到：窗口已经重新打开时不能清掉新填的内容 */
+$('accDialog').addEventListener('close', () => { if (!$('accDialog').open) clearAccForm(); });
+
+async function addAccount(){
+  const id = $('accTarget').value, raw = $('newCookie').value.trim();
+  $('accError').textContent = raw ? '' : '请先粘贴 Cookie';
+  if (!raw) return $('newCookie').focus();
+  $('accSubmit').disabled = true;
   try{
-    const r = await api('/admin/accounts', {method:'POST', body: JSON.stringify(body)});
-    if (r.warning) toast(r.warning, 'warn');
-    else toast(`成功导入 ${r.count} 个账号`, 'ok');
-    ckEl.value = ''; labelEl.value = '';
-    loadPool();
+    if (id){
+      const r = await api(`/admin/accounts/${id}/cookies`, {method:'POST', body: JSON.stringify({cookie_header: raw})});
+      toast(`Cookie 已更新（${r.cookie_count} 条）`, 'ok');
+    }else{
+      const batch = raw.split('\n').filter(line => line.trim()).length > 1;
+      const r = await api('/admin/accounts', {method:'POST', body: JSON.stringify(batch ? {batch: raw} : {label: $('newLabel').value.trim(), cookie_header: raw})});
+      if (r.warning) toast(r.warning, 'warn');
+      else toast(`成功导入 ${r.count} 个账号`, 'ok');
+    }
+    $('accDialog').close();
+    accFilter = '';
+    goTab('pool');
   }catch(e){
-    // 请求失败后立即重新读取后端，避免页面继续显示旧的账号数量。
-    await loadPool();
-    toast('导入失败：' + e.message, 'bad');
+    $('accError').textContent = '导入失败：' + e.message;
+  }finally{
+    $('accSubmit').disabled = false;
+    loadPool();                                   // 失败时也重新读取，避免显示旧的账号数量
   }
 }
 
-async function testAcc(id){
-  toast('正在真实打开 muse.ai 校验会话…');
-  try{
-    const r = await api(`/admin/accounts/${id}/test`, {method:'POST'});
-    const quotaStatus = r.quota_error ? `；额度读取失败：${r.quota_error}` : r.quota ? `；额度已刷新：${r.quota.weekly_used_pct ?? '?'}%` : '';
-    toast((r.ok ? '✓ ' : '✗ ') + r.message + quotaStatus, r.ok && !r.quota_error ? 'ok' : 'warn');
-    loadPool();
-  }catch(e){ toast('测试失败：' + e.message, 'bad'); }
+/* ================= 单个账号的操作 ================= */
+/* 打开浏览器的操作要等十几秒：期间行内显示进度，不能重复点 */
+async function accRun(id, text, failed, fn){
+  if (accBusy.has(id)) return;
+  accBusy.set(id, text);
+  renderPool();
+  try{ await fn(); }
+  catch(e){ toast(failed + e.message, 'bad'); }
+  finally{ accBusy.delete(id); loadPool(); }
 }
 
+const testAcc = id => accRun(id, '正在检测…', '测试失败：', async () => {
+  const r = await api(`/admin/accounts/${id}/test`, {method:'POST'});
+  const quotaStatus = r.quota_error ? `；额度读取失败：${r.quota_error}` : r.quota ? `；额度已刷新：${r.quota.weekly_used_pct ?? '?'}%` : '';
+  toast((r.ok ? '✓ ' : '✗ ') + r.message + quotaStatus, r.ok && !r.quota_error ? 'ok' : 'warn');
+});
+
+const keepaliveOne = id => accRun(id, '正在续期…', '保活失败：', async () => {
+  const r = await api(`/admin/accounts/${id}/keepalive`, {method:'POST'});
+  toast(r.ok ? `✓ 账号保活成功，新到期时间已更新` : `✗ 保活失败: ${r.error||'未知错误'}`, r.ok ? 'ok' : 'bad');
+});
+
+const queryQuota = id => accRun(id, '查询中…', '额度查询失败：', async () => {
+  const q = await api(`/admin/accounts/${id}/quota`, {method:'POST'});
+  if (!q.found) return toast('设置面板里没有读到额度数据（可能是页面结构变了）', 'warn');
+  const extra = q.extra_left ? `，额外剩 ${q.extra_left}` : '';
+  toast(`额度：${q.plan || '?'}，周用量已用 ${q.weekly_used_pct ?? '?'}%${extra}`, 'ok');
+});
+
+async function keepaliveAll(){
+  const btn = $('btnKeepaliveAll');
+  btn.disabled = true;
+  btn.textContent = '正在续期…';
+  try{
+    const r = await api('/admin/accounts/keepalive?force=true', {method:'POST'});
+    if (r.status === 'busy') toast('保活任务正在后台运行中，请稍候查看', 'warn');
+    else toast(`✓ 成功保活 ${r.refreshed_count || 0} 个账号，跳过 ${r.skipped_count || 0} 个`, 'ok');
+    loadPool();
+  }catch(e){ toast('保活执行失败：' + e.message, 'bad'); }
+  finally{ btn.disabled = false; btn.textContent = '立即续期全部'; }
+}
+
+async function clearCooldown(id){
+  try{
+    await api(`/admin/accounts/${id}/clear-cooldown`, {method:'POST'});
+    toast('已解除该账号的视频冷却', 'ok');
+  }catch(e){ toast('解除冷却失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function toggleAcc(id, enabled){
+  try{
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
+    toast(enabled ? '已启用' : '已禁用', 'ok');
+  }catch(e){ toast('操作失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function renameAcc(id){
+  const label = prompt('新的账号标签：', accounts.find(a => a.id === id).label);
+  if (!label?.trim()) return;
+  try{
+    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
+    toast('标签已更新', 'ok');
+  }catch(e){ toast('改名失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+async function delAcc(id){
+  if (!confirm(`确定删除账号「${accounts.find(a => a.id === id).label}」？此操作不可撤销。`)) return;
+  try{
+    await api(`/admin/accounts/${id}`, {method:'DELETE'});
+    toast('已删除', 'ok');
+  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
+  loadPool();
+}
+
+/* ================= 账号代理 ================= */
 let proxyAccountId = null;
 let proxyBusy = false;
 function updateProxyMode(){
@@ -277,6 +382,7 @@ function openProxy(id){
   $(account.proxy ? 'proxyServer' : 'proxyMode').focus();
 }
 $('proxyDialog').addEventListener('close', () => {
+  if ($('proxyDialog').open) return;              // 迟到的事件，窗口已重新打开
   $('proxyForm').reset();
   proxyAccountId = null;
   proxyBusy = false;
@@ -348,64 +454,3 @@ async function testProxy(){
 $('proxyForm').addEventListener('submit', event => { event.preventDefault(); saveProxy(false); });
 $('proxyRemove').addEventListener('click', () => saveProxy(true));
 $('proxyTest').addEventListener('click', testProxy);
-
-async function keepaliveOne(id){
-  toast('正在为该账号执行会话静默续期…');
-  try{
-    const r = await api(`/admin/accounts/${id}/keepalive`, {method:'POST'});
-    toast(r.ok ? `✓ 账号保活成功，新到期时间已更新` : `✗ 保活失败: ${r.error||'未知错误'}`, r.ok ? 'ok' : 'bad');
-    loadPool();
-  }catch(e){ toast('保活失败：' + e.message, 'bad'); }
-}
-
-async function keepaliveAll(){
-  const btn = $('btnKeepaliveAll');
-  if (btn) { btn.disabled = true; btn.innerText = '保活执行中…'; }
-  toast('正在唤醒无头浏览器，为账号池执行静默续期与保活…', 'warn');
-  try{
-    const r = await api('/admin/accounts/keepalive?force=true', {method:'POST'});
-    if (r.status === 'busy') {
-      toast('保活任务正在后台运行中，请稍候查看', 'warn');
-    } else {
-      toast(`✓ 成功保活 ${r.refreshed_count || 0} 个账号，跳过 ${r.skipped_count || 0} 个`, 'ok');
-    }
-    loadPool();
-  }catch(e){ toast('保活执行失败：' + e.message, 'bad'); }
-  finally{
-    if (btn) { btn.disabled = false; btn.innerText = '⚡ 一键保活所有账号'; }
-  }
-}
-
-async function toggleAcc(id, enabled){
-  try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({enabled})});
-    toast(enabled ? '已启用' : '已禁用', 'ok'); loadPool();
-  }catch(e){ toast('操作失败：' + e.message, 'bad'); }
-}
-
-async function renameAcc(id, old){
-  const label = prompt('新的账号标签：', old);
-  if (label === null || !label.trim()) return;
-  try{
-    await api(`/admin/accounts/${id}`, {method:'PATCH', body: JSON.stringify({label: label.trim()})});
-    toast('标签已更新', 'ok'); loadPool();
-  }catch(e){ toast('改名失败：' + e.message, 'bad'); }
-}
-
-async function updateCookies(id){
-  const v = prompt('粘贴该账号最新的 Cookie 字符串：');
-  if (!v || !v.trim()) return;
-  try{
-    const r = await api(`/admin/accounts/${id}/cookies`, {method:'POST', body: JSON.stringify({cookie_header: v.trim()})});
-    toast(`Cookie 已更新（${r.cookie_count} 条）`, 'ok'); loadPool();
-  }catch(e){ toast('更新失败：' + e.message, 'bad'); }
-}
-
-async function delAcc(id, label){
-  if (!confirm(`确定删除账号「${label}」？此操作不可撤销。`)) return;
-  try{
-    await api(`/admin/accounts/${id}`, {method:'DELETE'});
-    toast('已删除', 'ok'); loadPool();
-  }catch(e){ toast('删除失败：' + e.message, 'bad'); }
-}
-

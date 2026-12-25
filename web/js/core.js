@@ -94,6 +94,8 @@ function toast(msg, kind){
   d.dataset.mt = '';
   d.textContent = msg;
   $('toasts').appendChild(d);
+  $('toasts').togglePopover(false);           // 重新打开才会排在弹窗上面
+  $('toasts').togglePopover(true);
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = '.3s'; }, 3600);
   setTimeout(() => d.remove(), 4000);
 }
@@ -196,20 +198,6 @@ function goTab(name){
   const b = document.querySelector(`nav.tabs button[data-t="${name}"]`);
   if (b) b.click();
 }
-function setCookieOpt(opt){
-  document.querySelectorAll('.subtab[data-copt]').forEach(b => {
-    const on = b.dataset.copt === opt;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  document.querySelectorAll('.copt-panel[data-copt-panel]').forEach(p => {
-    p.classList.toggle('active', p.dataset.coptPanel === opt);
-  });
-  document.querySelectorAll('.copt-meta[data-copt-meta]').forEach(m => {
-    m.classList.toggle('active', m.dataset.coptMeta === opt);
-  });
-  if (opt === 'cli' && $('inBase')) $('cmdText').textContent = buildCmd($('inBase').value);
-}
 document.querySelectorAll('nav.tabs button').forEach(b => {
   b.onclick = () => {
     closeMediaPreview();
@@ -223,7 +211,6 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
     if (b.dataset.t === 'tasks') loadTasks();
     if (b.dataset.t === 'media') loadMedia();
-    if (b.dataset.t === 'cookie') $('cmdText').textContent = buildCmd($('inBase').value);
   };
 });
 

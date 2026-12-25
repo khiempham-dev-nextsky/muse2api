@@ -11,6 +11,7 @@
 <!-- @style styles/canvas.css -->
 <!-- @style styles/tasks.css -->
 <!-- @style styles/media.css -->
+<!-- @style styles/accounts.css -->
 <!-- @style styles/responsive.css -->
 </head>
 <body>
@@ -37,17 +38,11 @@
         <span>任务记录</span><b class="nav-count" id="navRun" title="正在生成" hidden></b>
       </button>
 
-      <div class="nav-group">Muse 账号</div>
+      <div class="nav-group">管理</div>
       <button data-t="pool">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>账号池</span>
       </button>
-      <button data-t="cookie">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-        <span>获取 Cookie</span>
-      </button>
-
-      <div class="nav-group">开发与集成</div>
       <button data-t="play">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
         <span>接口测试</span>
@@ -108,8 +103,6 @@
 
   <!-- @include partials/tab-pool.html -->
 
-  <!-- @include partials/tab-cookie.html -->
-
   <!-- @include partials/tab-studio.html -->
 
   <!-- @include partials/tab-canvas.html -->
@@ -127,12 +120,14 @@
   </div>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" popover="manual"></div>
 
 <dialog id="mediaDialog" class="media-dialog" aria-labelledby="mediaPreviewTitle">
   <header><h2 id="mediaPreviewTitle" data-no-i18n></h2><small id="mediaPreviewInfo"></small><button class="btn" type="button" onclick="closeMediaPreview()">关闭预览</button></header>
   <div id="mediaPlayer"></div>
 </dialog>
+
+<!-- @include partials/add-account-dialog.html -->
 
 <dialog id="proxyDialog" class="proxy-dialog" aria-labelledby="proxyTitle" aria-describedby="proxyHelp">
   <form id="proxyForm">

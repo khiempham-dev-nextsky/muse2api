@@ -50,8 +50,8 @@ const I18N_EN = {
   '读到 {n} 条 Cookie，但缺核心项：{missing}\n未读到登录会话，请检查当前浏览器的登录状态和扩展权限。':
     'Read {n} cookies, but missing core items such as: {missing}\nThe login session could not be read. Check this browser\'s login and extension permissions.',
   '读到 {n} 条 Cookie，正在上传到 {base} …': 'Read {n} cookies, uploading to {base} …',
-  'API Key 不对（服务返回 401）。\n请到管理页「账号池」页顶部复制正确的 API Key。':
-    'Invalid API Key (the service returned 401).\nCopy the correct API Key from the top of the "Account Pool" tab on the admin page.',
+  'API Key 不对（服务返回 401）。\n请在管理页「账号池」点「添加账号」，复制正确的 API Key。':
+    'Invalid API Key (the service returned 401).\nOn the admin page, open "Account Pool", click "Add accounts" and copy the correct API Key.',
   '导入失败：HTTP {status}\n{body}': 'Import failed: HTTP {status}\n{body}',
   '(自动)': '(auto)',
   '未知': 'unknown',
@@ -71,7 +71,7 @@ const I18N_EN_HTML = {
   steps: '<b>Before you start, check two things:</b><br>\n'
     + '    1. You are logged in to <a href="https://muse.ai/" target="_blank"\n'
     + '       style="color:#4f8cff">muse.ai</a> in <b>this browser</b> (you can see the chat interface).<br>\n'
-    + '    2. The service URL and API Key above are filled in (you can copy them from the top of the "Account Pool" tab on the muse2api admin page).',
+    + '    2. The service URL and API Key above are filled in (on the muse2api admin page, open "Account Pool" and click "Add accounts" to copy them).',
   foot: 'This extension does only one thing: it uses the browser\'s <code>chrome.cookies</code> API to read muse.ai\n'
     + '    cookies (including the httpOnly ones) and POSTs them to the service URL you entered.\n'
     + '    Nothing is collected or uploaded to any third-party server.',
@@ -221,7 +221,7 @@ async function run() {
 
     if (r.status === 401) {
       return log(t('API Key 不对（服务返回 401）。\n'
-                 + '请到管理页「账号池」页顶部复制正确的 API Key。'), 'bad');
+                 + '请在管理页「账号池」点「添加账号」，复制正确的 API Key。'), 'bad');
     }
     if (!r.ok) {
       const body = typeof data.detail === 'string' ? t(data.detail) : text.slice(0, 300);

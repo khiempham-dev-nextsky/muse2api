@@ -1,30 +1,47 @@
   <!-- ==================== 接口测试 ==================== -->
   <section class="tab" id="tab-play">
-    <div class="card">
-      <h3>在线生图测试 <span class="tag">POST /v1/images/generations</span></h3>
-      <div class="hint">真实调用 muse.ai 生成，图片约 10–30 秒返回。</div>
-      <div class="row">
-        <div style="flex:3"><label>提示词</label>
-          <input type="text" id="imgPrompt" value="一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景"></div>
-        <div style="max-width:140px"><label>比例</label>
-          <select id="imgSize"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
+    <div class="page-head">
+      <div>
+        <h1>接口测试</h1>
+        <p class="page-sub">发送一个真实请求，查看图片、视频和接口返回的 JSON。会消耗账号额度。</p>
       </div>
-      <div style="margin-top:12px"><button class="primary-lg" id="imgBtn" onclick="runImage()">开始生成图片</button></div>
-      <div class="result" id="imgRes"></div>
     </div>
 
-    <div class="card">
-      <h3>在线生视频测试 <span class="tag">POST /v1/videos</span></h3>
-      <div class="hint">异步任务，一般 60–120 秒完成，页面会自动轮询进度。</div>
-      <div class="row">
-        <div style="flex:3"><label>提示词</label>
-          <input type="text" id="vidPrompt" value="一只橙色小猫在草地上慢慢走动，阳光明媚"></div>
-        <div style="max-width:110px"><label>时长(秒)</label>
-          <input type="number" id="vidDur" value="5" min="1" max="30"></div>
-        <div style="max-width:140px"><label>比例</label>
-          <select id="vidSize"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+    <div class="guide">
+      <nav class="toc" aria-label="本页目录">
+        <a href="#play-image">生图</a>
+        <a href="#play-video">生视频</a>
+      </nav>
+
+      <div class="guide-body">
+        <section id="play-image" tabindex="-1" aria-labelledby="play-image-h">
+          <h2 id="play-image-h">生图</h2>
+          <p><code>POST /v1/images/tasks</code> <span>图片约 10–30 秒返回。</span></p>
+          <form class="composer" data-play="image">
+            <textarea id="imgPrompt" rows="2" aria-label="提示词">一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景</textarea>
+            <div class="composer-bar">
+              <label class="chip" title="比例"><i class="ratio-ic"></i><select id="imgSize" aria-label="比例"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></label>
+              <button type="submit" class="primary-lg" id="imgBtn">开始生成图片</button>
+            </div>
+          </form>
+          <div class="play-result" id="imgRes" aria-live="polite" hidden></div>
+        </section>
+
+        <section id="play-video" tabindex="-1" aria-labelledby="play-video-h">
+          <h2 id="play-video-h">生视频</h2>
+          <p><code>POST /v1/videos</code> <span>一般 60–120 秒完成，页面会自动更新进度。</span></p>
+          <form class="composer" data-play="video">
+            <textarea id="vidPrompt" rows="2" aria-label="提示词">一只橙色小猫在草地上慢慢走动，阳光明媚</textarea>
+            <div class="composer-bar">
+              <label class="chip" title="比例"><i class="ratio-ic"></i><select id="vidSize" aria-label="比例"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
+              <label class="chip chip-time" title="时长(秒)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <input type="number" id="vidDur" value="5" min="1" max="30" aria-label="时长(秒)">s</label>
+              <button type="submit" class="primary-lg" id="vidBtn">开始生成视频</button>
+            </div>
+          </form>
+          <div class="play-result" id="vidRes" aria-live="polite" hidden></div>
+        </section>
       </div>
-      <div style="margin-top:12px"><button class="primary-lg" id="vidBtn" onclick="runVideo()">开始生成视频</button></div>
-      <div class="result" id="vidRes"></div>
     </div>
   </section>

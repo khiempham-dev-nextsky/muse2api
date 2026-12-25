@@ -3,7 +3,6 @@ const $ = id => document.getElementById(id);
 const KEY_STORE = 'muse2api_key';
 let KEY = localStorage.getItem(KEY_STORE) || new URLSearchParams(location.search).get('key') || '';
 $('key').value = KEY;
-$('dBase').textContent = location.origin + '/v1';
 
 /* 登录状态：控制提示条和 Key 输入框高亮 */
 let authOK = null;
@@ -188,10 +187,6 @@ function ago(ts){
   if (s < 86400) return Math.floor(s/3600) + ' 小时前';
   return Math.floor(s/86400) + ' 天前';
 }
-function cp(el){
-  const t = el.parentElement.innerText.replace(/^(复制|Copy)\n?/, '');
-  navigator.clipboard.writeText(t).then(() => toast('已复制', 'ok'));
-}
 
 /* ================= 页签 ================= */
 function goTab(name){
@@ -206,6 +201,8 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     b.classList.add('active');
     b.scrollIntoView({block:'nearest', inline:'center'});   // 窄屏时菜单可横向滚动
     $('tab-' + b.dataset.t).classList.add('active');
+    scrollTo(0, 0);
+    tocSpy();
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
@@ -214,20 +211,57 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
   };
 });
 
+/* ================= 页内目录 ================= */
+let tocY = -1;                    // 点击目录后停留的位置；页面再滚动才重新判断
+function tocMark(link){
+  const toc = link.parentElement;
+  for (const a of toc.children) a === link ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  toc.scrollTo({left: link.offsetLeft - (toc.clientWidth - link.offsetWidth) / 2});   // 窄屏时目录横向排列
+}
+function tocSpy(){
+  const toc = document.querySelector('.tab.active .toc');
+  if (!toc || scrollY === tocY) return;
+  tocY = -1;
+  const links = [...toc.children], atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  tocMark(!scrollY ? links[0] : atEnd ? links.at(-1)
+    : links.findLast(a => $(a.hash.slice(1)).getBoundingClientRect().top <= 180) || links[0]);
+}
+/* 打开某一节，需要时先切换页面 */
+function goSection(id){
+  const section = $(id), tab = section.closest('.tab');
+  if (!tab.classList.contains('active')) goTab(tab.id.slice(4));
+  section.scrollIntoView();
+  section.focus({preventScroll: true});
+  tocY = scrollY;
+  tocMark(tab.querySelector(`.toc a[href="#${id}"]`));
+}
+addEventListener('scroll', tocSpy, {passive: true});
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (link){ e.preventDefault(); goSection(link.hash.slice(1)); }
+});
+
 /* ================= 接入信息 / API Key ================= */
 let realKey = '';
 let keyShown = false;
+
+/* 设置页的 BASE URL，以及文档示例里的服务地址 */
+function showBase(url){
+  $('inBase').value = url;
+  document.querySelectorAll('[data-base]').forEach(el => { el.textContent = url.replace(/\/v1$/, ''); });
+}
+showBase(location.origin + '/v1');
 
 async function loadApikey(){
   try{
     const d = await api('/admin/apikey');
     realKey = d.api_key || '';
-    $('inBase').value = d.base_url || (location.origin + '/v1');
+    showBase(d.base_url || (location.origin + '/v1'));
     renderKey();
     fillExtFields(d.base_url);
     $('cmdText').textContent = buildCmd(d.base_url);
   }catch(e){
-    $('inBase').value = location.origin + '/v1';
+    showBase(location.origin + '/v1');
     fillExtFields(location.origin);
     $('cmdText').textContent = '（先填入 API Key，这里会生成完整命令）';
   }
@@ -264,6 +298,7 @@ async function copyText(v){
 }
 async function copyEl(id){ await copyText($(id).value); }
 async function copyKey(){ await copyText(realKey); }
+async function cp(btn){ await copyText(btn.closest('.code').querySelector('pre').textContent); }
 async function copyCmd(){ await copyText($('cmdText').textContent); }
 async function copyExKey(){ await copyText($('exKey').value); }
 

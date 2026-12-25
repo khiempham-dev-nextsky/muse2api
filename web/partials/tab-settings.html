@@ -1,74 +1,64 @@
   <!-- ==================== 系统设置 ==================== -->
   <section class="tab" id="tab-settings">
     <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </div>
       <div>
         <h1>系统设置</h1>
         <p class="page-sub">管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。</p>
       </div>
     </div>
 
-    <div class="settings-grid">
-      <div class="card card-accent">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          接入信息 <span class="tag">下游项目填这两个值</span>
-        </h3>
-        <div class="hint">把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。</div>
-        <div class="field-stack">
-          <div>
-            <label>BASE URL（接口地址）</label>
-            <div class="copyline">
-              <input type="text" id="inBase" readonly>
-              <button class="ghost mini" onclick="copyEl('inBase')">复制</button>
-            </div>
-          </div>
-          <div>
-            <label>API Key（访问密钥）</label>
-            <div class="copyline">
-              <input type="text" id="inKey" readonly>
-              <button class="ghost mini" onclick="toggleKey()" id="keyEye">显示</button>
-              <button class="ghost mini" onclick="copyKey()">复制</button>
-              <button class="danger mini" onclick="rotateKey()">重新生成</button>
-            </div>
-          </div>
-        </div>
-        <div class="hint" style="margin:14px 0 0" data-i18n="model-names-hint">
-          模型名：<code>muse-spark</code>（对话/代码）、<code>muse-image</code>（生图）、<code>muse-video</code>（生视频）。
-          完整调用示例见「接入文档」页签。
-        </div>
-      </div>
+    <div class="guide">
+      <nav class="toc" aria-label="本页目录">
+        <a href="#set-connect">接入信息</a>
+        <a href="#set-queue">排队与生成时限</a>
+        <a href="#set-planner">画布规划模型</a>
+      </nav>
 
-      <div class="card" id="generationQueuePanel">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-          排队与生成时限
-        </h3>
-        <div class="hint">排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。</div>
-        <form id="generationQueueForm" onsubmit="event.preventDefault();saveGenerationQueue()">
+      <div class="guide-body">
+        <section id="set-connect" tabindex="-1" aria-labelledby="set-connect-h">
+          <h2 id="set-connect-h">接入信息</h2>
+          <p>把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。</p>
           <div class="field-stack">
+            <div>
+              <label for="inBase">BASE URL（接口地址）</label>
+              <div class="copyline">
+                <input type="text" id="inBase" readonly>
+                <button type="button" class="ghost" onclick="copyEl('inBase')">复制</button>
+              </div>
+            </div>
+            <div>
+              <label for="inKey">API Key（访问密钥）</label>
+              <div class="copyline">
+                <input type="text" id="inKey" readonly>
+                <button type="button" class="ghost" onclick="toggleKey()" id="keyEye">显示</button>
+                <button type="button" class="ghost" onclick="copyKey()">复制</button>
+              </div>
+            </div>
+            <div class="set-line">
+              <p>怀疑 Key 泄露时可以换一个。旧 Key 会立即失效，已接入的项目都要更新。</p>
+              <button type="button" class="danger" onclick="rotateKey()">重新生成</button>
+            </div>
+          </div>
+          <p data-i18n="model-names-hint">模型名：<code>muse-spark</code>（对话/代码）、<code>muse-image</code>（生图）、<code>muse-video</code>（生视频）。完整调用示例见<a href="#docs-start">接入文档</a>。</p>
+        </section>
+
+        <section id="set-queue" tabindex="-1" aria-labelledby="set-queue-h">
+          <h2 id="set-queue-h">排队与生成时限</h2>
+          <p>排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。</p>
+          <form class="field-stack" id="generationQueueForm" onsubmit="event.preventDefault();saveGenerationQueue()">
             <div>
               <label for="generationQueueTimeout">独立排队时限（秒，0 为不限）</label>
-              <input id="generationQueueTimeout" type="number" min="0" max="86400" required value="3600">
+              <input class="set-short" id="generationQueueTimeout" type="number" min="0" max="86400" required value="3600" aria-describedby="generationQueueSummary">
+              <p class="hint" id="generationQueueSummary"></p>
             </div>
-            <div class="hint" id="generationQueueSummary" style="margin:0"></div>
-            <div>
-              <button id="generationQueueSave" type="submit">保存排队设置</button>
-            </div>
-          </div>
-        </form>
-      </div>
+            <div class="set-acts"><button id="generationQueueSave" type="submit">保存排队设置</button></div>
+          </form>
+        </section>
 
-      <div class="card">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg>
-          画布规划模型
-        </h3>
-        <div class="hint">在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。</div>
-        <form id="plannerForm">
-          <div class="field-stack">
+        <section id="set-planner" tabindex="-1" aria-labelledby="set-planner-h">
+          <h2 id="set-planner-h">画布规划模型</h2>
+          <p>在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。</p>
+          <form class="field-stack" id="plannerForm">
             <div>
               <label for="plannerProvider">使用哪个模型</label>
               <select id="plannerProvider">
@@ -86,22 +76,22 @@
                 <label for="plannerKey">API Key（访问密钥）</label>
                 <div class="copyline">
                   <input id="plannerKey" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="plannerKeyHelp">
-                  <button type="button" class="danger mini" id="plannerClear" hidden>删除 Key</button>
+                  <button type="button" class="danger" id="plannerClear" hidden>删除 Key</button>
                 </div>
+                <p class="hint" id="plannerKeyHelp">Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。</p>
               </div>
               <div>
                 <label for="plannerModel">模型名称</label>
                 <input id="plannerModel" type="text" autocomplete="off" spellcheck="false" required>
               </div>
-              <div class="hint" id="plannerKeyHelp" style="margin:0">Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。</div>
             </div>
-            <div class="planner-actions">
+            <div class="set-acts">
               <button type="submit">保存规划模型</button>
               <button type="button" class="ghost" id="plannerTest" hidden>测试连接</button>
+              <span class="hint" id="plannerResult" role="status"></span>
             </div>
-            <div class="hint" id="plannerResult" role="status" style="margin:0"></div>
-          </div>
-        </form>
+          </form>
+        </section>
       </div>
     </div>
   </section>

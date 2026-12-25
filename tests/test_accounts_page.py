@@ -285,4 +285,8 @@ finally:
         pass
     chrome.wait(10)
     server.should_exit = True
-    shutil.rmtree(HOME, ignore_errors=True)
+    for _ in range(25):                     # the browser's helpers can still be writing
+        shutil.rmtree(HOME, ignore_errors=True)
+        if not os.path.exists(HOME):
+            break
+        time.sleep(.2)

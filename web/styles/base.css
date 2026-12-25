@@ -16,7 +16,7 @@
   *::-webkit-scrollbar-thumb:hover{background:#5a483e;background-clip:content-box}
   body{
     margin:0;
-    background:radial-gradient(1100px 560px at 58% -14%,rgba(110,42,16,.42) 0%,transparent 70%) no-repeat,var(--bg);
+    background:radial-gradient(1100px 560px at 58% -126px,rgba(110,42,16,.42) 0%,transparent 70%) no-repeat,var(--bg);
     color:var(--text);
     font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;

@@ -826,7 +826,7 @@ $('cvStage').addEventListener('input', e => {
 $('cvPanel').addEventListener('input', e => {
   const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
   if (!field || !node) return;
-  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return plannerGo(); }
+  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return goSection('set-planner'); }
   if (field === 'ratio') stShowRatio(e.target);
   cvMark(field + ':' + node.id);
   node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;

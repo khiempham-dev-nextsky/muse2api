@@ -23,7 +23,7 @@
   *::-webkit-scrollbar-thumb:hover{background:#5a483e;background-clip:content-box}
   body{
     margin:0;
-    background:radial-gradient(1100px 560px at 58% -14%,rgba(110,42,16,.42) 0%,transparent 70%) no-repeat,var(--bg);
+    background:radial-gradient(1100px 560px at 58% -126px,rgba(110,42,16,.42) 0%,transparent 70%) no-repeat,var(--bg);
     color:var(--text);
     font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
@@ -111,40 +111,17 @@
 
   /* ---------- 页头与页面栅格 ---------- */
   .page-head{display:flex;align-items:center;gap:14px;margin:0 0 20px}
-  .page-head-ic{
-    flex:0 0 42px;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-    color:var(--text);background:rgba(255,240,228,.06);border:1px solid var(--line)
-  }
-  .page-head-ic svg{width:19px;height:19px}
   .page-head h1{margin:0;font-size:clamp(26px,2.2vw,32px);font-weight:300;letter-spacing:-.02em;line-height:1.2}
   .page-acts{display:flex;gap:8px;margin-left:auto}
   .page-acts button{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}
   .page-sub{margin:3px 0 0;font-size:13px;color:var(--muted)}
-  .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-  .settings-grid .card{margin-bottom:0;height:100%}
   .field-stack{display:flex;flex-direction:column;gap:14px}
 
-  /* ---------- 卡片 ---------- */
-  .card{
-    background:var(--panel);
-    border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;
-    box-shadow:none;
-    transition:border-color .18s
-  }
-  .card-accent{border-color:var(--line2)}
-  .card h3{margin:0 0 4px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:.1px}
-  .card h3 .h-ic{width:17px;height:17px;color:var(--muted);flex:0 0 17px}
-  .card h3 .tag{
-    font-size:11px;font-weight:500;color:var(--muted);background:var(--bg2);
-    border:1px solid var(--line2);border-radius:6px;padding:1px 8px;font-variant-numeric:tabular-nums
-  }
   .hint{color:var(--muted);font-size:12.5px;margin:2px 0 12px;line-height:1.65}
   .hint code{
     background:rgba(11,7,6,.7);border:1px solid var(--line);border-radius:5px;
     padding:1px 6px;font-size:12px;color:var(--info)
   }
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-  .row>div{flex:1;min-width:170px}
   .copyline{display:flex;gap:7px;align-items:center}
   .copyline input{flex:1;font-family:ui-monospace,monospace;font-size:12.5px}
 
@@ -181,7 +158,6 @@
   .proxy-auth summary:hover{color:var(--accent)}
   .proxy-auth[open] summary{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
   .planner-bad:not(:empty){color:var(--bad);margin-top:12px;font-size:13px;overflow-wrap:anywhere}
-  .planner-actions{display:flex;gap:8px;flex-wrap:wrap}
   #proxyError{color:var(--bad);margin-top:12px;font-size:13px}
   button{
     background:var(--fill);color:var(--on-fill);border:0;border-radius:12px;
@@ -196,30 +172,8 @@
   button.danger{background:rgba(248,113,113,.04);border:1px solid rgba(248,113,113,.38);color:var(--bad);box-shadow:none}
   button.danger:hover{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.65)}
   button.mini{padding:5px 11px;font-size:12px;border-radius:10px}
-  button.primary-lg{padding:11px 24px;font-size:13.5px}
 
-  /* ---------- 表格 ---------- */
-  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:rgba(11,7,6,.35)}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{
-    background:rgba(22,16,14,.94);color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.2px;
-    text-align:left;padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line2)
-  }
-  td{padding:10px 12px;border-bottom:1px solid rgba(59,46,39,.62);vertical-align:middle}
-  tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
-  tbody tr:last-child td{border-bottom:0}
-  tbody tr{transition:background .12s}
-  tbody tr:hover{background:rgba(220,181,150,.065)}
   .mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .badge{
-    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:999px;
-    border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums
-  }
-  .badge.ok{color:var(--ok);border-color:rgba(126,200,150,.35);background:rgba(126,200,150,.1)}
-  .badge.bad{color:var(--bad);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
-  .badge.warn{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.1)}
-  .badge.mute{color:var(--muted);border-color:var(--line);background:var(--bg2)}
-  .badge.info{color:var(--info);border-color:rgba(220,181,150,.35);background:rgba(220,181,150,.1)}
 
   /* ---------- 筛选与分页 ---------- */
   /* 分类按钮：数量和筛选合在一起 */
@@ -241,10 +195,6 @@
   .pg-btn[aria-current]{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
   .pg-dots{color:var(--muted);padding:0 4px;font-size:12px}
   .pager-size{min-width:96px;padding:5px 12px;font-size:12px;border-radius:999px}
-  a.badge{transition:background .15s,border-color .15s,color .15s;cursor:pointer}
-  a.badge.info:hover{background:rgba(220,181,150,.22);border-color:rgba(220,181,150,.65);color:var(--info)}
-  a.badge.mute:hover{background:rgba(255,255,255,.07);border-color:var(--line2);color:var(--text)}
-  a.badge.bad:hover{background:rgba(248,113,113,.22);border-color:rgba(248,113,113,.65);color:#fca5a5}
   .switch{position:relative;display:inline-block;width:36px;height:20px;margin:0;cursor:pointer;vertical-align:middle}
   .switch input{opacity:0;width:0;height:0;position:absolute}
   .switch .slider{
@@ -313,12 +263,6 @@
   .tile-ic-btn svg{width:14px;height:14px}
   .tile-ic-btn:hover{background:rgba(255,255,255,.08);border-color:var(--line2);color:var(--text)}
 
-  /* ---------- 结果预览 ---------- */
-  .result{margin-top:14px;padding:14px;background:var(--bg2);border:1px dashed var(--line2);border-radius:var(--radius);display:none}
-  .result.show{display:block}
-  .result img,.result video{max-width:100%;max-height:420px;border-radius:9px;display:block;margin-top:10px;background:#080504}
-  pre.out{background:#080504;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto;max-height:280px;font-size:12px;color:#a9d9b8;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
-
   /* ---------- 提示条 ---------- */
   #toasts{
     position:fixed;inset:auto 20px 20px auto;z-index:99;display:flex;flex-direction:column;gap:9px;align-items:flex-end;
@@ -333,17 +277,6 @@
   .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
   @keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 
-  /* ---------- 文档 ---------- */
-  .doc h4{margin:20px 0 8px;font-size:13.5px;color:var(--text)}
-  .doc h4:first-child{margin-top:0}
-  pre.code{background:#080504;border:1px solid var(--line);border-radius:9px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.65;color:#eadfd6;position:relative}
-  pre.code .cp{
-    position:absolute;top:8px;right:8px;font-size:11px;padding:3px 9px;
-    background:var(--panel);border:1px solid var(--line2);color:var(--muted);border-radius:6px;
-    cursor:pointer;transition:.15s
-  }
-  pre.code .cp:hover{color:var(--text);border-color:var(--accent);background:#2a201c}
-  .k{color:var(--purple)}.s{color:#a9d9b8}.c{color:#8d7c71}
   .spin{display:inline-block;width:13px;height:13px;border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
   .live{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
@@ -992,19 +925,108 @@
     .acc-life dd:last-child{grid-column:1/-1}
   }
 
+  /* ---------- 接口测试、接入文档、系统设置：左侧目录 + 分节 ---------- */
+  .guide{display:grid;grid-template-columns:184px minmax(0,860px);gap:0 clamp(28px,4vw,64px)}
+  .guide [hidden]{display:none!important}
+  .toc{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;max-height:calc(100dvh - 48px);overflow:auto;scrollbar-width:none}
+  .toc a{
+    padding:7px 14px;border-left:2px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.45;
+    transition:color .15s,border-color .15s
+  }
+  .toc a:hover{color:var(--text)}
+  .toc a:focus-visible{outline-offset:-2px;border-radius:4px}
+  .toc [aria-current]{color:var(--text);border-color:var(--fill)}
+
+  .guide-body>section{padding-bottom:44px;scroll-margin-top:24px;outline:none}
+  .guide-body>section+section{padding-top:40px;border-top:1px solid var(--line);scroll-margin-top:-8px}
+  .guide-body h2{margin:0 0 8px;font-size:21px;font-weight:400;letter-spacing:-.01em;line-height:1.3}
+  .guide-body h2:not(:has(+p)){margin-bottom:14px}
+  .guide-body>section>p{max-width:72ch;margin:0 0 16px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .guide-body>section>:is(p,.code,.callout-warn):last-child{margin-bottom:0}
+  .guide-body a{color:var(--text);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+  .guide-body a:hover{text-decoration-color:currentColor}
+  .guide-body :is(p,.callout-warn) code{padding:1px 6px;border-radius:6px;background:rgba(255,240,228,.07);color:var(--text);font-size:12.5px;overflow-wrap:anywhere}
+
+  /* 名称和内容成对的列表 */
+  .ref-list{margin:0 0 16px;border-top:1px solid var(--line)}
+  .ref-list>div{display:grid;grid-template-columns:148px minmax(0,1fr);gap:4px 20px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ref-list.is-wide>div{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .ref-list dt{color:var(--text);font-size:13.5px}
+  .ref-list dd{margin:0;color:var(--muted);font-size:13px;min-width:0}
+  .ref-list code{font-size:12.5px;color:var(--text);overflow-wrap:anywhere}
+  .ref-list dd code{color:#d8cdc4}
+  .ref-list.has-copy dd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .ref-list.is-stack>div{align-items:baseline}
+  .ref-list.is-stack dd>*{display:block}
+  .ref-list.is-stack dd code{margin-top:3px}
+
+  .code{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;background:#080504;overflow:hidden}
+  .code header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .code pre+header{border-top:1px solid var(--line);padding-block:8px}
+  .code pre{margin:0;padding:14px 16px;overflow:auto;font-size:12.5px;line-height:1.7;color:#eadfd6}
+  .code .k{color:var(--purple)}
+  .code .s{color:#a9d9b8}
+
+  /* 系统设置 */
+  #tab-settings .field-stack{max-width:600px}
+  #tab-settings .guide-body>section>.field-stack+p{margin-top:20px}
+  #tab-settings .hint{margin:7px 0 0}
+  .set-short{max-width:180px}
+  .set-line{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:14px;border-top:1px solid var(--line)}
+  .set-line p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+  .set-line button{flex:none}
+  .set-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #tab-settings .set-acts .hint{margin:0 0 0 6px}
+  .set-acts .planner-bad:not(:empty){flex:1 0 100%;margin:4px 0 0;color:var(--bad);font-size:13px;overflow-wrap:anywhere}
+
+  /* 接口测试 */
+  #tab-play .composer textarea{min-height:76px;font-size:16px}
+  .play-result{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:20px;background:rgba(23,17,16,.72)}
+  .play-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .play-state b{font-weight:500;color:var(--text)}
+  .play-state button{margin-left:auto}
+  .play-state.is-processing b{color:var(--live)}
+  .play-state:is(.is-queued)~.job-bar::after{animation:none;width:0}
+  .play-result .job-bar{margin-top:12px}
+  .play-err{margin:8px 0 0;color:#f3a496;font-size:13px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+  .play-result>:is(img,video){display:block;max-width:100%;max-height:min(60dvh,560px);margin:14px 0;border-radius:14px;background:#080504}
+  .play-result summary{width:max-content;color:var(--muted);font-size:13px;cursor:pointer}
+  .play-result summary:hover{color:var(--text)}
+  .play-result pre{max-height:300px;margin:10px 0 0;padding:14px 16px;overflow:auto;border-radius:12px;background:#080504;color:#eadfd6;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  /* 宽屏时 JSON 放在图片或视频右侧 */
+  @media (min-width:1101px){
+    .play-result:has(>details){display:grid;grid-template-columns:fit-content(56%) minmax(0,1fr);gap:14px 20px;align-items:start}
+    .play-result:has(>details)>.play-state{grid-column:1/-1}
+    .play-result>:is(img,video){margin:0}
+    .play-result pre{max-height:min(calc(60dvh - 34px),526px)}
+  }
+
+  @media (max-width:960px){
+    .guide{display:block}
+    .toc{
+      top:var(--header-h);z-index:10;flex-direction:row;gap:4px;margin:0 -16px 20px;padding:8px 16px;
+      background:rgba(11,7,6,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+    }
+    .toc a{flex:none;padding:6px 12px;border:0;border-radius:999px}
+    .toc [aria-current]{background:rgba(255,240,228,.1)}
+    .guide-body>section{padding-bottom:32px;scroll-margin-top:calc(var(--header-h) + 64px)}
+    .guide-body>section+section{padding-top:28px;scroll-margin-top:calc(var(--header-h) + 36px)}
+  }
+  @media (max-width:768px){
+    .toc{margin-inline:-12px;padding-inline:12px}
+  }
+  @media (max-width:600px){
+    .ref-list>div,.ref-list.is-wide>div{grid-template-columns:minmax(0,1fr)}
+    .set-line{align-items:flex-start;flex-direction:column}
+  }
+
   /* ---------- 移动端 / 窄屏适配 ---------- */
   @media (max-width:1480px){
     aside.sidebar{flex-basis:196px;width:196px}
-    th,td{padding:9px 7px}
-    .badge{padding:2px 7px;font-size:11px}
   }
   @media (max-width:1360px){
     aside.sidebar{flex-basis:178px;width:178px;padding-inline:8px}
-    th,td{padding:8px 6px;font-size:12.5px}
-    th{font-size:11.5px}
-  }
-  @media (max-width:1024px){
-    .settings-grid{grid-template-columns:1fr}
   }
   @media (max-width:960px){
     :root{--header-h:60px}
@@ -1037,12 +1059,10 @@
     .page-head:has(.page-acts) .page-sub{order:1;flex:1 0 100%;margin:0}
     .page-acts button{padding:8px 13px}
     .filter-chips{margin-inline:-12px;padding-inline:12px}
-    .card{padding:12px}
     .banner{padding:12px}
     .banner>div{min-width:0!important}
     .copyline{flex-wrap:wrap}
     .copyline input{min-width:0}
-    .row>div{min-width:min(170px,100%)}
     #toasts{left:12px;right:12px;bottom:12px;align-items:stretch}
     .toast{max-width:none}
   }
@@ -1412,184 +1432,201 @@
 
   <!-- ==================== 接口测试 ==================== -->
   <section class="tab" id="tab-play">
-    <div class="card">
-      <h3>在线生图测试 <span class="tag">POST /v1/images/generations</span></h3>
-      <div class="hint">真实调用 muse.ai 生成，图片约 10–30 秒返回。</div>
-      <div class="row">
-        <div style="flex:3"><label>提示词</label>
-          <input type="text" id="imgPrompt" value="一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景"></div>
-        <div style="max-width:140px"><label>比例</label>
-          <select id="imgSize"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></div>
+    <div class="page-head">
+      <div>
+        <h1>接口测试</h1>
+        <p class="page-sub">发送一个真实请求，查看图片、视频和接口返回的 JSON。会消耗账号额度。</p>
       </div>
-      <div style="margin-top:12px"><button class="primary-lg" id="imgBtn" onclick="runImage()">开始生成图片</button></div>
-      <div class="result" id="imgRes"></div>
     </div>
 
-    <div class="card">
-      <h3>在线生视频测试 <span class="tag">POST /v1/videos</span></h3>
-      <div class="hint">异步任务，一般 60–120 秒完成，页面会自动轮询进度。</div>
-      <div class="row">
-        <div style="flex:3"><label>提示词</label>
-          <input type="text" id="vidPrompt" value="一只橙色小猫在草地上慢慢走动，阳光明媚"></div>
-        <div style="max-width:110px"><label>时长(秒)</label>
-          <input type="number" id="vidDur" value="5" min="1" max="30"></div>
-        <div style="max-width:140px"><label>比例</label>
-          <select id="vidSize"><option>16:9</option><option>9:16</option><option>1:1</option></select></div>
+    <div class="guide">
+      <nav class="toc" aria-label="本页目录">
+        <a href="#play-image">生图</a>
+        <a href="#play-video">生视频</a>
+      </nav>
+
+      <div class="guide-body">
+        <section id="play-image" tabindex="-1" aria-labelledby="play-image-h">
+          <h2 id="play-image-h">生图</h2>
+          <p><code>POST /v1/images/tasks</code> <span>图片约 10–30 秒返回。</span></p>
+          <form class="composer" data-play="image">
+            <textarea id="imgPrompt" rows="2" aria-label="提示词">一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景</textarea>
+            <div class="composer-bar">
+              <label class="chip" title="比例"><i class="ratio-ic"></i><select id="imgSize" aria-label="比例"><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option></select></label>
+              <button type="submit" class="primary-lg" id="imgBtn">开始生成图片</button>
+            </div>
+          </form>
+          <div class="play-result" id="imgRes" aria-live="polite" hidden></div>
+        </section>
+
+        <section id="play-video" tabindex="-1" aria-labelledby="play-video-h">
+          <h2 id="play-video-h">生视频</h2>
+          <p><code>POST /v1/videos</code> <span>一般 60–120 秒完成，页面会自动更新进度。</span></p>
+          <form class="composer" data-play="video">
+            <textarea id="vidPrompt" rows="2" aria-label="提示词">一只橙色小猫在草地上慢慢走动，阳光明媚</textarea>
+            <div class="composer-bar">
+              <label class="chip" title="比例"><i class="ratio-ic"></i><select id="vidSize" aria-label="比例"><option>16:9</option><option>9:16</option><option>1:1</option></select></label>
+              <label class="chip chip-time" title="时长(秒)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <input type="number" id="vidDur" value="5" min="1" max="30" aria-label="时长(秒)">s</label>
+              <button type="submit" class="primary-lg" id="vidBtn">开始生成视频</button>
+            </div>
+          </form>
+          <div class="play-result" id="vidRes" aria-live="polite" hidden></div>
+        </section>
       </div>
-      <div style="margin-top:12px"><button class="primary-lg" id="vidBtn" onclick="runVideo()">开始生成视频</button></div>
-      <div class="result" id="vidRes"></div>
     </div>
   </section>
 
   <!-- ==================== 接入文档 ==================== -->
   <section class="tab" id="tab-docs">
-    <div class="card doc">
-      <h3>接入说明</h3>
-      <div class="hint" data-i18n="docs-intro">
-        接口与 OpenAI 风格对齐，下游项目只需改 <code>base_url</code> 和 <code>api_key</code>。
-        <br>BASE URL：<code id="dBase">—</code>
+    <div class="page-head">
+      <div>
+        <h1>接入文档</h1>
+        <p class="page-sub">在你的项目或其他客户端里使用 Muse 对话、生图和生视频。</p>
       </div>
+    </div>
 
-      <h4>1. 可用模型</h4>
-      <div class="tblwrap"><table>
-        <thead><tr><th>模型 ID</th><th>用途</th><th>接口</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">muse-spark</td><td>文本 / 代码对话（支持流式）</td><td class="mono">POST /v1/chat/completions<br>POST /v1/responses</td></tr>
-          <tr><td class="mono">muse-image</td><td>文生图 / 图像编辑</td><td class="mono">POST /v1/images/generations</td></tr>
-          <tr><td class="mono">muse-video</td><td>文生视频 / 图生视频</td><td class="mono">POST /v1/videos → GET /v1/videos/{id}</td></tr>
-        </tbody>
-      </table></div>
-      <div class="hint" style="margin-top:6px" data-i18n="models-hint">
-        这三个就是 Muse 系列的真实能力：<b>Muse Spark</b>（语言 / 代码）、<b>Muse Image</b>（生图）、
-        <b>Muse Video</b>（生视频）。muse.ai 网页是自动路由的 agent、界面没有模型选择器，
-        所以 <code>model</code> 字段只用于兼容下游 —— 传 <code>gpt-4o</code>、
-        <code>claude-sonnet-4</code>、<code>dall-e-3</code> 等常见名字会自动映射到对应能力。
-      </div>
+    <div class="guide">
+      <nav class="toc" aria-label="本页目录">
+        <a href="#docs-start">开始接入</a>
+        <a href="#docs-models">可用模型</a>
+        <a href="#docs-chat">对话 / 写代码</a>
+        <a href="#docs-image">生图</a>
+        <a href="#docs-video">生视频</a>
+        <a href="#docs-python">Python</a>
+        <a href="#docs-clients">接入其他客户端</a>
+        <a href="#docs-admin">管理接口</a>
+      </nav>
 
-      <h4>2. 对话 / 写代码</h4>
-      <pre class="code"><span class="cp" onclick="cp(this)">复制</span><span class="c"># 非流式</span>
-curl -X POST <span class="s">"BASE/v1/chat/completions"</span> \
+      <div class="guide-body">
+        <section id="docs-start" tabindex="-1" aria-labelledby="docs-start-h">
+          <h2 id="docs-start-h">开始接入</h2>
+          <p>接口与 OpenAI 风格对齐。凡是支持「自定义 OpenAI 兼容端点」的项目或客户端，填这三个值就能用：</p>
+          <dl class="ref-list has-copy">
+            <div><dt>Base URL</dt><dd><code id="docsBase"><span data-base>http://127.0.0.1:18610</span>/v1</code><button type="button" class="ghost mini" onclick="copyText($('docsBase').textContent)">复制</button></dd></div>
+            <div><dt>API Key</dt><dd><span data-i18n="key-where-hint">在<a href="#set-connect">系统设置</a>里查看或更换</span><button type="button" class="ghost mini" onclick="copyKey()">复制</button></dd></div>
+            <div><dt>模型名</dt><dd><code>muse-spark</code><button type="button" class="ghost mini" onclick="copyText('muse-spark')">复制</button></dd></div>
+          </dl>
+          <p data-i18n="auth-hint">除 <code>/healthz</code>、<code>/readyz</code>、<code>/v1/media/*</code> 外，其余接口都要带上 <code>Authorization: Bearer &lt;API Key&gt;</code>。下面示例里的 <code>$MUSE2API_KEY</code> 就是你的 API Key。</p>
+        </section>
+
+        <section id="docs-models" tabindex="-1" aria-labelledby="docs-models-h">
+          <h2 id="docs-models-h">可用模型</h2>
+          <dl class="ref-list is-stack">
+            <div><dt><code>muse-spark</code></dt><dd><span>文本 / 代码对话（支持流式）</span><code>POST /v1/chat/completions</code><code>POST /v1/responses</code></dd></div>
+            <div><dt><code>muse-image</code></dt><dd><span>文生图 / 图像编辑</span><code>POST /v1/images/generations</code></dd></div>
+            <div><dt><code>muse-video</code></dt><dd><span>文生视频 / 图生视频</span><code>POST /v1/videos</code><code>GET /v1/videos/{id}</code></dd></div>
+          </dl>
+          <p data-i18n="models-hint">muse.ai 会自动选择能力，<code>model</code> 字段只用于兼容。<code>gpt-4o</code>、<code>claude-sonnet-4</code>、<code>deepseek-chat</code>、<code>gemini-2.5-pro</code>、<code>dall-e-3</code> 等常见名字会映射到对应能力；没见过的名字会原样透传，不影响结果。</p>
+        </section>
+
+        <section id="docs-chat" tabindex="-1" aria-labelledby="docs-chat-h">
+          <h2 id="docs-chat-h">对话 / 写代码</h2>
+          <div class="code">
+            <header><span>请求</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code>curl -X POST <span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/chat/completions"</span> \
   -H <span class="s">"Authorization: Bearer $MUSE2API_KEY"</span> \
   -H <span class="s">"Content-Type: application/json"</span> \
-  -d <span class="s">'{"model":"muse-spark","messages":[{"role":"user","content":"写一个 Python 快排"}]}'</span>
+  -d <span class="s">'{"model":"muse-spark","messages":[{"role":"user","content":"写一个 Python 快排"}]}'</span></code></pre>
+          </div>
+          <p data-i18n="stream-hint">需要流式输出时加上 <code>"stream":true</code>，返回标准 SSE：<code>data: {...}</code>，以 <code>data: [DONE]</code> 结束。</p>
+        </section>
 
-<span class="c"># 流式：加 "stream":true，返回标准 SSE（data: {...} / data: [DONE]）</span></pre>
-
-      <h4>3. 生图（curl）</h4>
-      <pre class="code"><span class="cp" onclick="cp(this)">复制</span>curl -X POST <span class="s">"BASE/v1/images/generations"</span> \
+        <section id="docs-image" tabindex="-1" aria-labelledby="docs-image-h">
+          <h2 id="docs-image-h">生图</h2>
+          <div class="code">
+            <header><span>请求</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code>curl -X POST <span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/images/generations"</span> \
   -H <span class="s">"Authorization: Bearer $MUSE2API_KEY"</span> \
   -H <span class="s">"Content-Type: application/json"</span> \
-  -d <span class="s">'{"prompt":"一只戴宇航头盔的柴犬","size":"1:1","response_format":"url"}'</span>
-
-<span class="c"># 返回</span>
-{<span class="k">"created"</span>:1790148495,<span class="k">"data"</span>:[{
+  -d <span class="s">'{"prompt":"一只戴宇航头盔的柴犬","size":"1:1","response_format":"url"}'</span></code></pre>
+            <header><span>返回</span></header>
+            <pre><code>{<span class="k">"created"</span>:1790148495,<span class="k">"data"</span>:[{
   <span class="k">"revised_prompt"</span>:<span class="s">"一只戴宇航头盔的柴犬"</span>,
-  <span class="k">"url"</span>:<span class="s">"http://your-server:18610/v1/media/xxxx.webp"</span>,
-  <span class="k">"kind"</span>:<span class="s">"image"</span>,<span class="k">"bytes"</span>:23860}]}
+  <span class="k">"url"</span>:<span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/media/xxxx.webp"</span>,
+  <span class="k">"size"</span>:<span class="s">"1:1"</span>,<span class="k">"kind"</span>:<span class="s">"image"</span>,<span class="k">"bytes"</span>:23860}]}</code></pre>
+          </div>
+          <p data-i18n="image-url-hint">配置了 <code>MUSE2API_PUBLIC_BASE</code> 时 <code>url</code> 是完整地址，否则以 <code>/v1/media/</code> 开头，前面要加上服务地址。打开图片不需要 API Key。想要 base64 就传 <code>"response_format":"b64_json"</code>。</p>
+        </section>
 
-<span class="c"># url 是完整绝对地址，可直接给下游渲染 / 下载；/v1/media/* 无需鉴权。</span>
-<span class="c"># 想要 base64 就传 "response_format":"b64_json"。</span></pre>
-
-      <h4>4. 生视频（curl，异步）</h4>
-      <pre class="code"><span class="cp" onclick="cp(this)">复制</span><span class="c"># ① 创建任务</span>
-curl -X POST <span class="s">"BASE/v1/videos"</span> \
+        <section id="docs-video" tabindex="-1" aria-labelledby="docs-video-h">
+          <h2 id="docs-video-h">生视频</h2>
+          <p>视频在后台生成，一般需要 60–120 秒：先创建任务，再用任务 ID 查询结果。</p>
+          <div class="code">
+            <header><span>1. 创建任务</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code>curl -X POST <span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/videos"</span> \
   -H <span class="s">"Authorization: Bearer $MUSE2API_KEY"</span> \
   -H <span class="s">"Content-Type: application/json"</span> \
-  -d <span class="s">'{"prompt":"一只小猫在草地上走动","duration":5,"size":"16:9"}'</span>
-<span class="c"># → {"id":"task_xxx","status":"queued"}</span>
+  -d <span class="s">'{"prompt":"一只小猫在草地上走动","duration":5,"size":"16:9"}'</span></code></pre>
+            <header><span>返回</span></header>
+            <pre><code>{<span class="k">"id"</span>:<span class="s">"task_xxx"</span>,<span class="k">"status"</span>:<span class="s">"queued"</span>}</code></pre>
+          </div>
+          <div class="code">
+            <header><span>2. 查询结果</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code>curl <span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/videos/task_xxx"</span> \
+  -H <span class="s">"Authorization: Bearer $MUSE2API_KEY"</span></code></pre>
+            <header><span>返回</span></header>
+            <pre><code>{<span class="k">"status"</span>:<span class="s">"completed"</span>,<span class="k">"url"</span>:<span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/media/xxx.mp4"</span>}</code></pre>
+          </div>
+          <p data-i18n="video-status-hint">每隔几秒查询一次，直到 <code>status</code> 变成 <code>completed</code> 或 <code>failed</code>。失败原因在 <code>error</code> 里。</p>
+        </section>
 
-<span class="c"># ② 轮询结果</span>
-curl <span class="s">"BASE/v1/videos/task_xxx"</span> -H <span class="s">"Authorization: Bearer $MUSE2API_KEY"</span>
-<span class="c"># → {"status":"succeeded","result":{"url":"/v1/media/xxx.mp4"}}</span></pre>
+        <section id="docs-python" tabindex="-1" aria-labelledby="docs-python-h">
+          <h2 id="docs-python-h">Python</h2>
+          <div class="code">
+            <header><span>生图（openai SDK）</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code><span class="k">from</span> openai <span class="k">import</span> OpenAI
 
-      <h4>5. Python（openai SDK 兼容）</h4>
-      <pre class="code"><span class="cp" onclick="cp(this)">复制</span><span class="k">from</span> openai <span class="k">import</span> OpenAI
-<span class="k">import</span> time
-
-client = OpenAI(base_url=<span class="s">"BASE/v1"</span>, api_key=<span class="s">"m2a_..."</span>)
-
-<span class="c"># 生图</span>
+client = OpenAI(base_url=<span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1"</span>, api_key=<span class="s">"m2a_..."</span>)
 r = client.images.generate(model=<span class="s">"muse-image"</span>, prompt=<span class="s">"一只戴宇航头盔的柴犬"</span>)
-<span class="k">print</span>(r.data[<span class="s">0</span>].url)
-
-<span class="c"># 生视频（走原生接口，因为是异步任务）</span>
+<span class="k">print</span>(r.data[0].url)</code></pre>
+          </div>
+          <div class="code">
+            <header><span>生视频（requests）</span><button type="button" class="ghost mini" onclick="cp(this)">复制</button></header>
+            <pre><code><span class="k">import</span> time
 <span class="k">import</span> requests
-t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s">"prompt"</span>:<span class="s">"小猫走动"</span>,<span class="s">"duration"</span>:<span class="s">5</span>},
-                  headers={<span class="s">"Authorization"</span>:<span class="s">"Bearer m2a_..."</span>}).json()
-<span class="k">while</span> <span class="k">True</span>:
-    s = requests.get(<span class="s">f"BASE/v1/videos/{t['id']}"</span>,
-                     headers={<span class="s">"Authorization"</span>:<span class="s">"Bearer m2a_..."</span>}).json()
-    <span class="k">if</span> s[<span class="s">"status"</span>] <span class="k">in</span> (<span class="s">"succeeded"</span>,<span class="s">"failed"</span>): <span class="k">break</span>
-    time.sleep(<span class="s">5</span>)
-<span class="k">print</span>(s)</pre>
 
-      <h4>6. 管理接口</h4>
-      <div class="tblwrap"><table>
-        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">GET</td><td class="mono">/admin/status</td><td>服务总览 + 账号池 + 最近任务</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/admin/accounts</td><td>账号列表</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/admin/accounts</td><td>添加账号（单条 / batch 批量文本）</td></tr>
-          <tr><td class="mono">PATCH</td><td class="mono">/admin/accounts/{id}</td><td>改标签 / 启用禁用</td></tr>
-          <tr><td class="mono">DELETE</td><td class="mono">/admin/accounts/{id}</td><td>删除账号</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/admin/accounts/{id}/test</td><td>真实校验会话有效性（顺带刷新额度）</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/admin/accounts/{id}/quota</td><td>实时读取该账号剩余额度</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/admin/accounts/{id}/cookies</td><td>更新该账号 cookie</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/admin/tasks</td><td>任务记录</td></tr>
-          <tr><td class="mono">GET</td><td class="mono">/admin/media</td><td>媒体库列表</td></tr>
-          <tr><td class="mono">POST</td><td class="mono">/admin/media/delete</td><td>批量删除媒体文件</td></tr>
-        </tbody>
-      </table></div>
+URL = <span class="s">"<span data-base>http://127.0.0.1:18610</span>/v1/videos"</span>
+AUTH = {<span class="s">"Authorization"</span>: <span class="s">"Bearer m2a_..."</span>}
 
-      <h4>7. 鉴权</h4>
-      <div class="hint" style="margin:0" data-i18n="auth-hint">
-        除 <code>/healthz</code>、<code>/readyz</code>、<code>/v1/media/*</code> 外，其余接口均需
-        <code>Authorization: Bearer &lt;API Key&gt;</code>。API Key 在服务器
-        <code>/opt/muse2api/.env</code> 的 <code>MUSE2API_KEY</code> 中配置。
-      </div>
+task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <span class="s">"小猫走动"</span>, <span class="s">"duration"</span>: 5}).json()
+<span class="k">while</span> task[<span class="s">"status"</span>] <span class="k">not in</span> (<span class="s">"completed"</span>, <span class="s">"failed"</span>):
+    time.sleep(5)
+    task = requests.get(<span class="s">f"{URL}/{task['id']}"</span>, headers=AUTH).json()
+<span class="k">print</span>(task.get(<span class="s">"url"</span>) <span class="k">or</span> task[<span class="s">"error"</span>])</code></pre>
+          </div>
+        </section>
 
-      <h4>8. 接入各类客户端 / 智能体</h4>
-      <div class="hint">
-        凡是支持「自定义 OpenAI 兼容端点」的客户端，都只填三个值就能用：
-      </div>
-      <div class="tblwrap" style="margin-top:8px"><table>
-        <thead><tr><th>配置项</th><th>填什么</th></tr></thead>
-        <tbody>
-          <tr><td>Base URL / API 地址</td><td class="mono">http://&lt;你的服务器IP或域名&gt;:18610/v1</td></tr>
-          <tr><td>API Key</td><td class="mono">m2a_...（本页顶部「接入信息」里那个）</td></tr>
-          <tr><td>模型名</td><td class="mono">muse-spark</td></tr>
-        </tbody>
-      </table></div>
+        <section id="docs-clients" tabindex="-1" aria-labelledby="docs-clients-h">
+          <h2 id="docs-clients-h">接入其他客户端</h2>
+          <dl class="ref-list is-wide">
+            <div><dt>对话 / 聊天类（桌面端、Web UI、浏览器插件）</dt><dd><code>POST /v1/chat/completions</code></dd></div>
+            <div><dt>流式输出（打字机效果）</dt><dd><code>&quot;stream&quot;:true</code></dd></div>
+            <div><dt>代码补全 / 内联补全插件</dt><dd><code>POST /v1/chat/completions</code></dd></div>
+            <div><dt>翻译 / 总结 / 解释类工具</dt><dd><code>POST /v1/chat/completions</code></dd></div>
+            <div><dt>画图类客户端</dt><dd><code>POST /v1/images/generations</code></dd></div>
+            <div><dt>视频生成客户端</dt><dd><code>POST /v1/videos</code></dd></div>
+          </dl>
+          <div class="callout-warn" data-i18n="tool-calls-hint"><b>自主 Agent 模式用不了。</b>自动读写文件、执行命令的 Agent 依赖 <code>tool_calls</code>，而 muse.ai 会拒绝输出工具调用，我们实测三种提示词协议都失败了。客户端带上 <code>tools</code> 字段也不会报错，会按普通对话回答。</div>
+        </section>
 
-      <div class="hint" style="margin-top:14px" data-i18n="model-alias-hint">
-        <b>模型名随便填也能用</b>：常见名字（<code>gpt-4o</code>、<code>gpt-5</code>、
-        <code>claude-sonnet-4</code>、<code>deepseek-chat</code>、<code>gemini-2.5-pro</code> 等）
-        会自动映射到对应能力；完全没见过的名字会原样透传，muse.ai 那边本来就是自动路由，
-        不影响结果。
-      </div>
-
-      <h4 style="margin-top:18px">按客户端类型看能不能用</h4>
-      <div class="tblwrap"><table>
-        <thead><tr><th>客户端类型</th><th>依赖能力</th><th>状态</th></tr></thead>
-        <tbody>
-          <tr><td>对话 / 聊天类（桌面端、Web UI、浏览器插件）</td><td class="mono">POST /v1/chat/completions</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>流式输出（打字机效果）</td><td class="mono">stream:true（标准 SSE）</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>代码补全 / 内联补全插件</td><td class="mono">POST /v1/chat/completions</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>翻译 / 总结 / 解释类工具</td><td class="mono">POST /v1/chat/completions</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>画图类客户端</td><td class="mono">POST /v1/images/generations</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>视频生成客户端</td><td class="mono">POST /v1/videos（异步轮询）</td><td><span class="badge ok">✅ 可用</span></td></tr>
-          <tr><td>需要「工具调用」的自主 Agent 模式</td><td class="mono">tool_calls / function calling</td><td><span class="badge warn">⚠️ 不可用</span></td></tr>
-        </tbody>
-      </table></div>
-
-      <div class="hint" style="margin-top:8px" data-i18n="tool-calls-hint">
-        <b>关于「工具调用」这条限制（重要，已实测）：</b><br>
-        muse.ai 的网页助手对「输出伪工具调用 JSON」有明确的对齐拒绝策略 —— 实测原话是
-        「我不会按这种 JSON 格式输出'伪工具调用'——我没有 get_weather 这个工具」。
-        用三种不同措辞、不同位置的提示词协议去适配，全部失败。<br>
-        所以：依赖 <code>tool_calls</code> 的<b>自主 Agent 模式</b>（自动读写文件、执行命令那一类）接不了；
-        但所有<b>问答式</b>用法 —— 对话、写代码、解释、翻译、总结、生图、生视频 —— <b>全部完全可用</b>。<br>
-        客户端若强行带上 <code>tools</code> 字段，接口不会报错，会忽略工具声明、按普通对话正常回答。
+        <section id="docs-admin" tabindex="-1" aria-labelledby="docs-admin-h">
+          <h2 id="docs-admin-h">管理接口</h2>
+          <dl class="ref-list is-wide">
+            <div><dt><code>GET /admin/status</code></dt><dd>服务总览 + 账号池 + 最近任务</dd></div>
+            <div><dt><code>GET /admin/accounts</code></dt><dd>账号列表</dd></div>
+            <div><dt><code>POST /admin/accounts</code></dt><dd>添加账号（单条 / batch 批量文本）</dd></div>
+            <div><dt><code>PATCH /admin/accounts/{id}</code></dt><dd>改标签 / 启用禁用</dd></div>
+            <div><dt><code>DELETE /admin/accounts/{id}</code></dt><dd>删除账号</dd></div>
+            <div><dt><code>POST /admin/accounts/{id}/test</code></dt><dd>真实校验会话有效性（顺带刷新额度）</dd></div>
+            <div><dt><code>POST /admin/accounts/{id}/quota</code></dt><dd>实时读取该账号剩余额度</dd></div>
+            <div><dt><code>POST /admin/accounts/{id}/cookies</code></dt><dd>更新该账号 cookie</dd></div>
+            <div><dt><code>GET /admin/tasks</code></dt><dd>任务记录</dd></div>
+            <div><dt><code>GET /admin/media</code></dt><dd>媒体库列表</dd></div>
+            <div><dt><code>POST /admin/media/delete</code></dt><dd>批量删除媒体文件</dd></div>
+          </dl>
+        </section>
       </div>
     </div>
   </section>
@@ -1597,74 +1634,64 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
   <!-- ==================== 系统设置 ==================== -->
   <section class="tab" id="tab-settings">
     <div class="page-head">
-      <div class="page-head-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </div>
       <div>
         <h1>系统设置</h1>
         <p class="page-sub">管理 API 接入地址、访问密钥、任务排队超时与画布规划模型。</p>
       </div>
     </div>
 
-    <div class="settings-grid">
-      <div class="card card-accent">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          接入信息 <span class="tag">下游项目填这两个值</span>
-        </h3>
-        <div class="hint">把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。</div>
-        <div class="field-stack">
-          <div>
-            <label>BASE URL（接口地址）</label>
-            <div class="copyline">
-              <input type="text" id="inBase" readonly>
-              <button class="ghost mini" onclick="copyEl('inBase')">复制</button>
-            </div>
-          </div>
-          <div>
-            <label>API Key（访问密钥）</label>
-            <div class="copyline">
-              <input type="text" id="inKey" readonly>
-              <button class="ghost mini" onclick="toggleKey()" id="keyEye">显示</button>
-              <button class="ghost mini" onclick="copyKey()">复制</button>
-              <button class="danger mini" onclick="rotateKey()">重新生成</button>
-            </div>
-          </div>
-        </div>
-        <div class="hint" style="margin:14px 0 0" data-i18n="model-names-hint">
-          模型名：<code>muse-spark</code>（对话/代码）、<code>muse-image</code>（生图）、<code>muse-video</code>（生视频）。
-          完整调用示例见「接入文档」页签。
-        </div>
-      </div>
+    <div class="guide">
+      <nav class="toc" aria-label="本页目录">
+        <a href="#set-connect">接入信息</a>
+        <a href="#set-queue">排队与生成时限</a>
+        <a href="#set-planner">画布规划模型</a>
+      </nav>
 
-      <div class="card" id="generationQueuePanel">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-          排队与生成时限
-        </h3>
-        <div class="hint">排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。</div>
-        <form id="generationQueueForm" onsubmit="event.preventDefault();saveGenerationQueue()">
+      <div class="guide-body">
+        <section id="set-connect" tabindex="-1" aria-labelledby="set-connect-h">
+          <h2 id="set-connect-h">接入信息</h2>
+          <p>把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。</p>
           <div class="field-stack">
+            <div>
+              <label for="inBase">BASE URL（接口地址）</label>
+              <div class="copyline">
+                <input type="text" id="inBase" readonly>
+                <button type="button" class="ghost" onclick="copyEl('inBase')">复制</button>
+              </div>
+            </div>
+            <div>
+              <label for="inKey">API Key（访问密钥）</label>
+              <div class="copyline">
+                <input type="text" id="inKey" readonly>
+                <button type="button" class="ghost" onclick="toggleKey()" id="keyEye">显示</button>
+                <button type="button" class="ghost" onclick="copyKey()">复制</button>
+              </div>
+            </div>
+            <div class="set-line">
+              <p>怀疑 Key 泄露时可以换一个。旧 Key 会立即失效，已接入的项目都要更新。</p>
+              <button type="button" class="danger" onclick="rotateKey()">重新生成</button>
+            </div>
+          </div>
+          <p data-i18n="model-names-hint">模型名：<code>muse-spark</code>（对话/代码）、<code>muse-image</code>（生图）、<code>muse-video</code>（生视频）。完整调用示例见<a href="#docs-start">接入文档</a>。</p>
+        </section>
+
+        <section id="set-queue" tabindex="-1" aria-labelledby="set-queue-h">
+          <h2 id="set-queue-h">排队与生成时限</h2>
+          <p>排队不占用生成时限。任务获得并发槽位和账号后开始计算生成时间；重试时等待账号也不计入。</p>
+          <form class="field-stack" id="generationQueueForm" onsubmit="event.preventDefault();saveGenerationQueue()">
             <div>
               <label for="generationQueueTimeout">独立排队时限（秒，0 为不限）</label>
-              <input id="generationQueueTimeout" type="number" min="0" max="86400" required value="3600">
+              <input class="set-short" id="generationQueueTimeout" type="number" min="0" max="86400" required value="3600" aria-describedby="generationQueueSummary">
+              <p class="hint" id="generationQueueSummary"></p>
             </div>
-            <div class="hint" id="generationQueueSummary" style="margin:0"></div>
-            <div>
-              <button id="generationQueueSave" type="submit">保存排队设置</button>
-            </div>
-          </div>
-        </form>
-      </div>
+            <div class="set-acts"><button id="generationQueueSave" type="submit">保存排队设置</button></div>
+          </form>
+        </section>
 
-      <div class="card">
-        <h3>
-          <svg class="h-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4"/></svg>
-          画布规划模型
-        </h3>
-        <div class="hint">在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。</div>
-        <form id="plannerForm">
-          <div class="field-stack">
+        <section id="set-planner" tabindex="-1" aria-labelledby="set-planner-h">
+          <h2 id="set-planner-h">画布规划模型</h2>
+          <p>在画布里描述想法时，由这个模型搭好节点并写提示词。图片和视频仍由 Muse 生成。填好的 Claude 和 ChatGPT 也能在文本节点里选用。</p>
+          <form class="field-stack" id="plannerForm">
             <div>
               <label for="plannerProvider">使用哪个模型</label>
               <select id="plannerProvider">
@@ -1682,22 +1709,22 @@ t = requests.post(<span class="s">"BASE/v1/videos"</span>, json={<span class="s"
                 <label for="plannerKey">API Key（访问密钥）</label>
                 <div class="copyline">
                   <input id="plannerKey" type="password" autocomplete="new-password" spellcheck="false" aria-describedby="plannerKeyHelp">
-                  <button type="button" class="danger mini" id="plannerClear" hidden>删除 Key</button>
+                  <button type="button" class="danger" id="plannerClear" hidden>删除 Key</button>
                 </div>
+                <p class="hint" id="plannerKeyHelp">Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。</p>
               </div>
               <div>
                 <label for="plannerModel">模型名称</label>
                 <input id="plannerModel" type="text" autocomplete="off" spellcheck="false" required>
               </div>
-              <div class="hint" id="plannerKeyHelp" style="margin:0">Key 只保存在服务器上，不会再显示。更换接口地址后需要重新填写。费用由你的服务商按用量收取，ChatGPT Plus 和 Claude Pro 不包含 API。</div>
             </div>
-            <div class="planner-actions">
+            <div class="set-acts">
               <button type="submit">保存规划模型</button>
               <button type="button" class="ghost" id="plannerTest" hidden>测试连接</button>
+              <span class="hint" id="plannerResult" role="status"></span>
             </div>
-            <div class="hint" id="plannerResult" role="status" style="margin:0"></div>
-          </div>
-        </form>
+          </form>
+        </section>
       </div>
     </div>
   </section>
@@ -1962,7 +1989,6 @@ const I18N_VI = {
   "该任务还没有可用的视频文件": "Tác vụ này chưa có file video",
   "没有可用账号": "Không có tài khoản nào dùng được",
   "服务重启中断了任务，请重新提交": "Dịch vụ khởi động lại nên tác vụ bị ngắt. Hãy gửi lại.",
-  "等待超过 15 分钟，请在任务记录查看结果，勿重复提交": "Đã chờ hơn 15 phút. Hãy xem kết quả ở tab Tác vụ, đừng gửi lại.",
   "状态查询暂时失败，请在任务记录查看，勿重复提交": "Tạm thời không xem được trạng thái. Hãy xem ở tab Tác vụ, đừng gửi lại.",
   "API key 无效": "API key không đúng",
   "API Key 无效": "API Key không đúng",
@@ -2072,7 +2098,6 @@ const I18N_VI = {
   "已手动解除视频冷却": "Đã gỡ tạm ngưng video",
   "账号额度不足": "Tài khoản không đủ hạn mức",
   "生成失败": "Tạo thất bại",
-  "✗ 创建任务失败": "✗ Không tạo được tác vụ",
   "图片生成失败": "Tạo ảnh thất bại",
   "未知错误": "Lỗi không xác định",
   "未知": "Không rõ",
@@ -2465,7 +2490,6 @@ const I18N_VI_UI = {
   "生成视频": "Tạo video",
   "生成文本": "Tạo văn bản",
   "生成中": "Đang tạo",
-  "生成中…": "Đang tạo…",
   "正在提交…": "Đang gửi…",
   "正在压缩视频并提交…": "Đang nén video và gửi…",
   "还没有作品，写一段提示词开始创作": "Chưa có gì ở đây. Viết prompt để tạo ảnh hoặc video đầu tiên.",
@@ -2657,23 +2681,15 @@ const I18N_VI_UI = {
   "勾选以批量操作": "Chọn để thao tác nhiều file",
 
   /* 接口测试 */
-  "在线生图测试": "Thử tạo ảnh",
-  "真实调用 muse.ai 生成，图片约 10–30 秒返回。": "Gọi muse.ai thật, ảnh có sau khoảng 10–30 giây.",
   "比例": "Tỷ lệ",
   "开始生成图片": "Tạo ảnh",
-  "在线生视频测试": "Thử tạo video",
-  "异步任务，一般 60–120 秒完成，页面会自动轮询进度。": "Chạy ở nền, thường xong sau 60–120 giây, trang tự cập nhật tiến độ.",
   "时长(秒)": "Thời lượng (giây)",
   "开始生成视频": "Tạo video",
   "一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景": "Chú chó Shiba đội mũ phi hành gia, phong cách cyberpunk, nền đèn neon",
   "一只橙色小猫在草地上慢慢走动，阳光明媚": "Chú mèo con màu cam đi chậm trên bãi cỏ, trời nắng đẹp",
-  "正在提交图片任务，生成期间会持续查询状态…": "Đang gửi tác vụ ảnh, trạng thái sẽ tự cập nhật…",
-  "正在创建视频任务…": "Đang tạo tác vụ video…",
-  "✓ 生成成功": "✓ Tạo thành công",
 
   /* 系统设置 */
   "接入信息": "Thông tin kết nối",
-  "下游项目填这两个值": "Dự án khác chỉ cần hai giá trị này",
   "把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。": "Điền hai mục dưới đây vào dự án của bạn là gọi được. BASE URL là phần đầu của địa chỉ API.",
   "BASE URL（接口地址）": "BASE URL (địa chỉ API)",
   "API Key（访问密钥）": "API Key (khóa truy cập)",
@@ -2686,37 +2702,38 @@ const I18N_VI_UI = {
   "保存排队设置": "Lưu thời gian chờ",
   "排队设置已保存": "Đã lưu thời gian chờ",
 
-  /* 接入文档 */
-  "接入说明": "Hướng dẫn kết nối",
-  "1. 可用模型": "1. Các model",
-  "模型 ID": "ID model",
-  "用途": "Dùng để",
-  "接口": "API",
+  /* 接口测试、接入文档 */
+  "在你的项目或其他客户端里使用 Muse 对话、生图和生视频。": "Dùng chat, tạo ảnh và tạo video của Muse trong dự án hoặc app khác.",
+  "本页目录": "Mục lục trang",
+  "开始接入": "Bắt đầu",
+  "可用模型": "Các model",
+  "对话 / 写代码": "Chat và viết code",
+  "生图": "Tạo ảnh",
+  "生视频": "Tạo video",
+  "接入其他客户端": "Dùng trong app khác",
+  "管理接口": "API quản lý",
+  "接口与 OpenAI 风格对齐。凡是支持「自定义 OpenAI 兼容端点」的项目或客户端，填这三个值就能用：": "API theo chuẩn OpenAI. Dự án hoặc app nào cho đặt địa chỉ API tương thích OpenAI thì chỉ cần điền ba giá trị này:",
+  "请求": "Yêu cầu",
+  "返回": "Kết quả trả về",
+  "视频在后台生成，一般需要 60–120 秒：先创建任务，再用任务 ID 查询结果。": "Video được tạo ở nền, thường mất 60–120 giây: tạo tác vụ trước, rồi dùng ID của nó để lấy kết quả.",
+  "1. 创建任务": "1. Tạo tác vụ",
+  "2. 查询结果": "2. Lấy kết quả",
+  "生图（openai SDK）": "Tạo ảnh (openai SDK)",
+  "生视频（requests）": "Tạo video (requests)",
+  "发送一个真实请求，查看图片、视频和接口返回的 JSON。会消耗账号额度。": "Gửi một yêu cầu thật để xem ảnh, video và JSON trả về. Có tính vào hạn mức của tài khoản.",
+  "图片约 10–30 秒返回。": "Ảnh có sau khoảng 10–30 giây.",
+  "一般 60–120 秒完成，页面会自动更新进度。": "Thường xong sau 60–120 giây, trang tự cập nhật tiến độ.",
+  "怀疑 Key 泄露时可以换一个。旧 Key 会立即失效，已接入的项目都要更新。": "Nếu nghi key bị lộ, hãy tạo key mới. Key cũ ngừng dùng được ngay nên mọi dự án đang kết nối đều phải đổi.",
+  "打开任务记录": "Mở Tác vụ",
+  "返回的 JSON": "JSON trả về",
   "文本 / 代码对话（支持流式）": "Chat văn bản / code (hỗ trợ streaming)",
   "文生图 / 图像编辑": "Tạo ảnh từ chữ / sửa ảnh",
   "文生视频 / 图生视频": "Tạo video từ chữ / từ ảnh",
-  "2. 对话 / 写代码": "2. Chat / viết code",
-  "# 非流式": "# Không streaming",
   "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"写一个 Python 快排\"}]}'": "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"Viết quicksort bằng Python\"}]}'",
-  "# 流式：加 \"stream\":true，返回标准 SSE（data: {...} / data: [DONE]）": "# Streaming: thêm \"stream\":true để nhận SSE chuẩn (data: {...} / data: [DONE])",
-  "3. 生图（curl）": "3. Tạo ảnh (curl)",
   "'{\"prompt\":\"一只戴宇航头盔的柴犬\",\"size\":\"1:1\",\"response_format\":\"url\"}'": "'{\"prompt\":\"Chú chó Shiba đội mũ phi hành gia\",\"size\":\"1:1\",\"response_format\":\"url\"}'",
-  "# 返回": "# Kết quả trả về",
   "\"一只戴宇航头盔的柴犬\"": "\"Chú chó Shiba đội mũ phi hành gia\"",
-  "# url 是完整绝对地址，可直接给下游渲染 / 下载；/v1/media/* 无需鉴权。": "# url là địa chỉ đầy đủ, dùng thẳng để hiển thị hoặc tải; /v1/media/* không cần API Key.",
-  "# 想要 base64 就传 \"response_format\":\"b64_json\"。": "# Muốn nhận base64 thì gửi \"response_format\":\"b64_json\".",
-  "4. 生视频（curl，异步）": "4. Tạo video (curl, chạy ở nền)",
-  "# ① 创建任务": "# ① Tạo tác vụ",
   "'{\"prompt\":\"一只小猫在草地上走动\",\"duration\":5,\"size\":\"16:9\"}'": "'{\"prompt\":\"Chú mèo con đi trên bãi cỏ\",\"duration\":5,\"size\":\"16:9\"}'",
-  "# ② 轮询结果": "# ② Hỏi kết quả",
-  "5. Python（openai SDK 兼容）": "5. Python (dùng được openai SDK)",
-  "# 生图": "# Tạo ảnh",
-  "# 生视频（走原生接口，因为是异步任务）": "# Tạo video (gọi API riêng vì chạy ở nền)",
   "\"小猫走动\"": "\"Chú mèo con đi dạo\"",
-  "6. 管理接口": "6. API quản lý",
-  "方法": "Phương thức",
-  "路径": "Đường dẫn",
-  "说明": "Mô tả",
   "服务总览 + 账号池 + 最近任务": "Tổng quan dịch vụ, tài khoản và tác vụ gần đây",
   "添加账号（单条 / batch 批量文本）": "Thêm tài khoản (một hoặc nhiều qua batch)",
   "改标签 / 启用禁用": "Đổi tên / bật tắt",
@@ -2726,29 +2743,13 @@ const I18N_VI_UI = {
   "更新该账号 cookie": "Cập nhật cookie của tài khoản",
   "媒体库列表": "Danh sách file trong thư viện",
   "批量删除媒体文件": "Xóa nhiều file",
-  "7. 鉴权": "7. Xác thực",
-  "8. 接入各类客户端 / 智能体": "8. Kết nối app và agent",
-  "凡是支持「自定义 OpenAI 兼容端点」的客户端，都只填三个值就能用：": "App nào cho đặt địa chỉ API tương thích OpenAI thì chỉ cần điền ba giá trị:",
-  "配置项": "Mục",
-  "填什么": "Giá trị",
-  "Base URL / API 地址": "Base URL / địa chỉ API",
-  "http://<你的服务器IP或域名>:18610/v1": "http://<IP hoặc tên miền máy chủ>:18610/v1",
-  "m2a_...（本页顶部「接入信息」里那个）": "m2a_... (lấy ở mục Thông tin kết nối trong Cài đặt)",
   "模型名": "Tên model",
-  "按客户端类型看能不能用": "Loại app nào dùng được",
-  "客户端类型": "Loại app",
-  "依赖能力": "Cần API",
   "对话 / 聊天类（桌面端、Web UI、浏览器插件）": "App chat (máy tính, web, tiện ích trình duyệt)",
-  "✅ 可用": "✅ Dùng được",
-  "⚠️ 不可用": "⚠️ Không dùng được",
   "流式输出（打字机效果）": "Hiện chữ dần (streaming)",
-  "stream:true（标准 SSE）": "stream:true (SSE chuẩn)",
   "代码补全 / 内联补全插件": "Tiện ích gợi ý code",
   "翻译 / 总结 / 解释类工具": "Công cụ dịch, tóm tắt, giải thích",
   "画图类客户端": "App tạo ảnh",
   "视频生成客户端": "App tạo video",
-  "POST /v1/videos（异步轮询）": "POST /v1/videos (chạy ở nền, hỏi kết quả)",
-  "需要「工具调用」的自主 Agent 模式": "Agent tự động cần gọi công cụ (tool calling)",
   "缺少 Authorization: Bearer <key>": "Thiếu Authorization: Bearer <key>",
   "任务总等待时限已到，停止重试": "Đã hết tổng thời gian chờ, ngừng thử lại",
   "找不到设置入口（Settings／設定／设置）": "Không tìm thấy mục cài đặt của Muse (Settings)",
@@ -2756,7 +2757,7 @@ const I18N_VI_UI = {
 /* 含富文本的块（须保留原有子元素的 id/class/属性） */
 const I18N_VI_HTML = {
   "auth-banner": "\n      <b>Hãy nhập API Key để trang tải được dữ liệu</b><br>\n      <span style=\"color:var(--muted)\">\n        API Key là mật khẩu riêng của app này, để người khác không dùng ké hạn mức Muse của bạn.\n        Đây <b style=\"color:var(--text)\">không phải</b> mật khẩu Muse mà là chuỗi ngẫu nhiên tạo ra khi cài app.<br>\n        Dán vào là app tự kiểm tra và dùng cho trang này. Bấm Lưu hoặc Enter để trình duyệt ghi nhớ.\n      </span>\n    ",
-  "model-names-hint": "\n        Tên model: <code>muse-spark</code> (chat/code), <code>muse-image</code> (ảnh), <code>muse-video</code> (video).\n        Xem ví dụ đầy đủ ở tab Hướng dẫn API.\n      ",
+  "model-names-hint": "Tên model: <code>muse-spark</code> (chat/code), <code>muse-image</code> (ảnh), <code>muse-video</code> (video). Xem ví dụ đầy đủ ở <a href=\"#docs-start\">Hướng dẫn API</a>.",
   "add-account-hint": "Bắt buộc phải có <code>hatch_sess</code>. Muốn nhập nhiều tài khoản một lúc thì mỗi dòng viết một cái: <code>tên | chuỗi cookie</code>.",
   "ext-why-hint": "Chuyển đăng nhập muse.ai có sẵn trên máy này vào app, không cần Python, không cần gõ lệnh. Cookie đăng nhập của muse.ai được đánh dấu <code>httpOnly</code> nên mã trong trang không đọc được, chỉ tiện ích trình duyệt đọc được.",
   "ext-unzip-hint": "Giải nén vào thư mục bạn sẽ không xóa, ví dụ <code>D:\\muse2api-extension</code>.",
@@ -2766,11 +2767,13 @@ const I18N_VI_HTML = {
   "manual-copy-steps": "<li>Mở và đăng nhập <code>https://muse.ai/</code>, dừng ở màn hình chat</li><li>Nhấn <kbd>F12</kbd> để mở công cụ nhà phát triển, chọn tab <b>Network</b></li><li>Nhấn <kbd>F5</kbd> tải lại trang để danh sách yêu cầu hiện ra</li><li>Bấm vào <b>một yêu cầu muse.ai bất kỳ</b> (cái đầu tiên cũng được)</li><li>Bên phải, mở <b>Headers</b> rồi kéo xuống <b>Request Headers</b></li><li>Tìm dòng bắt đầu bằng <code>cookie:</code> và <b>chép toàn bộ phần sau dấu hai chấm</b> (từ <code>hatch_sess=</code> đến hết dòng)</li>",
   "manual-copy-warn": "Đừng chép dòng <code>set-cookie</code> ở response headers, dòng đó chỉ có một phần cookie.",
   "cli-script-hint": "Dành cho người quen dòng lệnh hoặc muốn đăng nhập bằng trình duyệt riêng. Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.",
-  "docs-intro": "\n        API theo chuẩn OpenAI, dự án của bạn chỉ cần đổi <code>base_url</code> và <code>api_key</code>.\n        <br>BASE URL: <code id=\"dBase\">—</code>\n      ",
-  "models-hint": "\n        Đây là ba khả năng thật của Muse: <b>Muse Spark</b> (ngôn ngữ / code), <b>Muse Image</b> (ảnh),\n        <b>Muse Video</b> (video). Trang muse.ai tự chọn khả năng phù hợp và không có chỗ chọn model,\n        nên trường <code>model</code> chỉ để tương thích: các tên quen thuộc như <code>gpt-4o</code>,\n        <code>claude-sonnet-4</code>, <code>dall-e-3</code> được tự chuyển sang khả năng tương ứng.\n      ",
-  "auth-hint": "\n        Trừ <code>/healthz</code>, <code>/readyz</code> và <code>/v1/media/*</code>, mọi API đều cần\n        <code>Authorization: Bearer &lt;API Key&gt;</code>. API Key đặt ở\n        <code>MUSE2API_KEY</code> trong <code>/opt/muse2api/.env</code> trên máy chủ.\n      ",
-  "model-alias-hint": "\n        <b>Điền tên model nào cũng được</b>: các tên quen thuộc (<code>gpt-4o</code>, <code>gpt-5</code>,\n        <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>…)\n        được tự chuyển sang khả năng tương ứng; tên lạ được gửi nguyên. muse.ai vốn tự chọn\n        nên kết quả không đổi.\n      ",
-  "tool-calls-hint": "\n        <b>Về giới hạn gọi công cụ (quan trọng, đã thử thật):</b><br>\n        Trợ lý web của muse.ai từ chối xuất JSON gọi công cụ giả. Khi thử, Muse trả lời đại ý:\n        \"Tôi sẽ không xuất lệnh gọi công cụ giả theo dạng JSON này, tôi không có công cụ get_weather.\"\n        Đã thử ba kiểu prompt khác nhau và đều thất bại.<br>\n        Vì vậy, <b>agent tự động</b> dựa vào <code>tool_calls</code> (tự đọc ghi file, chạy lệnh…) không dùng được;\n        còn mọi kiểu <b>hỏi đáp</b> (chat, viết code, giải thích, dịch, tóm tắt, tạo ảnh, tạo video) <b>đều dùng tốt</b>.<br>\n        Nếu app vẫn gửi trường <code>tools</code>, API không báo lỗi mà bỏ qua phần đó và trả lời như chat thường.\n      ",
+  "models-hint": "muse.ai tự chọn khả năng phù hợp nên trường <code>model</code> chỉ để tương thích. Các tên quen thuộc như <code>gpt-4o</code>, <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>, <code>dall-e-3</code> được chuyển sang khả năng tương ứng; tên lạ được gửi nguyên và không làm đổi kết quả.",
+  "auth-hint": "Trừ <code>/healthz</code>, <code>/readyz</code> và <code>/v1/media/*</code>, mọi API đều cần <code>Authorization: Bearer &lt;API Key&gt;</code>. Trong các ví dụ dưới đây, <code>$MUSE2API_KEY</code> là API Key của bạn.",
+  "video-status-hint": "Cứ vài giây hỏi lại một lần đến khi <code>status</code> là <code>completed</code> hoặc <code>failed</code>. Lý do lỗi nằm trong <code>error</code>.",
+  "image-url-hint": "Nếu đã đặt <code>MUSE2API_PUBLIC_BASE</code> thì <code>url</code> là địa chỉ đầy đủ; nếu chưa, nó bắt đầu bằng <code>/v1/media/</code> và bạn cần ghép địa chỉ máy chủ vào trước. Mở ảnh không cần API Key. Muốn nhận base64 thì gửi <code>\"response_format\":\"b64_json\"</code>.",
+  "stream-hint": "Muốn chữ hiện dần thì thêm <code>\"stream\":true</code>. API trả về SSE chuẩn: <code>data: {...}</code>, kết thúc bằng <code>data: [DONE]</code>.",
+  "key-where-hint": "Xem hoặc đổi ở <a href=\"#set-connect\">Cài đặt</a>",
+  "tool-calls-hint": "<b>Không dùng được agent tự động.</b> Agent tự đọc ghi file, chạy lệnh cần <code>tool_calls</code>, mà muse.ai từ chối xuất lệnh gọi công cụ; đã thử thật ba kiểu prompt và đều thất bại. App vẫn gửi trường <code>tools</code> thì không báo lỗi, chỉ được trả lời như chat thường.",
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
@@ -2819,8 +2822,6 @@ const I18N_VI_UI_PATTERNS = ([
   ["最早一条将于 (.*) 滚出24h窗口", "Lượt sớm nhất được tính lại lúc $1"],
   ["视频自动冷却至 (.*?)（期间自动跳过该号发视频，图片/对话不受影响）", "Tạm ngưng tạo video đến $1 (ảnh và chat vẫn dùng bình thường)"],
   ["原因：(.*)", "Lý do: $1"],
-  ["任务 (.*?) · (.*?) · 已等待 (\\d+) 秒", "Tác vụ $1 · $2 · đã chờ $3 giây"],
-  ["任务 (.*?) · 已等待 (\\d+)s（视频通常 60–120 秒）…", "Tác vụ $1 · đã chờ $2 giây (video thường mất 60–120 giây)…"],
   ["实际生成时限：视频 (.*?) 秒 · 图片 (.*?) 秒", "Thời gian tạo tối đa: video $1 giây · ảnh $2 giây"],
   ["(.*) 等 (\\d+) 个", "$1 và các tài khoản khác, tổng $2"],
   ["✓ (.*)", "✓ $1"],
@@ -3221,8 +3222,30 @@ const I18N_EN = {
   "24 个/页": "24 / page",
   "48 个/页": "48 / page",
   "去重新登录": "Log in again",
+  "在你的项目或其他客户端里使用 Muse 对话、生图和生视频。": "Use Muse chat, images and videos from your own project or another client.",
+  "本页目录": "On this page",
+  "开始接入": "Get started",
+  "可用模型": "Models",
+  "对话 / 写代码": "Chat and code",
+  "生图": "Images",
+  "生视频": "Videos",
+  "接入其他客户端": "Other clients",
+  "管理接口": "Admin API",
+  "接口与 OpenAI 风格对齐。凡是支持「自定义 OpenAI 兼容端点」的项目或客户端，填这三个值就能用：": "The API follows the OpenAI style. Any project or client that accepts a custom OpenAI-compatible endpoint works with these three values:",
+  "请求": "Request",
+  "返回": "Response",
+  "视频在后台生成，一般需要 60–120 秒：先创建任务，再用任务 ID 查询结果。": "Videos are made in the background, usually in 60–120 seconds: create a task first, then use its ID to get the result.",
+  "1. 创建任务": "1. Create the task",
+  "2. 查询结果": "2. Get the result",
+  "生图（openai SDK）": "Images (openai SDK)",
+  "生视频（requests）": "Videos (requests)",
+  "发送一个真实请求，查看图片、视频和接口返回的 JSON。会消耗账号额度。": "Send a real request and see the image, video and JSON it returns. This uses account quota.",
+  "图片约 10–30 秒返回。": "Images take about 10–30 seconds.",
+  "一般 60–120 秒完成，页面会自动更新进度。": "Usually done in 60–120 seconds; progress updates by itself.",
+  "怀疑 Key 泄露时可以换一个。旧 Key 会立即失效，已接入的项目都要更新。": "Replace the key if you think it leaked. The old key stops working at once, so every connected project needs the new one.",
+  "打开任务记录": "Open Tasks",
+  "返回的 JSON": "JSON returned",
   "接入信息": "Connection info",
-  "下游项目填这两个值": "Fill these two values into your project",
   "把下面两项填进你的项目就能调用。BASE URL 就是接口地址前缀。": "Put the two values below into your project to start calling the API. BASE URL is the API address prefix.",
   "BASE URL（接口地址）": "BASE URL (API address)",
   "复制": "Copy",
@@ -3273,44 +3296,18 @@ const I18N_EN = {
   "耗时": "Duration",
   "创建时间": "Created",
   "全选": "Select all",
-  "在线生图测试": "Image generation test",
-  "真实调用 muse.ai 生成，图片约 10–30 秒返回。": "Calls muse.ai for real; images return in about 10–30 seconds.",
   "比例": "Aspect ratio",
   "开始生成图片": "Generate image",
-  "在线生视频测试": "Video generation test",
-  "异步任务，一般 60–120 秒完成，页面会自动轮询进度。": "Asynchronous task, usually done in 60–120 seconds; the page polls progress automatically.",
   "时长(秒)": "Duration (s)",
   "开始生成视频": "Generate video",
-  "接入说明": "Integration guide",
-  "1. 可用模型": "1. Available models",
-  "模型 ID": "Model ID",
-  "用途": "Use",
-  "接口": "Endpoint",
   "文本 / 代码对话（支持流式）": "Text / code chat (streaming supported)",
   "文生图 / 图像编辑": "Text-to-image / image editing",
   "文生视频 / 图生视频": "Text-to-video / image-to-video",
-  "2. 对话 / 写代码": "2. Chat / coding",
-  "# 非流式": "# Non-streaming",
   "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"写一个 Python 快排\"}]}'": "'{\"model\":\"muse-spark\",\"messages\":[{\"role\":\"user\",\"content\":\"Write a quicksort in Python\"}]}'",
-  "# 流式：加 \"stream\":true，返回标准 SSE（data: {...} / data: [DONE]）": "# Streaming: add \"stream\":true to get standard SSE (data: {...} / data: [DONE])",
-  "3. 生图（curl）": "3. Image generation (curl)",
   "'{\"prompt\":\"一只戴宇航头盔的柴犬\",\"size\":\"1:1\",\"response_format\":\"url\"}'": "'{\"prompt\":\"A Shiba Inu wearing a space helmet\",\"size\":\"1:1\",\"response_format\":\"url\"}'",
-  "# 返回": "# Response",
   "\"一只戴宇航头盔的柴犬\"": "\"A Shiba Inu wearing a space helmet\"",
-  "# url 是完整绝对地址，可直接给下游渲染 / 下载；/v1/media/* 无需鉴权。": "# url is a full absolute address that downstream apps can render / download directly; /v1/media/* needs no auth.",
-  "# 想要 base64 就传 \"response_format\":\"b64_json\"。": "# For base64, pass \"response_format\":\"b64_json\".",
-  "4. 生视频（curl，异步）": "4. Video generation (curl, async)",
-  "# ① 创建任务": "# ① Create the task",
   "'{\"prompt\":\"一只小猫在草地上走动\",\"duration\":5,\"size\":\"16:9\"}'": "'{\"prompt\":\"A kitten walking on the grass\",\"duration\":5,\"size\":\"16:9\"}'",
-  "# ② 轮询结果": "# ② Poll for the result",
-  "5. Python（openai SDK 兼容）": "5. Python (openai SDK compatible)",
-  "# 生图": "# Image generation",
-  "# 生视频（走原生接口，因为是异步任务）": "# Video generation (uses the native endpoint because it is asynchronous)",
   "\"小猫走动\"": "\"A kitten walking\"",
-  "6. 管理接口": "6. Admin API",
-  "方法": "Method",
-  "路径": "Path",
-  "说明": "Description",
   "服务总览 + 账号池 + 最近任务": "Service overview + Account Pool + recent tasks",
   "添加账号（单条 / batch 批量文本）": "Add accounts (single / batch text)",
   "改标签 / 启用禁用": "Rename / enable or disable",
@@ -3320,29 +3317,13 @@ const I18N_EN = {
   "更新该账号 cookie": "Update this account's cookies",
   "媒体库列表": "Media library list",
   "批量删除媒体文件": "Delete media files in batch",
-  "7. 鉴权": "7. Authentication",
-  "8. 接入各类客户端 / 智能体": "8. Connecting clients / agents",
-  "凡是支持「自定义 OpenAI 兼容端点」的客户端，都只填三个值就能用：": "Any client that supports a \"custom OpenAI-compatible endpoint\" works with just three values:",
-  "配置项": "Setting",
-  "填什么": "Value",
-  "Base URL / API 地址": "Base URL / API address",
-  "http://<你的服务器IP或域名>:18610/v1": "http://<your-server-IP-or-domain>:18610/v1",
-  "m2a_...（本页顶部「接入信息」里那个）": "m2a_... (the one under \"Connection info\" at the top of this page)",
   "模型名": "Model name",
-  "按客户端类型看能不能用": "Compatibility by client type",
-  "客户端类型": "Client type",
-  "依赖能力": "Requires",
   "对话 / 聊天类（桌面端、Web UI、浏览器插件）": "Chat clients (desktop, Web UI, browser extensions)",
-  "✅ 可用": "✅ Works",
   "流式输出（打字机效果）": "Streaming output (typewriter effect)",
-  "stream:true（标准 SSE）": "stream:true (standard SSE)",
   "代码补全 / 内联补全插件": "Code completion / inline completion plugins",
   "翻译 / 总结 / 解释类工具": "Translation / summarization / explanation tools",
   "画图类客户端": "Image generation clients",
   "视频生成客户端": "Video generation clients",
-  "POST /v1/videos（异步轮询）": "POST /v1/videos (async polling)",
-  "需要「工具调用」的自主 Agent 模式": "Autonomous agent modes that need \"tool calling\"",
-  "⚠️ 不可用": "⚠️ Not supported",
   "一只戴宇航头盔的柴犬，赛博朋克风格，霓虹灯背景": "A Shiba Inu wearing a space helmet, cyberpunk style, neon background",
   "一只橙色小猫在草地上慢慢走动，阳光明媚": "An orange kitten slowly walking on the grass on a sunny day",
   "✓ 已登录": "✓ Logged in",
@@ -3419,15 +3400,8 @@ const I18N_EN = {
   "打开": "Open",
   "下载": "Download",
   "请输入提示词": "Please enter a prompt",
-  "生成中…": "Generating…",
-  "正在提交图片任务，生成期间会持续查询状态…": "Submitting image task; status will be polled during generation…",
-  "等待超过 15 分钟，请在任务记录查看结果，勿重复提交": "Waited more than 15 minutes; check the result in Tasks and do not resubmit",
   "图片生成失败": "Image generation failed",
   "状态查询暂时失败，请在任务记录查看，勿重复提交": "Status polling is temporarily failing; check Tasks and do not resubmit",
-  "✓ 生成成功": "✓ Generated successfully",
-  "✗ 生成失败": "✗ Generation failed",
-  "正在创建视频任务…": "Creating video task…",
-  "✗ 创建任务失败": "✗ Failed to create task",
   "）": ")",
   "正常": "OK",
   "运行中": "Running",
@@ -3500,7 +3474,7 @@ const I18N_EN = {
 /* 含富文本的块：data-i18n="key" → 英文 innerHTML（须保留原有子元素的 id/class/属性） */
 const I18N_EN_HTML = {
   "auth-banner": "\n      <b>Enter your API Key first so the page can load data</b><br>\n      <span style=\"color:var(--muted)\">\n        The API Key is this service's own \"access password\". It stops other people from using your Muse account quota.\n        It is <b style=\"color:var(--text)\">not</b> your Muse password. It is a random string generated at deploy time.<br>\n        Paste to verify and use the key on this page. Click Save or press Enter to remember it in this browser.\n      </span>\n    ",
-  "model-names-hint": "\n        Model names: <code>muse-spark</code> (chat/code), <code>muse-image</code> (images), <code>muse-video</code> (videos).\n        See the \"Integration Docs\" tab for full examples.\n      ",
+  "model-names-hint": "Model names: <code>muse-spark</code> (chat/code), <code>muse-image</code> (images), <code>muse-video</code> (videos). See <a href=\"#docs-start\">Integration Docs</a> for full examples.",
   "add-account-hint": "Required cookies: <code>hatch_sess</code>. To import several accounts at once, write one per line: <code>label | cookie string</code>.",
   "ext-why-hint": "Syncs the muse.ai login you already have on this computer. No Python and no commands. The muse.ai login cookie is marked <code>httpOnly</code>, so page scripts cannot read it; only a browser extension can.",
   "ext-unzip-hint": "Unzip it to a folder you won't delete, e.g. <code>D:\\muse2api-extension</code>.",
@@ -3510,11 +3484,13 @@ const I18N_EN_HTML = {
   "manual-copy-steps": "<li>Open and log in to <code>https://muse.ai/</code> and stay on the chat screen</li><li>Press <kbd>F12</kbd> to open developer tools and switch to the <b>Network</b> panel</li><li>Press <kbd>F5</kbd> to reload the page so the request list fills up</li><li>Click <b>any muse.ai request</b> in the list (the first one is fine)</li><li>On the right, open <b>Headers</b> and scroll down to <b>Request Headers</b></li><li>Find the line starting with <code>cookie:</code> and <b>copy the whole string after the colon</b> (from <code>hatch_sess=</code> to the end of the line)</li>",
   "manual-copy-warn": "Do not copy <code>set-cookie</code> from the response headers; it only has some of the cookies.",
   "cli-script-hint": "For people who like the command line or want to log in with a separate browser. The script only uses the Python standard library and <b>needs nothing installed via pip</b>.",
-  "docs-intro": "\n        The API follows the OpenAI style; downstream projects only need to change <code>base_url</code> and <code>api_key</code>.\n        <br>BASE URL: <code id=\"dBase\">—</code>\n      ",
-  "models-hint": "\n        These three are the real capabilities of the Muse family: <b>Muse Spark</b> (language / code), <b>Muse Image</b> (images),\n        <b>Muse Video</b> (videos). The muse.ai web app is an auto-routing agent with no model picker in the UI,\n        so the <code>model</code> field is only for downstream compatibility: common names like <code>gpt-4o</code>,\n        <code>claude-sonnet-4</code> and <code>dall-e-3</code> are mapped to the matching capability automatically.\n      ",
-  "auth-hint": "\n        Except for <code>/healthz</code>, <code>/readyz</code> and <code>/v1/media/*</code>, all endpoints require\n        <code>Authorization: Bearer &lt;API Key&gt;</code>. The API Key is configured in\n        <code>MUSE2API_KEY</code> in <code>/opt/muse2api/.env</code> on the server.\n      ",
-  "model-alias-hint": "\n        <b>Any model name works</b>: common names (<code>gpt-4o</code>, <code>gpt-5</code>,\n        <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>, etc.)\n        are mapped to the matching capability automatically; unknown names are passed through unchanged. muse.ai routes automatically anyway,\n        so the result is the same.\n      ",
-  "tool-calls-hint": "\n        <b>About the \"tool calling\" limitation (important, tested):</b><br>\n        The muse.ai web assistant has an explicit alignment policy that refuses to \"output fake tool-call JSON\". Its actual reply in testing was\n        \"I won't output 'fake tool calls' in this JSON format — I don't have a get_weather tool.\"\n        Three prompt protocols with different wording and placement were tried, and all failed.<br>\n        So: <b>autonomous agent modes</b> that depend on <code>tool_calls</code> (reading/writing files, running commands, etc.) can't be supported;\n        but all <b>Q&amp;A-style</b> usage (chat, coding, explaining, translating, summarizing, images, videos) <b>works fully</b>.<br>\n        If a client sends a <code>tools</code> field anyway, the API won't error: it ignores the tool declarations and answers as a normal chat.\n      ",
+  "models-hint": "muse.ai picks the capability by itself, so <code>model</code> is only there for compatibility. Common names such as <code>gpt-4o</code>, <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code> and <code>dall-e-3</code> map to the matching capability; unknown names are passed through and do not change the result.",
+  "auth-hint": "Every endpoint except <code>/healthz</code>, <code>/readyz</code> and <code>/v1/media/*</code> needs <code>Authorization: Bearer &lt;API Key&gt;</code>. <code>$MUSE2API_KEY</code> in the samples below stands for your API Key.",
+  "video-status-hint": "Ask every few seconds until <code>status</code> is <code>completed</code> or <code>failed</code>. The reason for a failure is in <code>error</code>.",
+  "image-url-hint": "With <code>MUSE2API_PUBLIC_BASE</code> set, <code>url</code> is a full address; otherwise it starts with <code>/v1/media/</code> and needs the server address in front. Opening the image needs no API Key. For base64, send <code>\"response_format\":\"b64_json\"</code>.",
+  "stream-hint": "To stream, add <code>\"stream\":true</code>. You get standard SSE: <code>data: {...}</code>, ending with <code>data: [DONE]</code>.",
+  "key-where-hint": "View or replace it in <a href=\"#set-connect\">Settings</a>",
+  "tool-calls-hint": "<b>Autonomous agent modes do not work.</b> Agents that read and write files or run commands depend on <code>tool_calls</code>, and muse.ai refuses to output tool calls; three prompt protocols we tested all failed. A client that sends <code>tools</code> gets no error, just a normal chat answer.",
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
@@ -3588,8 +3564,6 @@ const I18N_EN_PATTERNS = ([
   ["删除失败：(.*)", "Delete failed: $1"],
   ["更新失败：(.*)", "Update failed: $1"],
   ["清空失败：(.*)", "Clear failed: $1"],
-  ["任务 (.*?) · (.*?) · 已等待 (\\d+) 秒", "Task $1 · $2 · waited $3s"],
-  ["任务 (.*?) · 已等待 (\\d+)s（视频通常 60–120 秒）…", "Task $1 · waited $2s (videos usually take 60–120 seconds)…"],
   ["(.*) 等 (\\d+) 个", "$1 and $2 in total"],
   ["([✓✗] )(.*)", "$1$2"],
   ["✓ 会话有效，可正常生成；额度已刷新：(.*?)%", "✓ Session valid; generation should work; quota refreshed: $1%"],
@@ -3722,7 +3696,7 @@ function translateTree(root){
       if (v && HAN_RE.test(v)) { const n = t(v); if (n !== v) el.setAttribute(a, n); }
     }
     // 仅翻译文本框里的默认示例内容；<option value> 等是提交给服务端的数据，不能动
-    if (el.tagName === 'INPUT' && el.type === 'text' && HAN_RE.test(el.defaultValue) && el.value === el.defaultValue) {
+    if (el.matches('input[type=text],textarea') && HAN_RE.test(el.defaultValue) && el.value === el.defaultValue) {
       el.value = el.defaultValue = t(el.defaultValue);
     }
   }
@@ -3755,7 +3729,6 @@ const $ = id => document.getElementById(id);
 const KEY_STORE = 'muse2api_key';
 let KEY = localStorage.getItem(KEY_STORE) || new URLSearchParams(location.search).get('key') || '';
 $('key').value = KEY;
-$('dBase').textContent = location.origin + '/v1';
 
 /* 登录状态：控制提示条和 Key 输入框高亮 */
 let authOK = null;
@@ -3940,10 +3913,6 @@ function ago(ts){
   if (s < 86400) return Math.floor(s/3600) + ' 小时前';
   return Math.floor(s/86400) + ' 天前';
 }
-function cp(el){
-  const t = el.parentElement.innerText.replace(/^(复制|Copy)\n?/, '');
-  navigator.clipboard.writeText(t).then(() => toast('已复制', 'ok'));
-}
 
 /* ================= 页签 ================= */
 function goTab(name){
@@ -3958,6 +3927,8 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     b.classList.add('active');
     b.scrollIntoView({block:'nearest', inline:'center'});   // 窄屏时菜单可横向滚动
     $('tab-' + b.dataset.t).classList.add('active');
+    scrollTo(0, 0);
+    tocSpy();
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
@@ -3966,20 +3937,57 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
   };
 });
 
+/* ================= 页内目录 ================= */
+let tocY = -1;                    // 点击目录后停留的位置；页面再滚动才重新判断
+function tocMark(link){
+  const toc = link.parentElement;
+  for (const a of toc.children) a === link ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+  toc.scrollTo({left: link.offsetLeft - (toc.clientWidth - link.offsetWidth) / 2});   // 窄屏时目录横向排列
+}
+function tocSpy(){
+  const toc = document.querySelector('.tab.active .toc');
+  if (!toc || scrollY === tocY) return;
+  tocY = -1;
+  const links = [...toc.children], atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  tocMark(!scrollY ? links[0] : atEnd ? links.at(-1)
+    : links.findLast(a => $(a.hash.slice(1)).getBoundingClientRect().top <= 180) || links[0]);
+}
+/* 打开某一节，需要时先切换页面 */
+function goSection(id){
+  const section = $(id), tab = section.closest('.tab');
+  if (!tab.classList.contains('active')) goTab(tab.id.slice(4));
+  section.scrollIntoView();
+  section.focus({preventScroll: true});
+  tocY = scrollY;
+  tocMark(tab.querySelector(`.toc a[href="#${id}"]`));
+}
+addEventListener('scroll', tocSpy, {passive: true});
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (link){ e.preventDefault(); goSection(link.hash.slice(1)); }
+});
+
 /* ================= 接入信息 / API Key ================= */
 let realKey = '';
 let keyShown = false;
+
+/* 设置页的 BASE URL，以及文档示例里的服务地址 */
+function showBase(url){
+  $('inBase').value = url;
+  document.querySelectorAll('[data-base]').forEach(el => { el.textContent = url.replace(/\/v1$/, ''); });
+}
+showBase(location.origin + '/v1');
 
 async function loadApikey(){
   try{
     const d = await api('/admin/apikey');
     realKey = d.api_key || '';
-    $('inBase').value = d.base_url || (location.origin + '/v1');
+    showBase(d.base_url || (location.origin + '/v1'));
     renderKey();
     fillExtFields(d.base_url);
     $('cmdText').textContent = buildCmd(d.base_url);
   }catch(e){
-    $('inBase').value = location.origin + '/v1';
+    showBase(location.origin + '/v1');
     fillExtFields(location.origin);
     $('cmdText').textContent = '（先填入 API Key，这里会生成完整命令）';
   }
@@ -4016,6 +4024,7 @@ async function copyText(v){
 }
 async function copyEl(id){ await copyText($(id).value); }
 async function copyKey(){ await copyText(realKey); }
+async function cp(btn){ await copyText(btn.closest('.code').querySelector('pre').textContent); }
 async function copyCmd(){ await copyText($('cmdText').textContent); }
 async function copyExKey(){ await copyText($('exKey').value); }
 
@@ -6227,7 +6236,7 @@ $('cvStage').addEventListener('input', e => {
 $('cvPanel').addEventListener('input', e => {
   const field = e.target.dataset.cvField, node = cvNode(cvSel?.id);
   if (!field || !node) return;
-  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return plannerGo(); }
+  if (e.target.value === 'setup' && field === 'model'){ e.target.value = node.model || ''; return goSection('set-planner'); }
   if (field === 'ratio') stShowRatio(e.target);
   cvMark(field + ':' + node.id);
   node[field] = field === 'keep' ? e.target.checked : field === 'duration' ? Number(e.target.value) : e.target.value;
@@ -6409,7 +6418,6 @@ function plannerApply(settings){
   $('cvPlanModel').textContent = t(saved ? `由 ${saved.model} 规划，描述和照片会发送到 ${new URL(saved.base_url).host}` : '由 Muse 规划，不需要 API Key');
   cvRenderPanel();                  // 文本节点的模型列表来自这里
 }
-function plannerGo(){ goTab('settings'); $('plannerForm').scrollIntoView({block: 'center'}); }
 async function plannerLoad(){
   $('plannerProvider').disabled = true;   // 读取完成前的选择会被覆盖
   try{ plannerApply(await api('/admin/planner')); }
@@ -6466,87 +6474,67 @@ $('cvPlanUpload').addEventListener('click', () => $('cvPlanFile').click());
 $('cvPlanFile').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; planAddFiles(files); });
 $('cvPlanLibrary').addEventListener('click', () => stOpenLibrary(({name, kind}) =>
   kind === 'image' ? planAddPhotos([{kind, name}]) : planSay('这里需要一张图片')));
-$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); plannerGo(); });
+$('cvPlanChange').addEventListener('click', () => { $('cvPlanDialog').close(); goSection('set-planner'); });
 $('plannerProvider').addEventListener('change', plannerShow);
 $('plannerForm').addEventListener('submit', e => { e.preventDefault(); plannerSave({}, '规划模型已保存'); });
 $('plannerTest').addEventListener('click', () => { if ($('plannerForm').reportValidity()) plannerTest(); });
 $('plannerClear').addEventListener('click', () => plannerSave({clear_key: true, api_key: ''}, 'API Key 已删除'));
 
-/* ================= 在线测试 ================= */
-async function runImage(){
-  const btn = $('imgBtn'), box = $('imgRes');
-  const prompt = $('imgPrompt').value.trim();
-  if (!prompt) return toast('请输入提示词', 'warn');
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>生成中…';
-  box.className = 'result show';
-  box.innerHTML = '<span class="spin"></span>正在提交图片任务，生成期间会持续查询状态…';
-  const t0 = Date.now();
-  try{
-    let r = await api('/v1/images/tasks', {method:'POST',
-      body: JSON.stringify({prompt, size: $('imgSize').value, timeout:600})});
-    const taskId = r.id;
-    const deadline = Date.now() + 15 * 60 * 1000;
-    let failures = 0;
-    while (r.status !== 'completed') {
-      if (Date.now() >= deadline) throw new Error('等待超过 15 分钟，请在任务记录查看结果，勿重复提交');
-      if (r.status === 'failed') throw new Error(r.error || '图片生成失败');
-      box.textContent = `任务 ${taskId} · ${r.status} · 已等待 ${Math.floor((Date.now()-t0)/1000)} 秒`;
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      try {
-        r = await api('/v1/images/tasks/' + encodeURIComponent(taskId));
-        failures = 0;
-      } catch (e) {
-        if (++failures >= 6) throw new Error('状态查询暂时失败，请在任务记录查看，勿重复提交');
-      }
-    }
-    const it = r.data[0];
-    box.innerHTML = `<b style="color:var(--ok)">✓ 生成成功</b>
-      <span class="mono" style="color:var(--muted);margin-left:10px">${((Date.now()-t0)/1000).toFixed(1)}s · ${fmtBytes(it.bytes)}</span>
-      <img src="${esc(it.url)}" alt="">
-      <pre class="out">${esc(JSON.stringify(r, null, 2))}</pre>`;
-    loadMedia();
-  }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
-  }finally{ btn.disabled = false; btn.textContent = '开始生成图片'; }
-}
+/* ================= 接口测试 ================= */
+const PLAY_WAIT = 3000;           // 查询间隔
 
-async function runVideo(){
-  const btn = $('vidBtn'), box = $('vidRes');
-  const prompt = $('vidPrompt').value.trim();
+function playState(status, note, more = ''){
+  return `<div class="play-state is-${status}"><span class="led"></span><b>${TASK_STATES[status]}</b><span>${note}</span>${more}</div>`;
+}
+async function playRun(kind){
+  const isVideo = kind === 'video', pre = isVideo ? 'vid' : 'img';
+  const btn = $(pre + 'Btn'), box = $(pre + 'Res'), prompt = $(pre + 'Prompt').value.trim();
+  if (btn.disabled) return;
   if (!prompt) return toast('请输入提示词', 'warn');
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>生成中…';
-  box.className = 'result show';
-  box.innerHTML = '<span class="spin"></span>正在创建视频任务…';
-  const t0 = Date.now();
+  const path = isVideo ? '/v1/videos' : '/v1/images/tasks', started = Date.now();
+  const more = isVideo ? {duration: parseInt($('vidDur').value) || 5} : {timeout: 600};
+  let task = {status: 'queued'}, shown = '';
+  const tick = () => {
+    const status = _normTaskStatus(task.status);
+    if (status !== shown) box.innerHTML = playState(shown = status, '') + '<div class="job-bar"></div>';
+    box.querySelector('.play-state span:last-child').textContent = fmtSpan((Date.now() - started) / 1000);
+  };
+  btn.disabled = true;
+  box.hidden = false;
+  tick();
+  const timer = setInterval(tick, 1000);
   try{
-    const t = await api('/v1/videos', {method:'POST', body: JSON.stringify({
-      prompt, duration: parseInt($('vidDur').value) || 5, size: $('vidSize').value})});
-    const tick = async () => {
-      const s = await api('/v1/videos/' + t.id);
-      const el = ((Date.now()-t0)/1000).toFixed(0);
-      if (s.status === 'succeeded' || s.status === 'completed'){
-        const vurl = (s.result && s.result.url) || s.url || '';
-        const vbytes = (s.result && s.result.bytes) || 0;
-        box.innerHTML = `<b style="color:var(--ok)">✓ 生成成功</b>
-          <span class="mono" style="color:var(--muted);margin-left:10px">${el}s · ${fmtBytes(vbytes)}</span>
-          <video src="${esc(vurl)}" controls playsinline></video>
-          <pre class="out">${esc(JSON.stringify(s, null, 2))}</pre>`;
-        btn.disabled = false; btn.textContent = '开始生成视频';
-        loadMedia(); loadTasks();
-      }else if (s.status === 'failed'){
-        box.innerHTML = `<b style="color:var(--bad)">✗ 生成失败</b><pre class="out" data-mt>${esc(s.error||'')}</pre>`;
-        btn.disabled = false; btn.textContent = '开始生成视频';
-      }else{
-        box.innerHTML = `<span class="spin"></span>任务 ${esc(s.status)} · 已等待 ${el}s（视频通常 60–120 秒）…`;
-        setTimeout(tick, 4000);
-      }
-    };
-    tick();
+    task = await api(path, {method: 'POST', body: JSON.stringify({prompt, size: $(pre + 'Size').value, ...more})});
+    loadStatus();
+    for (let misses = 0; isRunning(task);){
+      await new Promise(resolve => setTimeout(resolve, PLAY_WAIT));
+      try{ task = await api(`${path}/${encodeURIComponent(task.id)}`); misses = 0; }
+      catch(e){ if (++misses >= 6) throw new Error('状态查询暂时失败，请在任务记录查看，勿重复提交'); }
+    }
+    if (_normTaskStatus(task.status) !== 'succeeded') throw new Error(task.error || '生成失败');
+    const media = stMediaOf(task), bytes = isVideo ? task.result.bytes : task.data[0].bytes;
+    box.innerHTML = playState('succeeded', `${fmtSpan((Date.now() - started) / 1000)} · ${fmtBytes(bytes)}`,
+        '<button type="button" class="ghost mini" onclick="goTab(\'tasks\')">打开任务记录</button>')
+      + (isVideo ? `<video src="${esc(media.url)}" controls playsinline></video>` : `<img src="${esc(media.url)}" alt="">`)
+      + `<details open><summary>返回的 JSON</summary><pre data-no-i18n>${esc(JSON.stringify(task, null, 2))}</pre></details>`;
   }catch(e){
-    box.innerHTML = `<b style="color:var(--bad)">✗ 创建任务失败</b><pre class="out" data-mt>${esc(e.message)}</pre>`;
-    btn.disabled = false; btn.textContent = '开始生成视频';
+    box.innerHTML = playState('failed', '') + `<p class="play-err" data-mt>${esc(e.message)}</p>`;
+  }finally{
+    clearInterval(timer);
+    btn.disabled = false;
+    loadStatus();
   }
 }
+
+document.querySelectorAll('[data-play]').forEach(form => {
+  const ratio = form.querySelector('select');
+  stShowRatio(ratio);
+  ratio.addEventListener('change', () => stShowRatio(ratio));
+  form.addEventListener('submit', e => { e.preventDefault(); playRun(form.dataset.play); });
+  form.querySelector('textarea').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing){ e.preventDefault(); form.requestSubmit(); }
+  });
+});
 
 /* ================= 排队设置与任务耗时 ================= */
 let generationQueueLoaded = false;
@@ -6585,7 +6573,7 @@ async function loadStatus(){
     $('pSvc').innerHTML = '<span class="led"></span>服务 <b>正常</b>';
     $('pBr').className = 'pill ' + (d.browser_running ? 'on' : '');
     $('pBr').innerHTML = `<span class="led"></span>浏览器 <b>${d.browser_running ? '运行中' : '空闲'}</b>`;
-    if (d.base_url){ $('dBase').textContent = d.base_url; $('inBase').value = d.base_url; }
+    if (d.base_url) showBase(d.base_url);
   }catch(e){
     if (authOK === false){
       $('pSvc').className = 'pill';

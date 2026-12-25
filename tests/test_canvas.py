@@ -161,7 +161,7 @@ try:
            % (json.dumps(base64.b64encode(data).decode()), json.dumps(name), json.dumps(mime), opts))
 
     def reload():
-        js("cvSaveNow()")
+        js("cvSave();cvSaveNow()", True)   # wait until it is stored
         js("window.__beforeReload=true")
         page.send("Page.reload")
         wait("!window.__beforeReload && typeof loadCanvas==='function' && authOK===true")

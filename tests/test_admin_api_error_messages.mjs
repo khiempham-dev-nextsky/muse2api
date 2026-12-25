@@ -111,7 +111,7 @@ await run("success response passthrough unchanged", async () => {
 await run("only authenticated checks can change login state", async () => {
   const states = [];
   const respond = (status, text = "{}") => makeApi({ status, text }, ok => states.push(ok));
-  await respond(200)("/admin/update/check?force=true");
+  await respond(200)("/healthz");
   await assert.rejects(respond(502, cloudflareHtml)("/admin/status"));
   await assert.rejects(respond(401)("/admin/accounts/1/quota"));
   assert.deepEqual(states, []);

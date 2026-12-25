@@ -153,12 +153,11 @@ Extension 1.0.3 requires a manual reload in every browser profile. Update checks
   - 每个账号可配置不同的 HTTP 或 SOCKS5 代理及认证信息，并发任务的浏览器上下文与会话请求按账号隔离；代理失败不会静默回退直连。
 - 🧩 **配套 Chrome 一键导号扩展**
   - 无需手工 F12 抓包，点一下扩展图标即刻将当前浏览器登录态（含 `HttpOnly` 核心 Cookie 与真实过期时间）提取并安全推送至账号池。
-- 🖥️ **现代化深色运维面板（Web Console）与实时在线热升级**
+- 🖥️ **现代化深色运维面板（Web Console）**
   - 内置开箱即用的 Web UI，支持实时查看服务健康度、账号池额度与状态、一键全池保活、任务进度回放、媒体库管理与在线接口调试。
   - **创作工作室（Studio）**：在一个页面里生图、生视频，可上传、拖放、粘贴或从媒体库选取参考素材，点击素材即可插入 `@Image1` / `@Video1` 标记，并支持修改或续拍参考视频。
   - **创作画布（Canvas）**：把素材、文本、图片、视频做成节点并连线，上一步的结果直接作为下一步的参考；支持模板、一键生成后面的所有步骤、撤销、多版本成品和小地图。也可以直接描述想法（可附照片），由模型自动搭好节点并写提示词；默认用 Muse 规划，可在「系统设置 → 画布规划模型」换成 Claude、ChatGPT 或兼容 OpenAI 的服务（填写 BASE URL、API Key 和模型名称，Key 只保存在服务器的 `data/planner.json`）；填好的模型也能在文本节点里选用。画布内容保存在当前浏览器中。
   - 媒体库的视频列表仅懒加载 JPEG 缩略图，点击封面或「打开」才加载该视频，关闭预览即释放播放器。缩略图由 FFmpeg 按需生成，缓存在 `data/thumbnails/`，删除媒体时同步清理；旧视频无需重新生成。Docker 镜像已包含 FFmpeg，手动部署需安装 `ffmpeg`；缺少依赖或视频损坏时显示播放占位，不会回退为预加载原视频。
-  - **全网节点实时更新广播与一键升级**：当官方 GitHub 仓库发布新版本或修复时，所有已部署节点的管理后台顶部会自动弹出更新通知横幅，点击 **「⚡ 一键在线升级并重启」** 即可自动拉取最新代码并平滑重启（自动保留本地 `.env` 配置与账号数据）。
 
 ---
 
@@ -265,10 +264,10 @@ Extension 1.0.3 requires a manual reload in every browser profile. Update checks
 - **参考图是本服务自己生成的媒体时，用 data URL 传。** 参考图 URL 只允许公网地址（防 SSRF），所以把 `http://127.0.0.1:18610/v1/media/xxx.webp` 或内网地址当 `image_url` 传给 `/v1/videos` 会被拒绝。先下载再转成 `data:image/webp;base64,...` 传；只有可信的单用户部署才考虑 `MUSE2API_REF_IMAGE_PRIVATE_FETCH=1`。
 - **`POST /v1/images/tasks` 返回 HTTP 202 是正常受理**，按下文「v1.5.2」一节轮询；`POST /v1/videos` 返回 200 和 `status: queued`，同样轮询 `GET /v1/videos/{id}`。
 - **并发要按账号数和内存定。** 没设置 `MUSE2API_CONCURRENCY` 时 `config.py` 的默认值是 8（`.env.example` 写的是 2）。每次对话或生成都要独占一个账号，所以只有一个账号时并发设多少都是串行，调大只会多占内存。2 GB 机器上服务（含 Chromium）空闲约 600 MB，对话 + 生图 + 文生视频一轮峰值约 870 MB：建议设为 `1`，加 swap，并在 systemd 里设 `OOMScoreAdjust=600`、`MemoryHigh=`（内存紧张时先回收、必要时先杀本服务，而不是 sshd 等关键进程）。
-- **锁定版本部署时设 `MUSE2API_MANAGED_DEPLOYMENT=1`**：管理页的一键升级会拒绝执行（409），升级改为人工 `git checkout <commit>`、读 diff、重启。
+- **本仓库没有在线升级功能**：管理页不检查新版本，也不会自行拉取代码。更新时用 git 合并上游（`git fetch upstream && git merge upstream/main`），读 diff、跑测试后再重启。
 - **`usage` 恒为 0**：muse.ai 网页不返回 token 数。需要计量时在网关侧按请求计数，或定期读 `POST /admin/accounts/{id}/quota` 的周额度百分比（约 8 秒，会占用生成锁，别频繁调）。
 
-> English summary: bind to 127.0.0.1 and put a reverse proxy in front that checks a separate front key and swaps it for `MUSE2API_KEY` (the admin key); open `/admin` without `?key=` (it lands in access logs) and paste the key into the page; pass self-hosted reference images as data URLs (private/loopback URLs are rejected by design); `202` from `/v1/images/tasks` means accepted, poll it; with one account, concurrency > 1 only costs memory (code default is 8 when unset); set `MUSE2API_MANAGED_DEPLOYMENT=1` for pinned deployments; `usage` is always 0, meter elsewhere.
+> English summary: bind to 127.0.0.1 and put a reverse proxy in front that checks a separate front key and swaps it for `MUSE2API_KEY` (the admin key); open `/admin` without `?key=` (it lands in access logs) and paste the key into the page; pass self-hosted reference images as data URLs (private/loopback URLs are rejected by design); `202` from `/v1/images/tasks` means accepted, poll it; with one account, concurrency > 1 only costs memory (code default is 8 when unset); this fork has no online updater, so merge upstream with git and restart; `usage` is always 0, meter elsewhere.
 
 ---
 

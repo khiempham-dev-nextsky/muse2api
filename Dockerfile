@@ -10,7 +10,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     MUSE2API_CDP_PORT=19210
 
 ARG BUILD_SHA=
-ENV MUSE2API_BUILD_SHA=$BUILD_SHA
 LABEL org.opencontainers.image.revision=$BUILD_SHA
 
 WORKDIR /app

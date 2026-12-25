@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 TEMP = tempfile.TemporaryDirectory(prefix="muse-planner-")
 HOME, KEY, SECRET = TEMP.name, "m2a_planner_fixture", "sk-fixture-secret"
-os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY, MUSE2API_MANAGED_DEPLOYMENT="1",
+os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY,
                   MUSE2API_PROFILE_ROOT=os.path.join(HOME, "profiles"))
 
 import requests  # noqa: E402

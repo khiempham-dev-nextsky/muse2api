@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 HOME = tempfile.mkdtemp(prefix="muse-canvas-", dir=Path.home())
 KEY = "m2a_canvas_fixture"
-os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY, MUSE2API_MANAGED_DEPLOYMENT="1",
+os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY,
                   MUSE2API_PROFILE_ROOT=os.path.join(HOME, "profiles"), MUSE2API_PUBLIC_BASE="")
 
 import requests  # noqa: E402
@@ -73,7 +73,6 @@ def fake_chat(cookies, prompt, *_, **__):
 
 m._run_generation = fake_generation
 m.safe_chat_stream = fake_chat
-m._check_update_sync = lambda *a, **k: {"has_update": False, "commits": [], "highlights": []}
 
 
 def free_port():

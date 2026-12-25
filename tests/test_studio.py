@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 HOME = tempfile.mkdtemp(prefix="muse-studio-", dir=Path.home())
 KEY = "m2a_studio_fixture"
-os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY, MUSE2API_MANAGED_DEPLOYMENT="1",
+os.environ.update(MUSE2API_HOME=HOME, MUSE2API_KEY=KEY,
                   MUSE2API_PROFILE_ROOT=os.path.join(HOME, "profiles"), MUSE2API_PUBLIC_BASE="")
 
 import requests  # noqa: E402
@@ -53,7 +53,6 @@ def fake_generation(prompt, kind, timeout, on_progress=None, reference_images=No
 
 
 m._run_generation = fake_generation
-m._check_update_sync = lambda *a, **k: {"has_update": False, "commits": [], "highlights": []}
 
 
 def free_port():

@@ -13,6 +13,8 @@
   .studio-form .row>div{min-width:120px}
   .studio-form .hint{margin:8px 0 0}
   .studio-form .primary-lg{width:100%;justify-content:center}
+  .studio-keep{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:13px;cursor:pointer}
+  .studio-keep .switch{flex:0 0 36px}
   .studio-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .studio-refs-head{display:flex;justify-content:space-between;align-items:baseline}
   .studio-refs-head .hint{margin:0;font-variant-numeric:tabular-nums}

@@ -584,6 +584,8 @@
   .studio-form .row>div{min-width:120px}
   .studio-form .hint{margin:8px 0 0}
   .studio-form .primary-lg{width:100%;justify-content:center}
+  .studio-keep{display:flex;align-items:center;gap:10px;margin:0;color:var(--text);font-size:13px;cursor:pointer}
+  .studio-keep .switch{flex:0 0 36px}
   .studio-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .studio-refs-head{display:flex;justify-content:space-between;align-items:baseline}
   .studio-refs-head .hint{margin:0;font-variant-numeric:tabular-nums}
@@ -1212,6 +1214,12 @@
           </select>
         </div>
 
+        <div id="stKeepBox" hidden>
+          <label class="studio-keep"><span class="switch"><input type="checkbox" id="stKeep" checked><span class="slider"></span></span>
+            <span>保留参考图中的文字和 Logo</span></label>
+          <p class="hint">关闭后会清除参考图里的文字、水印和 Logo。</p>
+        </div>
+
         <button type="submit" class="primary-lg" id="stSubmit">生成图片</button>
       </form>
 
@@ -1819,6 +1827,8 @@ const I18N_EN = {
   "可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。": "Drop or paste images, videos or audio. Up to 40 MB each. Videos can run up to 120 seconds; those over 40 MB are compressed automatically (150 MB max).",
   "只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。": "A single image becomes the first frame of the video. Click it to insert its tag and use it as a content reference instead.",
   "点击素材，把它的标记插入提示词。": "Click a reference to insert its tag into the prompt.",
+  "保留参考图中的文字和 Logo": "Keep text and logos from reference images",
+  "关闭后会清除参考图里的文字、水印和 Logo。": "When off, text, watermarks and logos are removed from the references.",
   "移除素材": "Remove reference",
   "用作参考素材": "Use as reference",
   "再次使用提示词": "Reuse prompt",
@@ -3635,6 +3645,7 @@ function stRenderForm(){
   if (ST_RATIOS[stKind].includes(ratio)) $('stRatio').value = ratio;
   $('stDurBox').hidden = !isVideo;
   $('stModeBox').hidden = !isVideo || !stRefs.some(r => r.kind === 'video');
+  $('stKeepBox').hidden = isVideo || !stRefs.some(r => r.kind === 'image');
   $('stSubmit').textContent = isVideo ? '生成视频' : '生成图片';
   $('stRefCount').textContent = `${stRefs.length} / ${ST_MAX_REFS}`;
   $('stRefHint').textContent = !stRefs.length
@@ -3675,7 +3686,7 @@ async function stSubmit(){
     if (!$('stDur').reportValidity()) return;
     body.duration = Number($('stDur').value) || 6;
     if (!$('stModeBox').hidden && $('stMode').value) body.video_mode = $('stMode').value;
-  }
+  } else if (!$('stKeepBox').hidden) body.keep_text_logo = $('stKeep').checked;
   const refs = stRefs.map(r => r.blob);
   const btn = $('stSubmit');
   btn.disabled = true;

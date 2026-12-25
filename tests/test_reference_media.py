@@ -105,6 +105,15 @@ with tempfile.TemporaryDirectory() as home:
     assert "1 段视频" in video_only and "第一张图片" not in video_only
     image_prompt = app.build_image_prompt(app.ImageRequest(prompt="x", videos=["v"]), ["video"])
     assert "1 段视频" in image_prompt and "纯净画面" not in image_prompt
+
+    # Text and logos are stripped from image references by default and kept only on request.
+    def logo_rule(kinds, **fields):
+        text = app.build_image_prompt(app.ImageRequest(prompt="x", images=["a"] * len(kinds), **fields), kinds)
+        return "纯净画面" in text, "保留文字与Logo" in text
+
+    assert logo_rule(["image"]) == (True, False)
+    assert logo_rule(["image"], keep_text_logo=True) == (False, True)
+    assert logo_rule(["video"], keep_text_logo=True) == logo_rule([], keep_text_logo=True) == (False, False)
     assert "[视频1] / @Video1 是第 1 个附件（视频）" in image_prompt
     image_tokens = app.build_image_prompt(app.ImageRequest(prompt="[图1] 穿上 [图2] 的衣服", images=["a", "b"]), ["image", "image"])
     assert "附件对照：[图1] / @Image1 是第 1 个附件（图片），[图2] / @Image2 是第 2 个附件（图片）" in image_tokens

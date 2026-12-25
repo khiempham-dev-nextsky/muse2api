@@ -83,6 +83,7 @@ function stRenderForm(){
   if (ST_RATIOS[stKind].includes(ratio)) $('stRatio').value = ratio;
   $('stDurBox').hidden = !isVideo;
   $('stModeBox').hidden = !isVideo || !stRefs.some(r => r.kind === 'video');
+  $('stKeepBox').hidden = isVideo || !stRefs.some(r => r.kind === 'image');
   $('stSubmit').textContent = isVideo ? '生成视频' : '生成图片';
   $('stRefCount').textContent = `${stRefs.length} / ${ST_MAX_REFS}`;
   $('stRefHint').textContent = !stRefs.length
@@ -123,7 +124,7 @@ async function stSubmit(){
     if (!$('stDur').reportValidity()) return;
     body.duration = Number($('stDur').value) || 6;
     if (!$('stModeBox').hidden && $('stMode').value) body.video_mode = $('stMode').value;
-  }
+  } else if (!$('stKeepBox').hidden) body.keep_text_logo = $('stKeep').checked;
   const refs = stRefs.map(r => r.blob);
   const btn = $('stSubmit');
   btn.disabled = true;

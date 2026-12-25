@@ -589,6 +589,7 @@ curl -X POST "http://localhost:18610/v1/images/edits" \
 - `/v1/images/edits` 的 multipart 可重复提交 `image`、`video`、`audio`、`file` 字段。
 - 视频任务若第一个素材是图片，以它作为主要起始画面；成品绝不会是本次上传的素材本身（按内容哈希排除）。
 - 提示词可用官方写法 `@Image1` / `@Video1` / `@Audio1`（按类型、按上传顺序编号），旧写法 `[图1]` / `[视频1]` / `[音频1]` 同样可用。
+- 生图接口默认清除参考图里的文字、水印和 Logo；商品图、海报等需要保留时传 `keep_text_logo: true`（`/v1/images/generations`、`/v1/images/tasks`、`/v1/images/edits`，multipart 同名字段）。
 - `/v1/videos` 的 `video_mode`：`edit` = 按要求修改参考视频、不续拍（参考视频自动排到第一个附件）；`extend` = 接着参考视频结尾往下拍；不填时按提示词理解。
 
 ```bash

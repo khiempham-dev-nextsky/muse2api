@@ -127,6 +127,8 @@ const I18N_EN = {
   "可拖放或粘贴图片、视频、音频。单个不超过 40 MB；视频最长 120 秒，超过 40 MB 会自动压缩（最大 150 MB）。": "Drop or paste images, videos or audio. Up to 40 MB each. Videos can run up to 120 seconds; those over 40 MB are compressed automatically (150 MB max).",
   "只有一张图片时，它会作为视频的第一帧；点击素材插入标记，可改为内容参考。": "A single image becomes the first frame of the video. Click it to insert its tag and use it as a content reference instead.",
   "点击素材，把它的标记插入提示词。": "Click a reference to insert its tag into the prompt.",
+  "保留参考图中的文字和 Logo": "Keep text and logos from reference images",
+  "关闭后会清除参考图里的文字、水印和 Logo。": "When off, text, watermarks and logos are removed from the references.",
   "移除素材": "Remove reference",
   "用作参考素材": "Use as reference",
   "再次使用提示词": "Reuse prompt",

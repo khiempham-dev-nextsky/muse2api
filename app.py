@@ -636,6 +636,8 @@ class ImageRequest(BaseModel):
     audios: list | None = None
     files: list | None = None
     reference_image: str | None = None
+    # 默认清除参考图里的文字 / 水印 / Logo；商品图、海报等需要保留时设为 true
+    keep_text_logo: bool = False
     async_: bool = Field(False, alias="async")
 
 
@@ -895,7 +897,9 @@ def build_image_prompt(r: ImageRequest, kinds: list[str] | None = None) -> str:
     elif r.size:
         parts.append(f"尺寸/比例：{r.size}")
 
-    if has_ref and "image" in kinds:
+    if has_ref and "image" in kinds and r.keep_text_logo:
+        parts.append("【保留文字与Logo】：参考图主体上自带的文字、Logo与包装标识必须原样保留，内容、字体、颜色与位置保持一致且清晰可读，严禁删除、模糊、替换或改写（keep all text and logos on the referenced subject exactly as they are）")
+    elif has_ref and "image" in kinds:
         parts.append("【纯净画面要求】：彻底清除并去除参考图中的所有文字、水印、签名、角标及Logo标记（clean image without any watermark, text, or logo），输出绝对纯净无字画面")
 
     parts.append("【直出要求】：请直接按上述要求一次生成并交付成品图片，严禁在生图前停下来核对细节冲突、反问定版或只输出版式选项等我确认")
@@ -1936,11 +1940,13 @@ async def images_edits(request: Request, _=Depends(auth)):
     timeout = None
     ref_image_data: list[str] = []
     async_mode = False
+    keep_text_logo = False
 
     if "multipart/form-data" in content_type:
         form = await request.form(
             max_files=MAX_REFERENCE_IMAGES, max_fields=20)
         async_mode = form.get("async", False)
+        keep_text_logo = form.get("keep_text_logo") or False
         prompt = form.get("prompt") or ""
         model = form.get("model") or "muse-image"
         size = form.get("size")
@@ -1985,6 +1991,7 @@ async def images_edits(request: Request, _=Depends(auth)):
     else:
         body = await request.json()
         async_mode = body.get("async", False)
+        keep_text_logo = body.get("keep_text_logo") or False
         prompt = body.get("prompt") or ""
         model = body.get("model") or "muse-image"
         size = body.get("size")
@@ -2009,6 +2016,7 @@ async def images_edits(request: Request, _=Depends(auth)):
         response_format=response_format,
         timeout=timeout,
         images=ref_image_data,
+        keep_text_logo=keep_text_logo,
         **{"async": async_mode}
     )
     ref_image_data = await asyncio.to_thread(

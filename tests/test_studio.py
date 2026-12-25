@@ -192,6 +192,32 @@ try:
     wait(f"stRefs.length==={before + 2} && !$('stLibDialog').open")
     assert js("stRefs.at(-1).kind") == "image"
 
+    # Reference images keep their text and logos unless the switch is turned off.
+    js("while(stRefs.length)stRemoveRef(0);document.querySelector('[data-st-kind=image]').click()")
+    assert js("$('stKeepBox').hidden")
+    add_file("bottle.png", "image/png", PNG)
+    assert js("!$('stKeepBox').hidden && $('stKeep').checked")
+    shot("keep-logo")
+    for keep, rule in ((True, "保留文字与Logo"), (False, "纯净画面要求")):
+        count = len(calls)
+        js(f"$('stKeep').checked={json.dumps(keep)}")
+        prompt("bottle on a table")
+        js("$('stSubmit').click()")
+        wait(f"document.querySelectorAll('#stGrid .tile').length==={count + 1} && !$('stSubmit').disabled")
+        assert rule in calls[-1]["prompt"], calls[-1]
+    js("document.querySelector('[data-st-kind=video]').click()")
+    assert js("$('stKeepBox').hidden")
+    # The edits endpoint forwards the option for uploads and JSON, and strips by default.
+    url, auth = f"http://127.0.0.1:{port}/v1/images/edits", {"Authorization": f"Bearer {KEY}"}
+    ref = "data:image/png;base64," + base64.b64encode(PNG).decode()
+    for request, rule in (
+            ({"data": {"prompt": "x", "keep_text_logo": "true"}, "files": {"image": ("a.png", PNG, "image/png")}}, "保留文字与Logo"),
+            ({"data": {"prompt": "x"}, "files": {"image": ("a.png", PNG, "image/png")}}, "纯净画面要求"),
+            ({"json": {"prompt": "x", "keep_text_logo": True, "images": [ref]}}, "保留文字与Logo")):
+        response = requests.post(url, headers=auth, timeout=20, **request)
+        assert response.status_code == 200, response.text
+        assert rule in calls[-1]["prompt"], (request, calls[-1])
+
     # A library video above the 40 MB upload limit is accepted and reaches generation compressed.
     big = Path(m.CFG.media_dir, "big.mp4")
     subprocess.run([shutil.which("ffmpeg"), "-nostdin", "-v", "error", "-f", "lavfi", "-i",
@@ -206,7 +232,7 @@ try:
     prompt("continue @Video1")
     js("$('stSubmit').click()")
     wait("$('stSubmit').textContent.includes('Compressing video')")
-    wait("document.querySelectorAll('#stGrid .tile').length===4 && !$('stSubmit').disabled", 40)
+    wait("document.querySelectorAll('#stGrid .tile').length===6 && !$('stSubmit').disabled", 40)
     assert calls[-1]["mimes"] == ["video/mp4"] and calls[-1]["sizes"][0] <= m.MAX_REFERENCE_IMAGE_BYTES, calls[-1]
 
     # A reload keeps the results, and the page never scrolls sideways.
@@ -214,7 +240,7 @@ try:
     page.send("Page.reload")
     wait("!window.__beforeReload && typeof loadStudio==='function' && authOK===true")
     js("goTab('studio')")
-    wait("document.querySelectorAll('#stGrid .tile').length===4")
+    wait("document.querySelectorAll('#stGrid .tile').length===6")
     for width in (1920, 1440, 1181, 1024, 768, 390, 320):
         viewport(width)
         assert js("document.documentElement.scrollWidth") <= width, f"page overflows at {width}px"

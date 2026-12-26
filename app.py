@@ -69,6 +69,7 @@ from store import (
     needs_one_tap_renewal,
 )
 from login_windows import LoginWindows, account_payload, can_show_windows
+import overview
 from generation_timing import QueuePolicy, QueueSettings, TaskTiming
 from planner import (INSTRUCTIONS, TEXT_INSTRUCTIONS, BadPlan, PlannerError, PlannerSettings, PlannerStore,
                      PlanRequest, TextRequest, complete, correction, describe, read_plan)
@@ -155,6 +156,7 @@ app.add_middleware(CORSMiddleware,
                    max_age=600)
 
 store = Store(CFG)
+CREATED = overview.CreatedLog(os.path.join(CFG.data_dir, "created.jsonl"), store.tasks.values())
 engine = MuseEngine(CFG)
 engine.proxy_resolver = lambda aid: (store.get_account(aid) or {}).get("proxy")
 
@@ -1688,6 +1690,8 @@ def _run_generation_locked(prompt: str, kind: str, timeout: int,
                 store.mark(cur_acc["id"], True, "")
                 if kind == "video":
                     res["video_completed_at"] = store.record_video_success(cur_acc["id"])
+                if kind in overview.COST:
+                    CREATED.add(cur_acc["id"], kind)
                 _sync_cookies(cur_acc["id"])
                 return res, cur_acc["id"]
             except Exception as exc:  # noqa: BLE001 - dispatched below
@@ -2818,6 +2822,13 @@ def admin_status(_=Depends(auth)):
                    "host": CFG.host, "port": CFG.port,
                    "public_base": base},
     }
+
+
+@app.get("/admin/overview")
+def admin_overview(_=Depends(auth)):
+    """总览页：估算的剩余数量、每个账号与代理的状态、已生成的数量。"""
+    return overview.build(store.list_accounts(), CREATED.items(), set(ACCOUNT_POOL.busy_accounts),
+                          store.weekly_reset_at)
 
 
 # ------------------------- 管理：账号池 -------------------------

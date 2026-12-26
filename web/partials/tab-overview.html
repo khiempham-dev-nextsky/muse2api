@@ -1,0 +1,41 @@
+  <!-- ==================== 总览 ==================== -->
+  <section class="tab" id="tab-overview">
+    <div class="page-head">
+      <div>
+        <h1>总览</h1>
+        <p class="page-sub" id="ovSub">剩余额度、账号、代理和已生成的数量。</p>
+      </div>
+      <div class="page-acts"><button type="button" class="ghost" id="ovCheck" onclick="ovCheckAll()" hidden>全部重新检测</button></div>
+    </div>
+
+    <div class="empty" id="ovEmpty">加载中…</div>
+
+    <div id="ovPool" hidden>
+      <div class="ov-left">
+        <div class="ov-lead">
+          <h2>本周大约还能生成</h2>
+          <p class="ov-big"><b id="ovVideos" data-no-i18n></b><span>段视频</span></p>
+          <p class="ov-or">或 <b id="ovImages" data-no-i18n></b> <span>张图片</span></p>
+        </div>
+        <div class="ov-share">
+          <div class="ov-cells" id="ovCells" role="img" aria-label="每个账号本周剩余的额度"></div>
+          <p>每格是一个账号，填满表示本周额度还没用。</p>
+        </div>
+        <p class="ov-note"><span id="ovCost"></span> <span id="ovUnknown"></span></p>
+      </div>
+      <dl class="ov-stats" id="ovStats"></dl>
+    </div>
+
+    <h2 class="ov-title">已生成</h2>
+    <div class="ov-made" id="ovMade"></div>
+    <table class="ov-hidden" id="ovDays"></table>
+
+    <div id="ovList" hidden>
+      <h2 class="ov-title">每个账号</h2>
+      <table class="ov-table">
+        <thead><tr><th scope="col">账号</th><th scope="col">状态</th><th scope="col">本周额度</th><th scope="col">还能生成</th><th scope="col">已生成</th><th scope="col">代理</th></tr></thead>
+        <tbody id="ovRows"></tbody>
+      </table>
+    </div>
+    <div class="ov-tip" id="ovTip" role="tooltip" hidden></div>
+  </section>

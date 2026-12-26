@@ -969,6 +969,105 @@
     .acc-life dd:last-child{grid-column:1/-1}
   }
 
+  /* ---------- 总览 ---------- */
+  #tab-overview [hidden]{display:none!important}
+  :where(#tab-overview) :is(h2,h3,p,dl,dd){margin:0}
+  :where(#tab-overview) small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  #tab-overview .bad{color:#f3a496}
+  #tab-overview .warn{color:var(--warn)}
+  #ovEmpty p{margin-bottom:14px}
+
+  .ov-left{
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px clamp(32px,6vw,96px);align-items:end;
+    padding:clamp(20px,2.4vw,34px);border-radius:26px;background:rgba(255,240,228,.045)
+  }
+  .ov-lead h2{font-size:14px;font-weight:500;color:var(--muted)}
+  .ov-big{display:flex;align-items:baseline;gap:14px;font-size:clamp(20px,1.7vw,24px);font-weight:300;white-space:nowrap}
+  .ov-big b{font-size:clamp(64px,7.4vw,108px);font-weight:200;line-height:1.08;letter-spacing:-.045em}
+  .ov-or{font-size:15px;color:var(--muted)}
+  .ov-or b{font-weight:500;color:var(--text)}
+  .ov-share>p{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .ov-note{grid-column:1/-1;max-width:96ch;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+  /* 每个账号一格电量 */
+  .ov-cells{display:flex;gap:6px;height:112px}
+  .ov-cells>i{position:relative;flex:1 1 0;min-width:8px;max-width:84px;overflow:hidden;border-radius:9px;background:rgba(255,240,228,.1);transition:background-color .15s}
+  .ov-cells>i:hover{background:rgba(255,240,228,.2)}
+  .ov-cells b{position:absolute;inset:auto 0 0;border-radius:0 0 9px 9px;background:var(--fill)}
+  .ov-cells b.warn{background:var(--warn)}
+  .ov-cells b.bad{background:var(--bad)}
+  .ov-cells .is-none{background:none;border:1px dashed var(--line2)}
+  .ov-cells .is-live{box-shadow:0 0 0 2px var(--live)}
+  .ov-cells.is-many{flex-wrap:wrap;height:auto}
+  .ov-cells.is-many>i{flex:none;width:16px;height:34px;border-radius:5px}
+  .ov-cells.is-many b{border-radius:0 0 5px 5px}
+
+  .ov-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;padding:24px clamp(20px,2.4vw,34px) 0}
+  .ov-stats dt{font-size:13px;color:var(--muted)}
+  .ov-stats b{font-size:26px;font-weight:300;letter-spacing:-.02em;line-height:1.35}
+
+  h2.ov-title{margin:40px 0 14px;font-size:19px;font-weight:400;letter-spacing:-.01em}
+  .ov-made{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .ov-kind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 20px;padding:20px 24px 16px;border-radius:20px;background:rgba(255,240,228,.035)}
+  .ov-kind h3{font-size:15px;font-weight:500}
+  .ov-kind dl{display:flex;gap:26px;text-align:right}
+  .ov-kind dt{font-size:12px;color:var(--muted)}
+  .ov-kind dd{font-size:18px;font-variant-numeric:tabular-nums}
+  .ov-chart{grid-column:1/-1;display:flex;height:132px;padding-top:22px;border-bottom:1px solid var(--line2)}
+  .ov-chart>span{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .ov-chart i{width:min(24px,calc(100% - 4px));flex:none;border-radius:4px 4px 0 0;background:var(--info);transition:background-color .15s}
+  .ov-chart i:not([style="height:0%"]){min-height:3px}
+  .ov-chart>span:hover i{background:var(--fill)}
+  .ov-chart em{flex:none;height:22px;margin-top:-22px;font-style:normal;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+  .ov-axis{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:-10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ov-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .ov-tip{
+    position:fixed;z-index:90;display:grid;padding:7px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;pointer-events:none;
+    background:#2a201c;border:1px solid var(--line2);box-shadow:0 10px 28px rgba(0,0,0,.5);font-variant-numeric:tabular-nums
+  }
+  .ov-tip b{font-weight:500}
+  .ov-tip span{color:var(--muted)}
+
+  .ov-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .ov-table :is(th,td){padding:14px 24px 14px 0;text-align:left;vertical-align:top;font-weight:400;border-bottom:1px solid var(--line)}
+  .ov-table :is(th,td):first-child{padding-left:4px}
+  .ov-table :is(th,td):last-child{padding-right:4px}
+  .ov-table th:nth-child(1){width:15%}
+  .ov-table th:nth-child(2){width:23%}
+  .ov-table th:nth-child(3){width:17%}
+  .ov-table th:nth-child(4){width:17%}
+  .ov-table th:nth-child(5){width:11%}
+  .ov-table thead th{padding-block:0 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .ov-table th button{padding:0;background:none;color:var(--text);font-size:14px;font-weight:500;text-align:left;border-radius:4px;overflow-wrap:anywhere}
+  .ov-table th button:hover{text-decoration:underline;text-underline-offset:4px}
+  .ov-table td>b{font-weight:500}
+  .ov-table .acc-bar{max-width:150px;margin-top:7px}
+  .ov-table td .mono{overflow-wrap:anywhere}
+  .ov-table small[data-mt]{max-width:44ch;line-height:1.5;overflow-wrap:anywhere}
+  .ov-table .is-off{opacity:.62}
+  .ov-dim{color:var(--muted)}
+  .ov-state{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .ov-state .spin{margin:0}
+  .ov-state.is-live .led{background:var(--live)}
+
+  @media (max-width:960px){
+    .ov-left{grid-template-columns:minmax(0,1fr)}
+    .ov-cells{height:84px}
+    .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ov-made{grid-template-columns:minmax(0,1fr)}
+    .ov-table thead{position:absolute;clip-path:inset(50%)}
+    .ov-table tbody{display:grid;gap:8px}
+    .ov-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:16px;border-radius:18px;background:rgba(255,240,228,.035)}
+    .ov-table :is(th,td),.ov-table :is(th,td):is(:first-child,:last-child){padding:0;border:0}
+    .ov-table td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:12px;color:var(--muted)}
+    .ov-table tbody th{width:auto}
+    .ov-table :is(th,td:last-child){grid-column:1/-1}
+  }
+  @media (max-width:600px){
+    .ov-kind{grid-template-columns:minmax(0,1fr);padding:18px 16px 14px}
+    .ov-kind dl{justify-content:space-between;text-align:left}
+  }
+
   /* ---------- 接口测试、接入文档、系统设置：左侧目录 + 分节 ---------- */
   .guide{display:grid;grid-template-columns:184px minmax(0,860px);gap:0 clamp(28px,4vw,64px)}
   .guide [hidden]{display:none!important}
@@ -1186,6 +1285,10 @@
       </button>
 
       <div class="nav-group">管理</div>
+      <button data-t="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>总览</span>
+      </button>
       <button data-t="pool">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <span>账号池</span>
@@ -1247,6 +1350,48 @@
     </div>
     <button type="button" class="banner-act" popovertarget="connPanel">填写 API Key</button>
   </div>
+
+  <!-- ==================== 总览 ==================== -->
+  <section class="tab" id="tab-overview">
+    <div class="page-head">
+      <div>
+        <h1>总览</h1>
+        <p class="page-sub" id="ovSub">剩余额度、账号、代理和已生成的数量。</p>
+      </div>
+      <div class="page-acts"><button type="button" class="ghost" id="ovCheck" onclick="ovCheckAll()" hidden>全部重新检测</button></div>
+    </div>
+
+    <div class="empty" id="ovEmpty">加载中…</div>
+
+    <div id="ovPool" hidden>
+      <div class="ov-left">
+        <div class="ov-lead">
+          <h2>本周大约还能生成</h2>
+          <p class="ov-big"><b id="ovVideos" data-no-i18n></b><span>段视频</span></p>
+          <p class="ov-or">或 <b id="ovImages" data-no-i18n></b> <span>张图片</span></p>
+        </div>
+        <div class="ov-share">
+          <div class="ov-cells" id="ovCells" role="img" aria-label="每个账号本周剩余的额度"></div>
+          <p>每格是一个账号，填满表示本周额度还没用。</p>
+        </div>
+        <p class="ov-note"><span id="ovCost"></span> <span id="ovUnknown"></span></p>
+      </div>
+      <dl class="ov-stats" id="ovStats"></dl>
+    </div>
+
+    <h2 class="ov-title">已生成</h2>
+    <div class="ov-made" id="ovMade"></div>
+    <table class="ov-hidden" id="ovDays"></table>
+
+    <div id="ovList" hidden>
+      <h2 class="ov-title">每个账号</h2>
+      <table class="ov-table">
+        <thead><tr><th scope="col">账号</th><th scope="col">状态</th><th scope="col">本周额度</th><th scope="col">还能生成</th><th scope="col">已生成</th><th scope="col">代理</th></tr></thead>
+        <tbody id="ovRows"></tbody>
+      </table>
+    </div>
+    <div class="ov-tip" id="ovTip" role="tooltip" hidden></div>
+  </section>
 
   <!-- ==================== 账号池 ==================== -->
   <section class="tab" id="tab-pool">
@@ -2367,6 +2512,35 @@ const I18N_VI_PATTERNS = ([
  * 报错的译文在 i18n-vi.js。新增中文文案时在此补上越南语；
  * tests/test_vietnamese_ui.py 会检查遗漏。缺少的文案会回退到英文。 */
 const I18N_VI_UI = {
+  "总览": "Tổng quan",
+  "剩余额度、账号、代理和已生成的数量。": "Hạn mức còn lại, tài khoản, proxy và số ảnh, video đã tạo.",
+  "全部重新检测": "Kiểm tra lại tất cả",
+  "本周大约还能生成": "Tuần này còn tạo được khoảng",
+  "段视频": "video",
+  "张图片": "ảnh",
+  "或": "hoặc",
+  "每个账号本周剩余的额度": "Hạn mức tuần còn lại của từng tài khoản",
+  "每格是一个账号，填满表示本周额度还没用。": "Mỗi ô là một tài khoản. Ô đầy nghĩa là hạn mức tuần này chưa dùng.",
+  "已生成": "Đã tạo",
+  "每个账号": "Từng tài khoản",
+  "本周额度": "Hạn mức tuần",
+  "还能生成": "Còn tạo được",
+  "已连通": "Hoạt động",
+  "连不上": "Không kết nối được",
+  "还没测试": "Chưa thử",
+  "全部正常": "Tất cả đều ổn",
+  "没有账号使用代理": "Không tài khoản nào dùng proxy",
+  "可用账号": "Tài khoản dùng được",
+  "连通的代理": "Proxy hoạt động",
+  "本周剩余额度": "Hạn mức tuần còn lại",
+  "额外 token": "Token cộng thêm",
+  "不会过期，没有算进估算": "Không hết hạn, chưa tính vào ước tính",
+  "近 7 天": "7 ngày qua",
+  "最近 14 天每天生成的数量": "Số lượng tạo mỗi ngày trong 14 ngày qua",
+  "日期": "Ngày",
+  "还没读到额度": "Chưa đọc được hạn mức",
+  "还没读到": "Chưa đọc được",
+  "在账号池中查看": "Mở ở trang Tài khoản",
   "描述想法，自动搭好节点": "Mô tả ý tưởng, tự dựng node",
   "你想做什么？": "Bạn muốn làm gì?",
   "例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频": "Ví dụ: từ ảnh đôi giày này làm 5 ảnh sản phẩm, trong đó 1 ảnh ngoài phố, cuối cùng là video 8 giây",
@@ -2915,9 +3089,26 @@ const I18N_VI_HTML = {
 };
 /* 含变量的文案；放在前面的优先 */
 const I18N_VI_UI_PATTERNS = ([
+  ["这是估算：muse\\.ai 只显示本周额度用了百分之几。按实际用量，一段约 10 秒的视频约占 ([\\d.,]+)%，一张图片约占 ([\\d.,]+)%。", "Đây là số ước tính: muse.ai chỉ cho biết tuần này đã dùng bao nhiêu %. Theo mức dùng thật, một video khoảng 10 giây tốn chừng $1%, một ảnh chừng $2%."],
+  ["有 (\\d+) 个账号还没读到额度，没有算进来。", "Có $1 tài khoản chưa đọc được hạn mức nên chưa tính vào."],
+  ["额度读取于 (.*)", "Hạn mức đọc lúc $1"],
+  ["([\\d.,]+) 段视频", "$1 video"],
+  ["([\\d.,]+) 张图片", "$1 ảnh"],
+  ["或 ([\\d.,]+) 张图片", "hoặc $1 ảnh"],
+  ["剩 (\\d+)%", "Còn $1%"],
+  ["本周还剩 (\\d+)%", "Tuần này còn $1%"],
+  ["(\\d+) 天后重置", "Làm mới sau $1 ngày"],
+  ["(\\d+) 小时后重置", "Làm mới sau $1 giờ"],
+  ["视频暂停到 (.*)", "Tạm ngưng video đến $1"],
+  ["(\\d+) 个异常", "$1 tài khoản lỗi"],
+  ["(\\d+) 个未检测", "$1 chưa kiểm tra"],
+  ["(\\d+) 个连不上", "$1 proxy không kết nối được"],
+  ["(\\d+) 个还没测试", "$1 proxy chưa thử"],
+  ["(\\d+) 个账号平均", "Trung bình của $1 tài khoản"],
+  ["正在检测 (\\d+)/(\\d+)", "Đang kiểm tra $1/$2"],
+  ["检测完成：(\\d+)/(\\d+) 个账号可用", "Đã kiểm tra xong: $1/$2 tài khoản dùng được"],
   ["需要 (\\d+) 张照片", "Cần $1 ảnh"],
   ["生成 (\\d+) 张图", "tạo $1 ảnh"],
-  ["(\\d+) 段视频", "$1 video"],
   ["还差 (\\d+) 张照片，补上后就能全部生成", "Còn thiếu $1 ảnh, thêm vào ô trống để tạo tất cả"],
   ["有 (\\d+) 个节点待生成", "$1 node đang chờ tạo"],
   ["由 (.*) 规划，描述和照片会发送到 (.*)", "$1 lên kịch bản. Mô tả và ảnh sẽ được gửi tới $2"],
@@ -2981,6 +3172,35 @@ function setLang(v){
 }
 /* 整句：中文 → 英文 */
 const I18N_EN = {
+  "总览": "Overview",
+  "剩余额度、账号、代理和已生成的数量。": "Remaining allowance, accounts, proxies and what you have made.",
+  "全部重新检测": "Check all again",
+  "本周大约还能生成": "This week you can still make about",
+  "段视频": "videos",
+  "张图片": "images",
+  "或": "or",
+  "每个账号本周剩余的额度": "Weekly allowance left on each account",
+  "每格是一个账号，填满表示本周额度还没用。": "Each cell is one account. A full cell means this week's allowance is untouched.",
+  "已生成": "Made",
+  "每个账号": "Each account",
+  "本周额度": "Weekly allowance",
+  "还能生成": "Can still make",
+  "已连通": "Connected",
+  "连不上": "Unreachable",
+  "还没测试": "Not tested yet",
+  "全部正常": "All working",
+  "没有账号使用代理": "No account uses a proxy",
+  "可用账号": "Working accounts",
+  "连通的代理": "Connected proxies",
+  "本周剩余额度": "Weekly allowance left",
+  "额外 token": "Additional tokens",
+  "不会过期，没有算进估算": "Never expire; not part of the estimate",
+  "近 7 天": "Last 7 days",
+  "最近 14 天每天生成的数量": "Made per day over the last 14 days",
+  "日期": "Date",
+  "还没读到额度": "Allowance not read yet",
+  "还没读到": "Not read yet",
+  "在账号池中查看": "Open in Account Pool",
   "描述想法，自动搭好节点": "Describe an idea, get the nodes",
   "你想做什么？": "What do you want to make?",
   "例如：用这双鞋的照片做 5 张商品图，其中一张在街头，最后做一段 8 秒视频": "For example: use this shoe photo to make 5 product pictures, one of them on the street, then an 8-second video",
@@ -3645,9 +3865,26 @@ const I18N_EN_HTML = {
 };
 /* 含变量的文案：[正则源码, 替换串]，按顺序匹配整段文本 */
 const I18N_EN_PATTERNS = ([
+  ["这是估算：muse\\.ai 只显示本周额度用了百分之几。按实际用量，一段约 10 秒的视频约占 ([\\d.,]+)%，一张图片约占 ([\\d.,]+)%。", "This is an estimate: muse.ai only shows what percentage of the weekly allowance is used. From real use, a 10-second video takes about $1% and an image about $2%."],
+  ["有 (\\d+) 个账号还没读到额度，没有算进来。", "$1 account(s) not included because their allowance has not been read yet."],
+  ["额度读取于 (.*)", "Allowance read $1"],
+  ["([\\d.,]+) 段视频", "$1 videos"],
+  ["([\\d.,]+) 张图片", "$1 images"],
+  ["或 ([\\d.,]+) 张图片", "or $1 images"],
+  ["剩 (\\d+)%", "$1% left"],
+  ["本周还剩 (\\d+)%", "$1% left this week"],
+  ["(\\d+) 天后重置", "Resets in $1 d"],
+  ["(\\d+) 小时后重置", "Resets in $1 h"],
+  ["视频暂停到 (.*)", "Video paused until $1"],
+  ["(\\d+) 个异常", "$1 with errors"],
+  ["(\\d+) 个未检测", "$1 not tested"],
+  ["(\\d+) 个连不上", "$1 unreachable"],
+  ["(\\d+) 个还没测试", "$1 not tested yet"],
+  ["(\\d+) 个账号平均", "Average of $1 account(s)"],
+  ["正在检测 (\\d+)/(\\d+)", "Checking $1/$2"],
+  ["检测完成：(\\d+)/(\\d+) 个账号可用", "Check finished: $1 of $2 accounts work"],
   ["需要 (\\d+) 张照片", "Needs $1 photos"],
   ["生成 (\\d+) 张图", "makes $1 images"],
-  ["(\\d+) 段视频", "$1 videos"],
   ["还差 (\\d+) 张照片，补上后就能全部生成", "$1 photo(s) missing; add them to generate everything"],
   ["有 (\\d+) 个节点待生成", "$1 nodes ready to generate"],
   ["由 (.*) 规划，描述和照片会发送到 (.*)", "Planned by $1. Your description and photos are sent to $2"],
@@ -4094,6 +4331,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     $('tab-' + b.dataset.t).classList.add('active');
     scrollTo(0, 0);
     tocSpy();
+    if (b.dataset.t === 'overview') loadOverview();
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();
@@ -4858,6 +5096,156 @@ async function testProxy(){
 $('proxyForm').addEventListener('submit', event => { event.preventDefault(); saveProxy(false); });
 $('proxyRemove').addEventListener('click', () => saveProxy(true));
 $('proxyTest').addEventListener('click', testProxy);
+
+/* ================= 总览 ================= */
+let overview = null;
+let ovProgress = null;            // 正在全部重新检测：{done, total}
+const OV_STATES = {ok: ['on', '可用'], new: ['', '未检测'], bad: ['off', '异常'], off: ['', '已禁用']};
+const OV_PROXIES = {live: ['on', '已连通'], dead: ['off', '连不上'], unknown: ['', '还没测试'], none: ['', '默认网络']};
+
+const ovNum = n => new Intl.NumberFormat(LANG).format(n);
+const ovTokens = n => new Intl.NumberFormat(LANG, {notation: 'compact', compactDisplay: 'long', maximumFractionDigits: 1}).format(n);
+const ovDate = (date, time) => new Intl.DateTimeFormat(LANG, {day: '2-digit', month: '2-digit', ...time}).format(date).replace('-', '/');
+const ovDay = day => ovDate(new Date(day + 'T12:00'));
+const ovTime = ts => ovDate(new Date(ts * 1000), {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+const ovPct = pct => Math.round(pct);
+/* 内容没变就不动，提示和选中的文字不会被每次刷新打断 */
+function ovPut(el, html){
+  if (el.ovHtml === html) return;
+  el.innerHTML = el.ovHtml = html;
+  $('ovTip').hidden = true;
+}
+
+async function loadOverview(){
+  try{
+    overview = await api('/admin/overview');
+    renderOverview();
+  }catch(e){
+    if (overview) return;         // 保留上一次读到的内容，下次刷新再试
+    $('ovEmpty').textContent = authOK === false ? '请先填入 API Key 并点「保存」' : '加载失败：' + e.message;
+  }
+}
+
+function renderOverview(){
+  if (!overview) return;
+  const {accounts: rows, totals, made, days, cost} = overview;
+  $('ovEmpty').hidden = !!rows.length;
+  $('ovPool').hidden = $('ovList').hidden = $('ovCheck').hidden = !rows.length;
+  ovPut($('ovEmpty'), '<p>还没有账号。添加一个 muse.ai 账号后就能开始生成。</p><button type="button" onclick="openAddAccount()">添加账号</button>');
+  $('ovCheck').disabled = !!ovProgress || !totals.enabled;
+  $('ovCheck').textContent = ovProgress ? `正在检测 ${ovProgress.done}/${ovProgress.total}` : '全部重新检测';
+  $('ovSub').textContent = totals.quota_at ? `额度读取于 ${ago(totals.quota_at)}` : '剩余额度、账号、代理和已生成的数量。';
+
+  $('ovVideos').textContent = ovNum(totals.videos_left);
+  $('ovImages').textContent = ovNum(totals.images_left);
+  $('ovCost').textContent = `这是估算：muse.ai 只显示本周额度用了百分之几。按实际用量，一段约 10 秒的视频约占 ${ovNum(cost.video)}%，一张图片约占 ${ovNum(cost.image)}%。`;
+  $('ovUnknown').textContent = totals.quota_unknown ? `有 ${totals.quota_unknown} 个账号还没读到额度，没有算进来。` : '';
+  $('ovCells').classList.toggle('is-many', rows.length > 24);
+  ovPut($('ovCells'), rows.filter(a => a.state !== 'off').map(a => {
+    const known = a.left_pct != null && a.state !== 'bad', pct = known ? ovPct(a.left_pct) : 0;
+    const tip = `<b data-no-i18n>${esc(a.label)}</b><span>${known ? `本周还剩 ${pct}%` : a.state === 'bad' ? '异常' : '还没读到额度'}</span>`;
+    return `<i class="${a.busy ? 'is-live ' : ''}${known ? '' : 'is-none'}" data-tip="${esc(tip)}"><b class="${ovLevel(pct)}" style="height:${pct}%"></b></i>`;
+  }).join(''));
+
+  const stat = (label, value, sub, bad) => `<div><dt>${label}</dt><dd><b data-no-i18n>${value}</b><small class="${bad ? 'bad' : ''}">${sub}</small></dd></div>`;
+  ovPut($('ovStats'), [
+    stat('可用账号', `${totals.ok}/${totals.enabled}`, totals.bad ? `${totals.bad} 个异常` : totals.new ? `${totals.new} 个未检测` : '全部正常', totals.bad),
+    stat('连通的代理', `${totals.proxies_live}/${totals.proxies}`, !totals.proxies ? '没有账号使用代理' : totals.proxies_dead ? `${totals.proxies_dead} 个连不上`
+      : totals.proxies_live < totals.proxies ? `${totals.proxies - totals.proxies_live} 个还没测试` : '全部正常', totals.proxies_dead),
+    stat('本周剩余额度', totals.left_pct == null ? '—' : ovPct(totals.left_pct) + '%', `${totals.quota_accounts} 个账号平均`),
+    stat('额外 token', ovTokens(totals.extra_tokens), '不会过期，没有算进估算'),
+  ].join(''));
+
+  ovPut($('ovMade'), ovChart('图片', made.image, days, 'image', '张图片') + ovChart('视频', made.video, days, 'video', '段视频'));
+  ovPut($('ovDays'), `<caption>最近 14 天每天生成的数量</caption><tr><th>日期</th><th>图片</th><th>视频</th></tr>`
+    + days.map(d => `<tr><td data-no-i18n>${ovDay(d.day)}</td><td data-no-i18n>${d.image}</td><td data-no-i18n>${d.video}</td></tr>`).join(''));
+  ovPut($('ovRows'), rows.map(ovRow).join(''));
+}
+
+const ovLevel = left => left > 50 ? '' : left > 20 ? 'warn' : 'bad';
+const ovState = ([cls, text]) => `<span class="ov-state ${cls}"><span class="led"></span><span>${text}</span></span>`;
+const ovUntil = ts => {
+  const left = ts - Date.now() / 1000;
+  return left >= 86400 ? `${Math.floor(left / 86400)} 天后重置` : `${Math.max(1, Math.ceil(left / 3600))} 小时后重置`;
+};
+
+/* 一种作品一张图：数量差很多，不能共用一条纵轴 */
+function ovChart(name, total, days, kind, unit){
+  const top = Math.max(...days.map(d => d[kind])), peak = days.findLastIndex(d => d[kind] === top);
+  const figure = (label, n) => `<div><dt>${label}</dt><dd data-no-i18n>${ovNum(n)}</dd></div>`;
+  return `<section class="ov-kind"><h3>${name}</h3>
+    <dl>${figure('今天', total.today)}${figure('近 7 天', total.week)}${figure('全部', total.all)}</dl>
+    <div class="ov-chart" aria-hidden="true">${days.map((d, i) => {
+      const tip = `<b data-no-i18n>${ovDay(d.day)}</b><span>${ovNum(d[kind])} ${unit}</span>`;
+      return `<span data-tip="${esc(tip)}">${top && i === peak ? `<em data-no-i18n>${ovNum(top)}</em>` : ''}<i style="height:${top ? d[kind] / top * 100 : 0}%"></i></span>`;
+    }).join('')}</div>
+    <div class="ov-axis" aria-hidden="true"><span data-no-i18n>${ovDay(days[0].day)}</span><span>今天</span></div></section>`;
+}
+
+function ovRow(a){
+  const checking = accBusy.has(a.id), {proxy} = a;
+  const quota = a.left_pct == null ? '<span class="ov-dim">还没读到</span>'
+    : `<b>剩 ${ovPct(a.left_pct)}%</b><span class="acc-bar" aria-hidden="true"><i class="${ovLevel(a.left_pct)}" style="width:${ovPct(a.left_pct)}%"></i></span>`
+      + (a.reset_at ? `<small title="${fmtTime(a.reset_at)}">${ovUntil(a.reset_at)}</small>` : '');
+  const room = a.left_pct == null || ['bad', 'off'].includes(a.state) ? '<span class="ov-dim" data-no-i18n>—</span>'
+    : a.video_paused_until ? `<span>${ovNum(a.images_left)} 张图片</span><small class="warn">视频暂停到 ${ovTime(a.video_paused_until)}</small>`
+    : `<span>${ovNum(a.videos_left)} 段视频</span><small>或 ${ovNum(a.images_left)} 张图片</small>`;
+  const status = checking ? '<span class="ov-state"><span class="spin"></span>正在检测…</span>'
+    : a.busy ? ovState(['is-live', '运行中']) : ovState(OV_STATES[a.state]);
+  const cell = (label, html) => `<td data-label="${esc(t(label))}">${html}</td>`;
+  return `<tr class="is-${a.state}"><th scope="row"><button type="button" onclick="ovOpen('${esc(a.id)}')" title="在账号池中查看" data-no-i18n>${esc(a.label)}</button></th>`
+    + cell('状态', status + (a.note && !checking ? `<small class="bad" data-mt>${esc(a.note)}</small>` : ''))
+    + cell('本周额度', quota) + cell('还能生成', room)
+    + cell('已生成', `<span>${ovNum(a.made.image)} 张图片</span><small>${ovNum(a.made.video)} 段视频</small>`)
+    + cell('代理', ovState(OV_PROXIES[proxy.state]) + (proxy.server ? `<small class="mono" data-no-i18n title="${esc(proxy.ip ? 'IP ' + proxy.ip : '')}">${esc(proxy.server.replace(/^http:\/\//, ''))}</small>` : ''))
+    + '</tr>';
+}
+
+function ovOpen(id){
+  accFilter = '';
+  accOpen.add(id);
+  goTab('pool');
+  renderPool();
+  document.querySelector(`#poolBody [data-st-task="${CSS.escape(id)}"]`)?.scrollIntoView({block: 'center'});
+}
+
+/* 逐个真实检测：先测代理，连得上再打开 muse.ai 读登录状态和额度；同时最多 3 个 */
+async function ovCheckAll(){
+  const queue = overview.accounts.filter(a => a.state !== 'off' && !accBusy.has(a.id));
+  if (ovProgress || !queue.length) return;
+  ovProgress = {done: 0, total: queue.length};
+  const lane = async () => {
+    for (let a; a = queue.shift();){
+      accBusy.set(a.id, '正在检测…');
+      renderOverview();
+      try{
+        const route = a.proxy.state === 'none' || await api(`/admin/accounts/${a.id}/proxy/test`, {method: 'POST'});
+        if (route === true || route.proxy_reachable) await api(`/admin/accounts/${a.id}/test`, {method: 'POST'});
+      }catch(e){ /* 正在生成的账号会被拒绝；其他结果都写在账号状态里 */ }
+      accBusy.delete(a.id);
+      ovProgress.done++;
+      await loadOverview();
+    }
+  };
+  await Promise.all([lane(), lane(), lane()]);
+  ovProgress = null;
+  loadPool();
+  await loadOverview();
+  const {ok, enabled} = overview.totals;
+  toast(`检测完成：${ok}/${enabled} 个账号可用`, ok === enabled ? 'ok' : 'warn');
+}
+
+/* 指着柱子或格子时显示具体数字 */
+$('tab-overview').addEventListener('pointerover', e => {
+  const mark = e.target.closest('[data-tip]'), tip = $('ovTip');
+  tip.hidden = !mark;
+  if (!mark) return;
+  tip.innerHTML = mark.dataset.tip;
+  const r = mark.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, Math.max(8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
+});
+$('tab-overview').addEventListener('pointerleave', () => { $('ovTip').hidden = true; });
 
 /* ================= 任务记录 ================= */
 let allTasks = [];
@@ -6978,6 +7366,7 @@ function refreshAll(){
 refreshAll();
 setInterval(() => {
   loadStatus(); loadPool();
+  if ($('tab-overview').classList.contains('active')) loadOverview();
   if ($('tab-tasks').classList.contains('active')) loadTasks();
 }, 8000);
 </script>

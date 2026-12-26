@@ -69,3 +69,6 @@ data/generation-queue.json
 # Canvas planning model settings, including API keys
 data/planner.json
 data/.planner-*
+
+# Overview counts of finished images and videos
+data/created.jsonl

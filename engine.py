@@ -1417,6 +1417,19 @@ class MuseEngine:
         return d ? (d.innerText || '') : '';
     })()"""
 
+    # The panel shows only a date; the answer it is drawn from also has the exact reset time.
+    _QUOTA_WATCH_JS = r"""(() => {
+        const send = window.fetch;
+        window.fetch = async (...args) => {
+            const reply = await send(...args);
+            if (args[1]?.method === 'POST') reply.clone().text().then(text => {
+                const at = text.match(/"resetsAt":(\d{10})\b/);
+                if (at) window.__museResetsAt = Number(at[1]);
+            }).catch(() => {});
+            return reply;
+        };
+    })()"""
+
     def _quota_click(self, expr: str, error: str, timeout: float = 8.0):
         deadline = time.monotonic() + timeout
         while True:
@@ -1447,12 +1460,16 @@ class MuseEngine:
         self._close_page()
         try:
             self.ensure_page(cookies, expires, account_id=account_id)
+            self.page.js(self._QUOTA_WATCH_JS)
             self._quota_click(self._QUOTA_SETTINGS_JS, '找不到设置入口（Settings／設定／设置）')
             self._quota_click(self._QUOTA_MENU_JS, '设置菜单未出现可识别的设置项')
             deadline = time.monotonic() + 12.0
             while True:
                 parsed = self._parse_quota(self.page.js(self._QUOTA_DIALOG_JS) or '')
                 if parsed['found']:
+                    reset_at = self.page.js('window.__museResetsAt || 0')
+                    if isinstance(reset_at, int) and reset_at > 0:
+                        parsed['weekly_reset_at'] = reset_at
                     return parsed
                 if time.monotonic() >= deadline:
                     raise MuseGenerationError('额度面板未读到有效用量；旧缓存未覆盖')

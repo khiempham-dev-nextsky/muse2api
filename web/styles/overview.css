@@ -1,0 +1,98 @@
+  /* ---------- 总览 ---------- */
+  #tab-overview [hidden]{display:none!important}
+  :where(#tab-overview) :is(h2,h3,p,dl,dd){margin:0}
+  :where(#tab-overview) small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+  #tab-overview .bad{color:#f3a496}
+  #tab-overview .warn{color:var(--warn)}
+  #ovEmpty p{margin-bottom:14px}
+
+  .ov-left{
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px clamp(32px,6vw,96px);align-items:end;
+    padding:clamp(20px,2.4vw,34px);border-radius:26px;background:rgba(255,240,228,.045)
+  }
+  .ov-lead h2{font-size:14px;font-weight:500;color:var(--muted)}
+  .ov-big{display:flex;align-items:baseline;gap:14px;font-size:clamp(20px,1.7vw,24px);font-weight:300;white-space:nowrap}
+  .ov-big b{font-size:clamp(64px,7.4vw,108px);font-weight:200;line-height:1.08;letter-spacing:-.045em}
+  .ov-or{font-size:15px;color:var(--muted)}
+  .ov-or b{font-weight:500;color:var(--text)}
+  .ov-share>p{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .ov-note{grid-column:1/-1;max-width:96ch;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+  /* 每个账号一格电量 */
+  .ov-cells{display:flex;gap:6px;height:112px}
+  .ov-cells>i{position:relative;flex:1 1 0;min-width:8px;max-width:84px;overflow:hidden;border-radius:9px;background:rgba(255,240,228,.1);transition:background-color .15s}
+  .ov-cells>i:hover{background:rgba(255,240,228,.2)}
+  .ov-cells b{position:absolute;inset:auto 0 0;border-radius:0 0 9px 9px;background:var(--fill)}
+  .ov-cells b.warn{background:var(--warn)}
+  .ov-cells b.bad{background:var(--bad)}
+  .ov-cells .is-none{background:none;border:1px dashed var(--line2)}
+  .ov-cells .is-live{box-shadow:0 0 0 2px var(--live)}
+  .ov-cells.is-many{flex-wrap:wrap;height:auto}
+  .ov-cells.is-many>i{flex:none;width:16px;height:34px;border-radius:5px}
+  .ov-cells.is-many b{border-radius:0 0 5px 5px}
+
+  .ov-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;padding:24px clamp(20px,2.4vw,34px) 0}
+  .ov-stats dt{font-size:13px;color:var(--muted)}
+  .ov-stats b{font-size:26px;font-weight:300;letter-spacing:-.02em;line-height:1.35}
+
+  h2.ov-title{margin:40px 0 14px;font-size:19px;font-weight:400;letter-spacing:-.01em}
+  .ov-made{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .ov-kind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 20px;padding:20px 24px 16px;border-radius:20px;background:rgba(255,240,228,.035)}
+  .ov-kind h3{font-size:15px;font-weight:500}
+  .ov-kind dl{display:flex;gap:26px;text-align:right}
+  .ov-kind dt{font-size:12px;color:var(--muted)}
+  .ov-kind dd{font-size:18px;font-variant-numeric:tabular-nums}
+  .ov-chart{grid-column:1/-1;display:flex;height:132px;padding-top:22px;border-bottom:1px solid var(--line2)}
+  .ov-chart>span{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .ov-chart i{width:min(24px,calc(100% - 4px));flex:none;border-radius:4px 4px 0 0;background:var(--info);transition:background-color .15s}
+  .ov-chart i:not([style="height:0%"]){min-height:3px}
+  .ov-chart>span:hover i{background:var(--fill)}
+  .ov-chart em{flex:none;height:22px;margin-top:-22px;font-style:normal;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+  .ov-axis{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:-10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ov-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .ov-tip{
+    position:fixed;z-index:90;display:grid;padding:7px 11px;border-radius:10px;font-size:12.5px;line-height:1.45;pointer-events:none;
+    background:#2a201c;border:1px solid var(--line2);box-shadow:0 10px 28px rgba(0,0,0,.5);font-variant-numeric:tabular-nums
+  }
+  .ov-tip b{font-weight:500}
+  .ov-tip span{color:var(--muted)}
+
+  .ov-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  .ov-table :is(th,td){padding:14px 24px 14px 0;text-align:left;vertical-align:top;font-weight:400;border-bottom:1px solid var(--line)}
+  .ov-table :is(th,td):first-child{padding-left:4px}
+  .ov-table :is(th,td):last-child{padding-right:4px}
+  .ov-table th:nth-child(1){width:15%}
+  .ov-table th:nth-child(2){width:23%}
+  .ov-table th:nth-child(3){width:17%}
+  .ov-table th:nth-child(4){width:17%}
+  .ov-table th:nth-child(5){width:11%}
+  .ov-table thead th{padding-block:0 10px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .ov-table th button{padding:0;background:none;color:var(--text);font-size:14px;font-weight:500;text-align:left;border-radius:4px;overflow-wrap:anywhere}
+  .ov-table th button:hover{text-decoration:underline;text-underline-offset:4px}
+  .ov-table td>b{font-weight:500}
+  .ov-table .acc-bar{max-width:150px;margin-top:7px}
+  .ov-table td .mono{overflow-wrap:anywhere}
+  .ov-table small[data-mt]{max-width:44ch;line-height:1.5;overflow-wrap:anywhere}
+  .ov-table .is-off{opacity:.62}
+  .ov-dim{color:var(--muted)}
+  .ov-state{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .ov-state .spin{margin:0}
+  .ov-state.is-live .led{background:var(--live)}
+
+  @media (max-width:960px){
+    .ov-left{grid-template-columns:minmax(0,1fr)}
+    .ov-cells{height:84px}
+    .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ov-made{grid-template-columns:minmax(0,1fr)}
+    .ov-table thead{position:absolute;clip-path:inset(50%)}
+    .ov-table tbody{display:grid;gap:8px}
+    .ov-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:16px;border-radius:18px;background:rgba(255,240,228,.035)}
+    .ov-table :is(th,td),.ov-table :is(th,td):is(:first-child,:last-child){padding:0;border:0}
+    .ov-table td::before{content:attr(data-label);display:block;margin-bottom:2px;font-size:12px;color:var(--muted)}
+    .ov-table tbody th{width:auto}
+    .ov-table :is(th,td:last-child){grid-column:1/-1}
+  }
+  @media (max-width:600px){
+    .ov-kind{grid-template-columns:minmax(0,1fr);padding:18px 16px 14px}
+    .ov-kind dl{justify-content:space-between;text-align:left}
+  }

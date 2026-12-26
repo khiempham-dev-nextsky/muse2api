@@ -291,14 +291,16 @@ class Store:
 
     @staticmethod
     def _weekly_reset_ts(acc: dict) -> int:
-        """Parse the account quota snapshot's weekly reset date to a timestamp."""
+        """The snapshot's weekly reset: the exact time Muse sent, else the date shown on its page."""
         quota = acc.get("quota") or {}
+        if quota.get("weekly_reset_at"):
+            return int(quota["weekly_reset_at"])
         text = str(quota.get("weekly_reset") or "").strip()
         if not text:
             return 0
         text = text.rstrip(".")
         now_dt = _dt.datetime.now()
-        fmts = ("%b %d, %Y", "%B %d, %Y", "%b %d", "%B %d",
+        fmts = ("%b %d, %Y", "%B %d, %Y", "%b %d", "%B %d", "%d %b", "%d %B",
                 "%Y-%m-%d", "%Y/%m/%d", "%m-%d", "%m/%d")
         for fmt in fmts:
             try:
@@ -311,6 +313,12 @@ class Store:
                     parsed = parsed.replace(year=now_dt.year + 1)
             return int(parsed.timestamp())
         return 0
+
+    @classmethod
+    def weekly_reset_at(cls, acc: dict) -> int:
+        """When the weekly allowance is surely renewed; a date without a time counts from the end of that day."""
+        at = cls._weekly_reset_ts(acc)
+        return at if not at or (acc.get("quota") or {}).get("weekly_reset_at") else at + 86400
 
     def is_video_cooling(self, acc: dict, now: float | None = None) -> bool:
         cur = now if now is not None else time.time()

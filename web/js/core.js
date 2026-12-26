@@ -219,6 +219,7 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     $('tab-' + b.dataset.t).classList.add('active');
     scrollTo(0, 0);
     tocSpy();
+    if (b.dataset.t === 'overview') loadOverview();
     if (b.dataset.t === 'studio') loadStudio();
     if (b.dataset.t === 'canvas') loadCanvas();
     if (b.dataset.t === 'canvas' || b.dataset.t === 'settings') plannerLoad();

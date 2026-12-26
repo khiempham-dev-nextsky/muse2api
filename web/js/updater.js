@@ -56,5 +56,6 @@ function refreshAll(){
 refreshAll();
 setInterval(() => {
   loadStatus(); loadPool();
+  if ($('tab-overview').classList.contains('active')) loadOverview();
   if ($('tab-tasks').classList.contains('active')) loadTasks();
 }, 8000);

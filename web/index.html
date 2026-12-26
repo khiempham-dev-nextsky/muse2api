@@ -142,8 +142,8 @@
     </select>
     <div id="proxyFields">
       <label for="proxyServer">代理地址或完整链接</label>
-      <input id="proxyServer" type="text" placeholder="socks5://user:password@proxy.example.com:1080" autocomplete="off" spellcheck="false">
-      <p class="hint">可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。</p>
+      <input id="proxyServer" type="text" placeholder="proxy.example.com:8080:user:password" autocomplete="off" spellcheck="false">
+      <p class="hint">可直接粘贴 host:port:user:pass 或完整链接，立即测试，无需先保存。不写协议时按 HTTP 处理；SOCKS5 代理请在最前面加 socks5://。</p>
       <details class="proxy-auth"><summary>手动填写认证信息（可选）</summary>
       <label for="proxyUsername">代理用户名（可选）</label>
       <input id="proxyUsername" type="text" autocomplete="off" spellcheck="false">

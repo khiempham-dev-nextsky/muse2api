@@ -188,7 +188,7 @@ const I18N_VI_UI = {
   "代理": "Proxy",
   "代理地址": "Địa chỉ proxy",
   "代理地址或完整链接": "Địa chỉ hoặc link proxy đầy đủ",
-  "可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。": "Dán thẳng link HTTP, SOCKS5 hoặc SOCKS5h có sẵn tên và mật khẩu rồi thử ngay, không cần lưu trước.",
+  "可直接粘贴 host:port:user:pass 或完整链接，立即测试，无需先保存。不写协议时按 HTTP 处理；SOCKS5 代理请在最前面加 socks5://。": "Dán thẳng dạng host:port:user:pass hoặc link đầy đủ rồi thử ngay, không cần lưu trước. Nếu không ghi giao thức, app hiểu là proxy HTTP. Với proxy SOCKS5, hãy thêm socks5:// ở đầu.",
   "手动填写认证信息（可选）": "Tự nhập tên và mật khẩu (không bắt buộc)",
   "测试连通性": "Thử kết nối",
   "正在通过当前输入的代理检测出口与 Muse 会话…": "Đang thử proxy và phiên Muse…",

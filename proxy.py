@@ -4,11 +4,17 @@ from __future__ import annotations
 import base64
 from contextlib import contextmanager
 import ipaddress
+import re
 import select
 import socket
 import socketserver
 import threading
 from urllib.parse import quote, unquote, urlsplit
+
+BAD_ADDRESS = ("代理格式不正确，请使用 host:port:user:pass、http://user:pass@host:port "
+               "或 socks5://user:pass@host:port")
+# host:port or host:port:user:pass as proxy sellers list them, with an optional scheme.
+_LISTED_PROXY = re.compile(r"(?:([a-z0-9]+)://)?(\[[^\]\s]+\]|[^\s:/@\[\]]+):(\d+)(?::([^\s:]+):(\S+))?", re.I)
 
 
 def normalize_server(value: str) -> str:
@@ -26,16 +32,31 @@ def normalize_server(value: str) -> str:
         host = f"[{host}]" if ":" in host else host.encode("idna").decode("ascii")
         return f"{parsed.scheme}://{host}:{port}"
     except (ValueError, UnicodeError):
-        raise ValueError("Use http://host:port, socks5://host:port or socks5h://host:port") from None
+        raise ValueError(BAD_ADDRESS) from None
 
 
 def split_proxy_url(value: dict) -> dict:
-    """Normalize a pasted proxy URL before field validation; URL credentials take precedence."""
+    """Normalize a pasted proxy before field validation; pasted credentials take precedence.
+
+    Without a scheme the proxy is HTTP. Credentials are percent-decoded only in the URL form;
+    host:port:user:pass is taken literally because sellers do not encode it.
+    """
     raw = value.get("server")
     if not isinstance(raw, str):
         return value
+    raw = raw.strip()
     try:
-        parsed = urlsplit(raw.strip())
+        listed = _LISTED_PROXY.fullmatch(raw)
+        # With a scheme, an "@" always means the standard URL form.
+        if listed and not (listed[1] and "@" in raw):
+            scheme, host, port, username, password = listed.groups()
+            server = f"{scheme or 'http'}://{host}:{port}"
+            if username is None:
+                return {**value, "server": server}
+            return {**value, "server": normalize_server(server), "username": username, "password": password}
+        if "@" in raw and "://" not in raw:
+            raw = "http://" + raw
+        parsed = urlsplit(raw)
         if parsed.username is None and parsed.password is None:
             return value
         origin = parsed._replace(netloc=parsed.netloc.rsplit("@", 1)[-1]).geturl()
@@ -43,7 +64,7 @@ def split_proxy_url(value: dict) -> dict:
                 "username": unquote(parsed.username or "", errors="strict"),
                 "password": unquote(parsed.password or "", errors="strict")}
     except (ValueError, UnicodeError):
-        raise ValueError("Invalid proxy URL; use http://user:password@host:port or socks5://user:password@host:port") from None
+        raise ValueError(BAD_ADDRESS) from None
 
 
 def public_proxy(proxy: dict | None) -> dict | None:

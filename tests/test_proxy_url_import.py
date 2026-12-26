@@ -14,12 +14,25 @@ with tempfile.TemporaryDirectory() as home:
  ('socks5h://user:p%40ss%3A%2F%23%25@proxy.example:1080','socks5h://proxy.example:1080','user','p@ss:/#%'),
  ('http://us%65r:p%40ss@[::1]:8080','http://[::1]:8080','user','p@ss'),
  ('socks5://user:pass@proxy.example','socks5://proxy.example:1080','user','pass'),
- ('http://user:pass@proxy.example','http://proxy.example:80','user','pass')]
+ ('http://user:pass@proxy.example','http://proxy.example:80','user','pass'),
+ # host:port:user:pass as proxy sellers list it: HTTP unless a scheme is given, never percent-decoded
+ ('198.51.100.10:6242:fixture:example-password','http://198.51.100.10:6242','fixture','example-password'),
+ (' proxy.example:8080:user:p@ss:w%40rd/#1\n','http://proxy.example:8080','user','p@ss:w%40rd/#1'),
+ ('socks5://198.51.100.10:1080:user:pass','socks5://198.51.100.10:1080','user','pass'),
+ ('[::1]:8080:user:pass','http://[::1]:8080','user','pass'),
+ ('user:123456@proxy.example:8080','http://proxy.example:8080','user','123456')]
  for link,server,user,password in examples:
   model=app.AccountProxy(server=link,username='stale-manual-user',password='stale-manual-password')
   assert model.configuration()=={'server':server,'username':user,'password':password}
   assert model.model_dump(mode="json")["password"]=="**********" and "@" not in model.server
  print('PASS: full HTTP/SOCKS5/SOCKS5h URLs, encoded credentials, IPv6 and default ports')
+ assert app.AccountProxy(server='198.51.100.10:6242').configuration()=={'server':'http://198.51.100.10:6242','username':'','password':''}
+ assert app.AccountProxy(server='198.51.100.10:6242',username='u',password='p').configuration()=={'server':'http://198.51.100.10:6242','username':'u','password':'p'}
+ for bad in ['proxy.example','proxy.example:user:pass','198.51.100.10:6242:user','198.51.100.10:6242:user:','198.51.100.10:99999:user:pass','https://198.51.100.10:443:user:pass','vless://198.51.100.10:443:user:pass','198.51.100.10:80:user:pa ss']:
+  try: app.AccountProxy(server=bad)
+  except ValueError as error: assert '代理格式不正确' in str(error)
+  else: raise AssertionError('accepted '+bad)
+ print('PASS: host:port:user:pass with and without a scheme, bare host:port and malformed lists')
  saved={'server':'socks5://127.0.0.1:1080','username':'fixture','password':'keep-secret'}
  assert app.AccountProxy(server=saved['server'],username='fixture').configuration(saved)==saved
  a=app.store.add_account({'hatch_sess':'synthetic-cookie'},'fixture')
@@ -52,7 +65,7 @@ with tempfile.TemporaryDirectory() as home:
    assert public['proxy']['server']=='socks5://127.0.0.1:1081' and public['proxy']['has_password']
    assert 'draft-secret' not in json.dumps(public)
    assert app.store.get_account(a['id'])['proxy']['password']=='draft-secret'
-   for bad in ['https://draft:do-not-echo@host:443','socks5://draft:do-not-echo@host:99999','socks5://draft:do-not-echo@host:1080/path']:
+   for bad in ['https://draft:do-not-echo@host:443','socks5://draft:do-not-echo@host:99999','socks5://draft:do-not-echo@host:1080/path','host:99999:draft:do-not-echo','https://host:443:draft:do-not-echo']:
     r=await client.request('PATCH','/admin/accounts/'+a['id'],json_data={'proxy':{'server':bad}})
     assert r.status_code==422
     assert 'do-not-echo' not in json.dumps(r.json())

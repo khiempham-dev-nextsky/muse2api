@@ -723,11 +723,11 @@ class AccountProxy(BaseModel):
     @classmethod
     def validate_username(cls, value):
         if ":" in value or any(ord(c) < 32 for c in value):
-            raise ValueError("Proxy username cannot contain a colon or control characters")
+            raise ValueError("代理用户名不能包含冒号或控制字符")
         try:
             value.encode("latin-1")
         except UnicodeError:
-            raise ValueError("Proxy credentials must use Latin-1 characters") from None
+            raise ValueError("代理用户名和密码只能使用 Latin-1 字符") from None
         return value
 
     @field_validator("password")
@@ -737,7 +737,7 @@ class AccountProxy(BaseModel):
             try:
                 value.get_secret_value().encode("latin-1")
             except UnicodeError:
-                raise ValueError("Proxy credentials must use Latin-1 characters") from None
+                raise ValueError("代理用户名和密码只能使用 Latin-1 字符") from None
         return value
 
     def configuration(self, previous=None):
@@ -747,7 +747,7 @@ class AccountProxy(BaseModel):
             if previous.get("server") == self.server and previous.get("username", "") == self.username:
                 password = previous.get("password", "")
             elif self.username:
-                raise HTTPException(400, "Enter the proxy password when changing its server or username")
+                raise HTTPException(400, "修改代理地址或用户名后，请重新输入代理密码")
             else:
                 password = ""
         return {"server": self.server, "username": self.username, "password": password}

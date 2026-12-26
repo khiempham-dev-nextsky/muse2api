@@ -136,7 +136,7 @@ async function api(path, opts){
     let msg = '';
     if (data) {
       if (typeof data.detail === 'string') msg = data.detail;
-      else if (Array.isArray(data.detail)) msg = data.detail.map(e => e.msg || 'Invalid value').join('; ');
+      else if (Array.isArray(data.detail)) msg = data.detail.map(e => (e.msg || 'Invalid value').replace(/^Value error, /, '')).join('; ');
       else if (typeof data.message === 'string') msg = data.message;
       else if (data.error) msg = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
     }

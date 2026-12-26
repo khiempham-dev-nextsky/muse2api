@@ -2005,8 +2005,8 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
     </select>
     <div id="proxyFields">
       <label for="proxyServer">代理地址或完整链接</label>
-      <input id="proxyServer" type="text" placeholder="socks5://user:password@proxy.example.com:1080" autocomplete="off" spellcheck="false">
-      <p class="hint">可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。</p>
+      <input id="proxyServer" type="text" placeholder="proxy.example.com:8080:user:password" autocomplete="off" spellcheck="false">
+      <p class="hint">可直接粘贴 host:port:user:pass 或完整链接，立即测试，无需先保存。不写协议时按 HTTP 处理；SOCKS5 代理请在最前面加 socks5://。</p>
       <details class="proxy-auth"><summary>手动填写认证信息（可选）</summary>
       <label for="proxyUsername">代理用户名（可选）</label>
       <input id="proxyUsername" type="text" autocomplete="off" spellcheck="false">
@@ -2100,6 +2100,10 @@ const I18N_VI = {
   "暂无未冷却的可用视频账号，请稍后再试或导入新账号": "Hiện không có tài khoản nào tạo được video vì đều đang tạm ngưng. Hãy thử lại sau hoặc thêm tài khoản mới.",
   "视频缩略图暂不可用": "Chưa có ảnh thu nhỏ của video",
   "请输入代理链接": "Hãy nhập link proxy",
+  "代理格式不正确，请使用 host:port:user:pass、http://user:pass@host:port 或 socks5://user:pass@host:port": "Proxy sai định dạng. Hãy nhập kiểu host:port:user:pass, http://user:pass@host:port hoặc socks5://user:pass@host:port.",
+  "代理用户名不能包含冒号或控制字符": "Tên đăng nhập proxy không được có dấu hai chấm hoặc ký tự điều khiển",
+  "代理用户名和密码只能使用 Latin-1 字符": "Tên và mật khẩu proxy chỉ dùng được chữ không dấu, số và ký hiệu thông thường",
+  "修改代理地址或用户名后，请重新输入代理密码": "Bạn vừa đổi địa chỉ hoặc tên đăng nhập proxy, hãy nhập lại mật khẩu proxy",
   "请输入代理链接或先保存该账号的代理": "Hãy nhập link proxy hoặc lưu proxy cho tài khoản này trước",
   "代理出口检测未成功，请检查代理连接或认证": "Kiểm tra proxy không thành công. Hãy xem lại kết nối hoặc thông tin đăng nhập proxy.",
   "代理出口检测失败，请检查代理地址、认证和网络": "Kiểm tra proxy thất bại. Hãy xem lại địa chỉ, thông tin đăng nhập và mạng.",
@@ -2501,7 +2505,7 @@ const I18N_VI_UI = {
   "代理": "Proxy",
   "代理地址": "Địa chỉ proxy",
   "代理地址或完整链接": "Địa chỉ hoặc link proxy đầy đủ",
-  "可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。": "Dán thẳng link HTTP, SOCKS5 hoặc SOCKS5h có sẵn tên và mật khẩu rồi thử ngay, không cần lưu trước.",
+  "可直接粘贴 host:port:user:pass 或完整链接，立即测试，无需先保存。不写协议时按 HTTP 处理；SOCKS5 代理请在最前面加 socks5://。": "Dán thẳng dạng host:port:user:pass hoặc link đầy đủ rồi thử ngay, không cần lưu trước. Nếu không ghi giao thức, app hiểu là proxy HTTP. Với proxy SOCKS5, hãy thêm socks5:// ở đầu.",
   "手动填写认证信息（可选）": "Tự nhập tên và mật khẩu (không bắt buộc)",
   "测试连通性": "Thử kết nối",
   "正在通过当前输入的代理检测出口与 Muse 会话…": "Đang thử proxy và phiên Muse…",
@@ -2979,10 +2983,14 @@ const I18N_EN = {
   "关闭预览": "Close preview",
   "代理配置已保存，账号浏览器状态待测试": "Proxy saved; account browser status still needs testing",
   "代理地址或完整链接": "Proxy address or full URL",
-  "可直接粘贴包含用户名和密码的 HTTP、SOCKS5 或 SOCKS5h 链接，立即测试，无需先保存。": "Paste an HTTP, SOCKS5 or SOCKS5h URL including credentials and test it immediately, without saving.",
+  "可直接粘贴 host:port:user:pass 或完整链接，立即测试，无需先保存。不写协议时按 HTTP 处理；SOCKS5 代理请在最前面加 socks5://。": "Paste host:port:user:pass or a full URL and test it immediately, without saving. Without a scheme it is treated as HTTP; for a SOCKS5 proxy, put socks5:// in front.",
   "手动填写认证信息（可选）": "Enter credentials manually (optional)",
   "测试连通性": "Test connection",
   "请输入代理链接": "Enter a proxy URL",
+  "代理格式不正确，请使用 host:port:user:pass、http://user:pass@host:port 或 socks5://user:pass@host:port": "The proxy format is not valid. Use host:port:user:pass, http://user:pass@host:port or socks5://user:pass@host:port",
+  "代理用户名不能包含冒号或控制字符": "The proxy username cannot contain a colon or control characters",
+  "代理用户名和密码只能使用 Latin-1 字符": "The proxy username and password must use Latin-1 characters",
+  "修改代理地址或用户名后，请重新输入代理密码": "Enter the proxy password again after changing its address or username",
   "请输入代理链接或先保存该账号的代理": "Enter a proxy URL or save a proxy for this account first",
   "正在通过当前输入的代理检测出口与 Muse 会话…": "Checking egress and Muse session through the entered proxy…",
   "取消": "Cancel",
@@ -3917,7 +3925,7 @@ async function api(path, opts){
     let msg = '';
     if (data) {
       if (typeof data.detail === 'string') msg = data.detail;
-      else if (Array.isArray(data.detail)) msg = data.detail.map(e => e.msg || 'Invalid value').join('; ');
+      else if (Array.isArray(data.detail)) msg = data.detail.map(e => (e.msg || 'Invalid value').replace(/^Value error, /, '')).join('; ');
       else if (typeof data.message === 'string') msg = data.message;
       else if (data.error) msg = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
     }

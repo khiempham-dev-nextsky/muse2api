@@ -23,7 +23,7 @@ OpenAI 兼容:
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 import asyncio
 import copy
@@ -68,6 +68,7 @@ from store import (
     min_expiry,
     needs_one_tap_renewal,
 )
+from login_windows import LoginWindows, account_payload, can_show_windows
 from generation_timing import QueuePolicy, QueueSettings, TaskTiming
 from planner import (INSTRUCTIONS, TEXT_INSTRUCTIONS, BadPlan, PlannerError, PlannerSettings, PlannerStore,
                      PlanRequest, TextRequest, complete, correction, describe, read_plan)
@@ -2865,6 +2866,52 @@ def add_account(req: AccountRequest, _=Depends(auth)):
                         if missing else "")}
 
 
+# ------------------------- 管理：直接登录（在这台电脑上开登录窗口） -------------------------
+class LoginWindowsRequest(BaseModel):
+    accounts: str = Field(default="", max_length=20_000)   # 每行一个代理，或只写账号数量
+    lang: Literal["zh", "vi", "en"] = "zh"
+
+
+def _save_login(label: str, cookies: dict, proxy: dict | None) -> str:
+    try:
+        return add_account(AccountRequest(**account_payload(label, cookies, proxy)))["warning"]
+    except HTTPException as exc:
+        raise RuntimeError(exc.detail) from None
+
+
+login_windows = LoginWindows(_save_login)
+
+
+def _login_windows_available(request: Request) -> bool:
+    """窗口开在运行服务的电脑上，所以只有就在这台电脑上打开管理页时才有用。"""
+    local = request.client is not None and request.client.host in ("127.0.0.1", "::1")
+    return local and "x-forwarded-for" not in request.headers and can_show_windows()
+
+
+@app.get("/admin/login-windows")
+def get_login_windows(request: Request, _=Depends(auth)):
+    return {"available": _login_windows_available(request), **login_windows.state()}
+
+
+@app.post("/admin/login-windows")
+def open_login_windows(req: LoginWindowsRequest, request: Request, _=Depends(auth)):
+    if not _login_windows_available(request):
+        raise HTTPException(400, "只能在运行 muse2api 的这台电脑上打开登录窗口，并且需要装有 Chrome 或 Edge")
+    try:
+        started = login_windows.start(req.accounts, req.lang, {a.get("label") or "" for a in store.list_accounts()})
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+    if not started:
+        raise HTTPException(409, "登录窗口已经打开，请先完成登录或点「停止」")
+    return get_login_windows(request)
+
+
+@app.delete("/admin/login-windows")
+def close_login_windows(request: Request, _=Depends(auth)):
+    login_windows.stop()
+    return get_login_windows(request)
+
+
 # One short-lived receipt per account; credentials are represented only by a hash.
 _PROXY_TEST_RECEIPTS: dict[str, dict] = {}
 _PROXY_TEST_RECEIPT_TTL = 300
@@ -3611,4 +3658,5 @@ async def _startup():
 
 @app.on_event("shutdown")
 def _shutdown():
+    login_windows.stop(wait=10)
     engine.stop()

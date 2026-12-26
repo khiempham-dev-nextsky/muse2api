@@ -275,11 +275,11 @@ async function loadApikey(){
     showBase(d.base_url || (location.origin + '/v1'));
     renderKey();
     fillExtFields(d.base_url);
-    $('cmdText').textContent = buildCmd(d.base_url);
+    fillCmds(d.base_url);
   }catch(e){
     showBase(location.origin + '/v1');
     fillExtFields(location.origin);
-    $('cmdText').textContent = '（先填入 API Key，这里会生成完整命令）';
+    for (const id of ['cmdMany', 'cmdText']) $(id).textContent = '（先填入 API Key，这里会生成完整命令）';
   }
 }
 
@@ -293,9 +293,13 @@ function renderKey(){
 }
 function toggleKey(){ keyShown = !keyShown; renderKey(); }
 
-function buildCmd(baseUrl){
+/* 本机脚本的两条命令；macOS / Linux 上通常只有 python3 */
+function fillCmds(baseUrl){
   const root = (baseUrl || location.origin).replace(/\/v1\/?$/, '').replace(/\/+$/, '');
-  return `python get_muse_cookie.py --base ${root} --key ${realKey || '你的API_KEY'} --label muse-01`;
+  const python = /Win/.test(navigator.platform) ? 'python' : 'python3';
+  const cmd = `${python} get_muse_cookie.py --base ${root} --key ${realKey || '你的API_KEY'} --lang ${LANG}`;
+  $('cmdMany').textContent = cmd + ' --many';
+  $('cmdText').textContent = cmd + ' --label muse-01';
 }
 
 async function copyText(v){
@@ -315,7 +319,7 @@ async function copyText(v){
 async function copyEl(id){ await copyText($(id).value); }
 async function copyKey(){ await copyText(realKey); }
 async function cp(btn){ await copyText(btn.closest('.code').querySelector('pre').textContent); }
-async function copyCmd(){ await copyText($('cmdText').textContent); }
+async function copyCmd(id){ await copyText($(id).textContent); }
 async function copyExKey(){ await copyText($('exKey').value); }
 
 /* 扩展方案：把 BASE URL / API Key 填进页面上的复制框 */
@@ -350,7 +354,7 @@ async function rotateKey(){
     localStorage.setItem(KEY_STORE, KEY);
     $('key').value = KEY;
     keyShown = true; renderKey();
-    $('cmdText').textContent = buildCmd($('inBase').value);
+    fillCmds($('inBase').value);
     toast('已生成新 Key 并立即生效，本页已自动更新', 'ok');
   }catch(e){ toast('生成失败：' + e.message, 'bad'); }
 }

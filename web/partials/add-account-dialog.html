@@ -6,9 +6,28 @@
   </header>
 
   <div class="filter-chips" role="tablist" aria-label="获取方式">
+    <button type="button" class="chip" role="tab" id="coptTabWeb" aria-controls="coptWeb" aria-selected="false" data-copt="web" onclick="setCookieOpt('web')" hidden><span>直接登录</span><small>推荐</small></button>
     <button type="button" class="chip" role="tab" id="coptTabExt" aria-controls="coptExt" aria-selected="true" data-copt="ext" onclick="setCookieOpt('ext')"><span>浏览器扩展</span><small>推荐</small></button>
     <button type="button" class="chip" role="tab" id="coptTabPaste" aria-controls="coptPaste" aria-selected="false" data-copt="paste" onclick="setCookieOpt('paste')"><span>粘贴 Cookie</span></button>
     <button type="button" class="chip" role="tab" id="coptTabCli" aria-controls="coptCli" aria-selected="false" data-copt="cli" onclick="setCookieOpt('cli')"><span>本机脚本</span></button>
+  </div>
+
+  <!-- 直接登录：每个账号一个窗口，开在这台电脑上 -->
+  <div class="copt-panel" id="coptWeb" data-copt-panel="web" role="tabpanel" aria-labelledby="coptTabWeb">
+    <form id="loginForm">
+      <label for="loginProxies">代理，每行一个账号</label>
+      <textarea id="loginProxies" rows="6" placeholder="host:port:user:pass&#10;socks5://host:port:user:pass" spellcheck="false" autocomplete="off"></textarea>
+      <p class="hint" data-i18n="login-proxies-hint">每个账号打开一个独立的窗口，最多同时 5 个。不用代理就直接输入账号数量，例如 <code>3</code>。想自己起名就写成 <code>名称 | host:port:user:pass</code>。</p>
+      <div id="loginError" class="form-error" role="alert"></div>
+      <button type="submit" id="loginStart">登录 1 个账号</button>
+    </form>
+    <div id="loginProgress" hidden>
+      <div class="login-head">
+        <p id="loginNote" role="status"></p>
+        <button type="button" class="ghost" id="loginStop" onclick="stopLogins()">停止</button>
+      </div>
+      <ul class="login-list" id="loginList"></ul>
+    </div>
   </div>
 
   <!-- 浏览器扩展 -->
@@ -135,7 +154,7 @@
           <label for="newLabel">账号标签</label>
           <input type="text" id="newLabel" placeholder="例如 muse-main" autocomplete="off">
         </div>
-        <div id="accError" role="alert"></div>
+        <div id="accError" class="form-error" role="alert"></div>
         <button type="submit" id="accSubmit">导入账号</button>
       </form>
     </div>
@@ -143,7 +162,7 @@
 
   <!-- 本机脚本 -->
   <div class="copt-panel" id="coptCli" data-copt-panel="cli" role="tabpanel" aria-labelledby="coptTabCli">
-    <p class="hint" data-i18n="cli-script-hint">适合习惯命令行，或者想用独立浏览器登录的人。脚本只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。</p>
+    <p class="hint" data-i18n="cli-script-hint">适合一次导入多个账号，或者想用独立浏览器登录的人。脚本只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。</p>
     <div class="stepbox">
       <div class="stepno">1</div>
       <div class="step-main">
@@ -158,8 +177,14 @@
       <div class="stepno">2</div>
       <div class="step-main">
         <b>运行（地址和密钥已帮你填好）</b>
+        <p class="hint" data-i18n="cli-folder-hint">先在终端进入脚本所在的文件夹，例如 <code>cd ~/Downloads</code>。</p>
+        <h3 class="cmd-name">一次导入多个账号</h3>
+        <pre class="code"><span id="cmdMany">正在生成命令…</span></pre>
+        <p class="hint" data-i18n="cli-many-hint">运行后粘贴代理列表，每行一个账号，例如 <code>host:port:user:pass</code>；不用代理就直接输入账号数量。每个账号一个窗口，登录后代理会一起保存。</p>
+        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd('cmdMany')">复制命令</button></div>
+        <h3 class="cmd-name">只导入一个账号</h3>
         <pre class="code"><span id="cmdText">正在生成命令…</span></pre>
-        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd()">复制命令</button></div>
+        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd('cmdText')">复制命令</button></div>
       </div>
     </div>
     <div class="stepbox">

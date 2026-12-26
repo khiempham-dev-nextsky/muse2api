@@ -45,6 +45,7 @@ def slow_refresh(*_, **__):
 
 
 m._keepalive_loop = no_background_renewal
+m.can_show_windows = lambda: False          # as on a server; test_login_windows.py covers this computer
 m._probe_account_sync = fake_renew
 m._sync_cookies = lambda aid: True
 m.engine.start = lambda *_, **__: None
@@ -132,7 +133,9 @@ try:
     wait("document.querySelector('.toast')")
     assert js("window.__copied") == KEY and js("$('toasts').matches(':popover-open')")
     js("document.querySelector('[data-copt=cli]').click()")
-    assert js("$('coptCli').checkVisibility() && $('cmdText').textContent").endswith(f"--base http://127.0.0.1:{port} --key {KEY} --label muse-01")
+    for box, ending in (("cmdMany", "--many"), ("cmdText", "--label muse-01")):
+        command = js(f"$('{box}').checkVisibility() && $('{box}').textContent + '|' + LANG").split("|")
+        assert command[0].endswith(f" get_muse_cookie.py --base http://127.0.0.1:{port} --key {KEY} --lang {command[1]} {ending}"), command
 
     # Pasting: an empty or unreadable cookie is explained in place, then one account and a batch are imported.
     js("document.querySelector('[data-copt=paste]').click()")

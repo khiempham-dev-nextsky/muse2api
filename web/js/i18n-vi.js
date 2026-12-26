@@ -40,6 +40,8 @@ const I18N_VI = {
   "非法文件名": "Tên file không hợp lệ",
   "未解析到任何 cookie，请检查格式": "Không đọc được cookie nào. Hãy kiểm tra định dạng.",
   "未解析到 cookie": "Không đọc được cookie",
+  "只能在运行 muse2api 的这台电脑上打开登录窗口，并且需要装有 Chrome 或 Edge": "Chỉ mở được cửa sổ đăng nhập trên chính máy đang chạy app, và máy cần có Chrome hoặc Edge.",
+  "登录窗口已经打开，请先完成登录或点「停止」": "Đang có cửa sổ đăng nhập mở sẵn. Hãy đăng nhập xong hoặc bấm Dừng trước.",
   "账号不存在": "Tài khoản không tồn tại",
   "该账号没有 cookie": "Tài khoản này không có cookie",
   "账号无有效 cookie": "Tài khoản không có cookie hợp lệ",

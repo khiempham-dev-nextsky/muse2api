@@ -50,7 +50,7 @@ async function loadStatus(){
 }
 
 function refreshAll(){
-  loadStatus(); loadPool().then(() => { if ($('tab-studio').classList.contains('active')) loadStudio(); }); loadApikey();
+  loadStatus(); loadPool().then(() => { if ($('tab-studio').classList.contains('active')) loadStudio(); }); loadApikey(); loadLogins();
 }
 
 refreshAll();

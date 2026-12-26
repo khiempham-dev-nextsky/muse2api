@@ -47,8 +47,8 @@ def split_proxy_url(value: dict) -> dict:
     raw = raw.strip()
     try:
         listed = _LISTED_PROXY.fullmatch(raw)
-        # With a scheme, an "@" always means the standard URL form.
-        if listed and not (listed[1] and "@" in raw):
+        # With a scheme, "@host:port" at the end means the standard URL form; any other "@" is in the password.
+        if listed and not (listed[1] and re.search(r"@[^@]+:\d+/?$", raw)):
             scheme, host, port, username, password = listed.groups()
             server = f"{scheme or 'http'}://{host}:{port}"
             if username is None:

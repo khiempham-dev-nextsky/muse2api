@@ -214,16 +214,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenu
 window.addEventListener('scroll', closeRowMenus, true);
 
 /* ================= 添加账号 / 更新 Cookie ================= */
-/* opt 是方式（ext / paste / cli）；给了 id 就是替换该账号的 cookie */
-function openAddAccount(opt = 'ext', id = ''){
+/* opt 是方式（web / ext / paste / cli）；给了 id 就是替换该账号的 cookie */
+function openAddAccount(opt = logins.available ? 'web' : 'ext', id = ''){
   clearAccForm();
+  loadLogins();
   $('accTarget').innerHTML = '<option value="">新账号</option>'
     + accounts.map(a => `<option value="${esc(a.id)}" data-no-i18n>${esc(a.label)}</option>`).join('');
   $('accTarget').value = id;
   $('accTargetBox').hidden = !accounts.length;
   if (realKey){
     fillExtFields($('inBase').value);
-    $('cmdText').textContent = buildCmd($('inBase').value);
+    fillCmds($('inBase').value);
   }
   updateAccTarget();
   setCookieOpt(opt);
@@ -247,7 +248,84 @@ function clearAccForm(){
   $('accError').textContent = '';
 }
 /* close 事件可能迟到：窗口已经重新打开时不能清掉新填的内容 */
-$('accDialog').addEventListener('close', () => { if (!$('accDialog').open) clearAccForm(); });
+$('accDialog').addEventListener('close', () => {
+  if ($('accDialog').open) return;
+  clearAccForm();
+  if (!logins.running) loginRecent = false;
+});
+
+/* ================= 直接登录：在这台电脑上开登录窗口 ================= */
+let logins = {available: false, running: false, accounts: []};
+let loginTimer = 0, loginLines = [], loginRecent = false;   // loginRecent：这批的结果还没看过
+const LOGIN_STATES = {queued: '还没打开', open: '等待登录', todo: '还差一步', done: '已导入', failed: '未成功', stopped: '已停止'};
+
+async function loadLogins(){
+  clearTimeout(loginTimer);
+  try{ showLogins(await api('/admin/login-windows')); }catch(e){ /* 下一次再读 */ }
+  if (logins.running) loginTimer = setTimeout(loadLogins, 1500);
+}
+function showLogins(next){
+  const done = s => s.accounts.filter(a => a.state === 'done').length;
+  const before = logins, saved = done(next);
+  logins = next;
+  if (next.running) loginRecent = true;
+  /* 能直接登录时就不需要命令行脚本 */
+  $('coptTabWeb').hidden = !next.available;
+  $('coptTabCli').hidden = next.available;
+  document.querySelector('#coptTabExt small').hidden = next.available;
+  $('loginForm').hidden = next.running;
+  $('loginStop').hidden = !next.running;
+  $('loginStop').disabled = next.stopping;
+  $('loginProgress').hidden = !loginRecent;
+  $('loginNote').textContent = next.stopping ? '正在关闭窗口…'
+    : next.running ? '请在弹出的窗口里登录 muse.ai。看到聊天界面后等几秒，会自动导入并关闭窗口。如果要求安全验证，请先做完。不要点退出登录。'
+    : `已导入 ${saved} 个，未导入 ${next.accounts.length - saved} 个`;
+  $('loginList').innerHTML = next.accounts.map(a => `<li class="is-${a.state}">
+      <b data-no-i18n>${esc(a.label)}</b><span class="mono" data-no-i18n>${esc(a.proxy)}</span>
+      <span class="login-state">${LOGIN_STATES[a.state]}</span>${['todo', 'failed'].includes(a.state) ? `<p>${esc(a.text)}</p>` : ''}</li>`).join('');
+  if (before.running && saved > done(before)) loadPool();
+  if (before.running && !next.running) finishLogins(saved);
+}
+/* 全部成功就回到账号列表；否则只留下没成功的，改好后可以再登录一次 */
+function finishLogins(saved){
+  const left = logins.accounts.map((a, i) => a.state === 'done' ? -1 : i).filter(i => i >= 0);
+  $('loginProxies').value = !left.length ? ''
+    : loginLines.length === logins.accounts.length ? left.map(i => loginLines[i]).join('\n') : String(left.length);
+  countLogins();
+  if (left.length) toast(`已导入 ${saved} 个，未导入 ${left.length} 个`, 'warn');
+  else toast(`成功导入 ${saved} 个账号`, 'ok');
+  if (!left.length && $('accDialog').open && $('coptWeb').classList.contains('active')){
+    $('accDialog').close();
+    accFilter = '';
+    goTab('pool');
+  }
+}
+const readLogins = () => $('loginProxies').value.split('\n').map(line => line.trim()).filter(Boolean);
+function countLogins(){
+  const lines = readLogins();
+  $('loginStart').textContent = `登录 ${lines.length === 1 && /^\d{1,4}$/.test(lines[0]) ? +lines[0] : lines.length || 1} 个账号`;
+}
+$('loginProxies').addEventListener('input', () => { $('loginError').textContent = ''; countLogins(); });
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  loginLines = readLogins();
+  $('loginError').textContent = '';
+  $('loginStart').disabled = true;
+  try{
+    showLogins(await api('/admin/login-windows', {method:'POST', body: JSON.stringify({accounts: loginLines.join('\n'), lang: LANG})}));
+    loadLogins();
+  }catch(err){
+    $('loginError').textContent = err.message;
+  }finally{
+    $('loginStart').disabled = false;
+  }
+});
+async function stopLogins(){
+  $('loginStop').disabled = true;
+  try{ showLogins(await api('/admin/login-windows', {method:'DELETE'})); }
+  catch(e){ toast(e.message, 'bad'); }
+  loadLogins();
+}
 
 async function addAccount(){
   const id = $('accTarget').value, raw = $('newCookie').value.trim();

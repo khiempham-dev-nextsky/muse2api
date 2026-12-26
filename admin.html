@@ -860,6 +860,7 @@
   .step-main>b{font-weight:500;font-size:14.5px}
   .step-main .hint:last-child{margin-bottom:0}
   .step-main label{margin-top:12px}
+  .cmd-name{margin:18px 0 0;font-size:13px;font-weight:500;color:var(--text)}
   .step-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .step-btns :is(button,a),.acc-add .copyline button{border-radius:999px}
   .btnlike{display:inline-flex;align-items:center;background:var(--fill);color:var(--on-fill);padding:9px 16px;font-size:13px;font-weight:500;transition:var(--touch)}
@@ -867,7 +868,25 @@
   .btnlike:hover{background:#fff;color:var(--on-fill)}
   .btnlike.ghostlike{background:transparent;border:1px solid var(--line);color:var(--text)}
   .btnlike.ghostlike:hover{background:rgba(255,255,255,.06);border-color:var(--line2)}
-  .acc-add pre.code{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .acc-add pre.code{margin:8px 0 10px;padding:12px 16px;font-size:12.5px;line-height:1.7;color:#eadfd6;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  /* 直接登录：每个账号一行，显示登录到哪一步 */
+  #loginForm{max-width:640px}
+  .login-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;margin-top:16px}
+  .login-head p{margin:0;max-width:64ch;font-size:13.5px;line-height:1.6;color:var(--text)}
+  .login-head button{flex:none;border-radius:999px}
+  .login-list{display:grid;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+  .login-list li{
+    display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;
+    padding:12px 16px;border-radius:14px;background:rgba(255,240,228,.045);font-size:13px
+  }
+  .login-list b{font-weight:500;overflow-wrap:anywhere}
+  .login-list .mono{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+  .login-list p{grid-column:1/-1;margin:2px 0 0;color:#f3a496;font-size:12.5px;overflow-wrap:anywhere}
+  .login-state{color:var(--muted)}
+  :is(.is-open,.is-todo) .login-state,.login-list .is-todo p{color:var(--warn)}
+  .is-done .login-state{color:var(--ok)}
+  .is-failed .login-state{color:#f3a496}
 
   .olsteps{margin:8px 0 12px;padding-left:22px;font-size:13px;line-height:1.7;color:var(--muted)}
   .olsteps li{padding:4px 0 4px 4px}
@@ -878,7 +897,7 @@
   .acc-paste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:32px;padding-top:4px}
   .acc-paste form{align-self:start;padding:4px 20px 20px;border-radius:18px;background:rgba(255,240,228,.045)}
   .acc-paste form .hint{margin:8px 0 0}
-  #accError:not(:empty){margin-top:12px;color:var(--bad);font-size:13px;overflow-wrap:anywhere}
+  .form-error:not(:empty){margin-top:12px;color:var(--bad);font-size:13px;overflow-wrap:anywhere}
   #accSubmit{width:100%;margin-top:18px;border-radius:999px;padding:11px}
 
   .acc-life{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -935,6 +954,8 @@
     .acc-foot p{flex-basis:100%}
     .acc-foot button{margin-left:0}
     .acc-paste{grid-template-columns:minmax(0,1fr);gap:20px}
+    .login-list li{grid-template-columns:minmax(0,1fr) auto}
+    .login-list .mono{grid-column:1/-1;grid-row:2}
     .acc-paste form{order:-1}
   }
   @media (max-width:600px){
@@ -1816,9 +1837,28 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
   </header>
 
   <div class="filter-chips" role="tablist" aria-label="获取方式">
+    <button type="button" class="chip" role="tab" id="coptTabWeb" aria-controls="coptWeb" aria-selected="false" data-copt="web" onclick="setCookieOpt('web')" hidden><span>直接登录</span><small>推荐</small></button>
     <button type="button" class="chip" role="tab" id="coptTabExt" aria-controls="coptExt" aria-selected="true" data-copt="ext" onclick="setCookieOpt('ext')"><span>浏览器扩展</span><small>推荐</small></button>
     <button type="button" class="chip" role="tab" id="coptTabPaste" aria-controls="coptPaste" aria-selected="false" data-copt="paste" onclick="setCookieOpt('paste')"><span>粘贴 Cookie</span></button>
     <button type="button" class="chip" role="tab" id="coptTabCli" aria-controls="coptCli" aria-selected="false" data-copt="cli" onclick="setCookieOpt('cli')"><span>本机脚本</span></button>
+  </div>
+
+  <!-- 直接登录：每个账号一个窗口，开在这台电脑上 -->
+  <div class="copt-panel" id="coptWeb" data-copt-panel="web" role="tabpanel" aria-labelledby="coptTabWeb">
+    <form id="loginForm">
+      <label for="loginProxies">代理，每行一个账号</label>
+      <textarea id="loginProxies" rows="6" placeholder="host:port:user:pass&#10;socks5://host:port:user:pass" spellcheck="false" autocomplete="off"></textarea>
+      <p class="hint" data-i18n="login-proxies-hint">每个账号打开一个独立的窗口，最多同时 5 个。不用代理就直接输入账号数量，例如 <code>3</code>。想自己起名就写成 <code>名称 | host:port:user:pass</code>。</p>
+      <div id="loginError" class="form-error" role="alert"></div>
+      <button type="submit" id="loginStart">登录 1 个账号</button>
+    </form>
+    <div id="loginProgress" hidden>
+      <div class="login-head">
+        <p id="loginNote" role="status"></p>
+        <button type="button" class="ghost" id="loginStop" onclick="stopLogins()">停止</button>
+      </div>
+      <ul class="login-list" id="loginList"></ul>
+    </div>
   </div>
 
   <!-- 浏览器扩展 -->
@@ -1945,7 +1985,7 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
           <label for="newLabel">账号标签</label>
           <input type="text" id="newLabel" placeholder="例如 muse-main" autocomplete="off">
         </div>
-        <div id="accError" role="alert"></div>
+        <div id="accError" class="form-error" role="alert"></div>
         <button type="submit" id="accSubmit">导入账号</button>
       </form>
     </div>
@@ -1953,7 +1993,7 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
 
   <!-- 本机脚本 -->
   <div class="copt-panel" id="coptCli" data-copt-panel="cli" role="tabpanel" aria-labelledby="coptTabCli">
-    <p class="hint" data-i18n="cli-script-hint">适合习惯命令行，或者想用独立浏览器登录的人。脚本只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。</p>
+    <p class="hint" data-i18n="cli-script-hint">适合一次导入多个账号，或者想用独立浏览器登录的人。脚本只用 Python 标准库，<b>不需要 pip 安装任何东西</b>。</p>
     <div class="stepbox">
       <div class="stepno">1</div>
       <div class="step-main">
@@ -1968,8 +2008,14 @@ task = requests.post(URL, headers=AUTH, json={<span class="s">"prompt"</span>: <
       <div class="stepno">2</div>
       <div class="step-main">
         <b>运行（地址和密钥已帮你填好）</b>
+        <p class="hint" data-i18n="cli-folder-hint">先在终端进入脚本所在的文件夹，例如 <code>cd ~/Downloads</code>。</p>
+        <h3 class="cmd-name">一次导入多个账号</h3>
+        <pre class="code"><span id="cmdMany">正在生成命令…</span></pre>
+        <p class="hint" data-i18n="cli-many-hint">运行后粘贴代理列表，每行一个账号，例如 <code>host:port:user:pass</code>；不用代理就直接输入账号数量。每个账号一个窗口，登录后代理会一起保存。</p>
+        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd('cmdMany')">复制命令</button></div>
+        <h3 class="cmd-name">只导入一个账号</h3>
         <pre class="code"><span id="cmdText">正在生成命令…</span></pre>
-        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd()">复制命令</button></div>
+        <div class="step-btns"><button type="button" class="ghost" onclick="copyCmd('cmdText')">复制命令</button></div>
       </div>
     </div>
     <div class="stepbox">
@@ -2082,6 +2128,8 @@ const I18N_VI = {
   "非法文件名": "Tên file không hợp lệ",
   "未解析到任何 cookie，请检查格式": "Không đọc được cookie nào. Hãy kiểm tra định dạng.",
   "未解析到 cookie": "Không đọc được cookie",
+  "只能在运行 muse2api 的这台电脑上打开登录窗口，并且需要装有 Chrome 或 Edge": "Chỉ mở được cửa sổ đăng nhập trên chính máy đang chạy app, và máy cần có Chrome hoặc Edge.",
+  "登录窗口已经打开，请先完成登录或点「停止」": "Đang có cửa sổ đăng nhập mở sẵn. Hãy đăng nhập xong hoặc bấm Dừng trước.",
   "账号不存在": "Tài khoản không tồn tại",
   "该账号没有 cookie": "Tài khoản này không có cookie",
   "账号无有效 cookie": "Tài khoản không có cookie hợp lệ",
@@ -2466,12 +2514,25 @@ const I18N_VI_UI = {
   "推荐": "Nên dùng",
   "粘贴 Cookie": "Dán cookie",
   "本机脚本": "Chạy script",
+  "直接登录": "Đăng nhập ngay",
+  "代理，每行一个账号": "Proxy, mỗi dòng một tài khoản",
+  "还没打开": "Chưa mở",
+  "等待登录": "Chờ đăng nhập",
+  "还差一步": "Còn một bước",
+  "已导入": "Đã nhập",
+  "未成功": "Chưa được",
+  "已停止": "Đã dừng",
+  "停止": "Dừng",
+  "正在关闭窗口…": "Đang đóng cửa sổ…",
+  "请在弹出的窗口里登录 muse.ai。看到聊天界面后等几秒，会自动导入并关闭窗口。如果要求安全验证，请先做完。不要点退出登录。": "Đăng nhập muse.ai trong các cửa sổ vừa mở. Vào được khung chat thì đợi vài giây, app tự nhập tài khoản rồi đóng cửa sổ. Nếu bị đòi xác minh thì làm xong bước đó trước. Đừng bấm đăng xuất.",
   "下载 muse2api-extension.zip": "Tải muse2api-extension.zip",
   "导入到": "Nhập vào",
   "新账号": "Tài khoản mới",
   "下载脚本": "Tải script",
   "运行（地址和密钥已帮你填好）": "Chạy lệnh (đã điền sẵn địa chỉ và key)",
   "复制命令": "Sao chép lệnh",
+  "一次导入多个账号": "Nhiều tài khoản cùng lúc",
+  "只导入一个账号": "Chỉ một tài khoản",
   "在弹出的浏览器窗口里登录 muse.ai": "Đăng nhập muse.ai trong cửa sổ vừa mở",
   "脚本会自动抓取并上传 cookie，然后关闭窗口。": "Script tự lấy cookie, gửi lên app rồi đóng cửa sổ.",
   "可选工作区令牌，缺少时不阻止导入": "Token máy ảo Muse, thiếu vẫn nhập được",
@@ -2840,7 +2901,10 @@ const I18N_VI_HTML = {
   "manual-copy-hint": "Không cần cài gì: chép cookie từ <b>request headers trong tab Network</b>. Console không đọc được cookie httpOnly nên không dùng được.",
   "manual-copy-steps": "<li>Mở và đăng nhập <code>https://muse.ai/</code>, dừng ở màn hình chat</li><li>Nhấn <kbd>F12</kbd> để mở công cụ nhà phát triển, chọn tab <b>Network</b></li><li>Nhấn <kbd>F5</kbd> tải lại trang để danh sách yêu cầu hiện ra</li><li>Bấm vào <b>một yêu cầu muse.ai bất kỳ</b> (cái đầu tiên cũng được)</li><li>Bên phải, mở <b>Headers</b> rồi kéo xuống <b>Request Headers</b></li><li>Tìm dòng bắt đầu bằng <code>cookie:</code> và <b>chép toàn bộ phần sau dấu hai chấm</b> (từ <code>hatch_sess=</code> đến hết dòng)</li>",
   "manual-copy-warn": "Đừng chép dòng <code>set-cookie</code> ở response headers, dòng đó chỉ có một phần cookie.",
-  "cli-script-hint": "Dành cho người quen dòng lệnh hoặc muốn đăng nhập bằng trình duyệt riêng. Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.",
+  "login-proxies-hint": "Mỗi tài khoản mở một cửa sổ riêng, tối đa 5 cửa sổ cùng lúc. Không dùng proxy thì gõ số tài khoản, ví dụ <code>3</code>. Muốn tự đặt tên thì viết <code>tên | host:port:user:pass</code>.",
+  "cli-script-hint": "Dùng khi muốn nhập nhiều tài khoản cùng lúc, hoặc muốn đăng nhập bằng trình duyệt riêng. Script chỉ dùng thư viện có sẵn của Python, <b>không cần cài gì bằng pip</b>.",
+  "cli-folder-hint": "Trước tiên, trong Terminal hãy chuyển tới thư mục chứa script, ví dụ <code>cd ~/Downloads</code>.",
+  "cli-many-hint": "Chạy lệnh rồi dán danh sách proxy, mỗi dòng một tài khoản, ví dụ <code>host:port:user:pass</code>. Không dùng proxy thì gõ số tài khoản. Mỗi tài khoản có một cửa sổ riêng, đăng nhập xong proxy được lưu kèm luôn.",
   "models-hint": "muse.ai tự chọn khả năng phù hợp nên trường <code>model</code> chỉ để tương thích. Các tên quen thuộc như <code>gpt-4o</code>, <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code>, <code>dall-e-3</code> được chuyển sang khả năng tương ứng; tên lạ được gửi nguyên và không làm đổi kết quả.",
   "auth-hint": "Trừ <code>/healthz</code>, <code>/readyz</code> và <code>/v1/media/*</code>, mọi API đều cần <code>Authorization: Bearer &lt;API Key&gt;</code>. Trong các ví dụ dưới đây, <code>$MUSE2API_KEY</code> là API Key của bạn.",
   "video-status-hint": "Cứ vài giây hỏi lại một lần đến khi <code>status</code> là <code>completed</code> hoặc <code>failed</code>. Lý do lỗi nằm trong <code>error</code>.",
@@ -2869,13 +2933,15 @@ const I18N_VI_UI_PATTERNS = ([
   ["剩 (\\d+) 小时", "Còn $1 giờ"],
   ["出口 IP：(.*)", "IP ra mạng: $1"],
   ["工作区状态：(.*)", "Không gian làm việc: $1"],
-  ["(python get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1API_KEY_CUA_BAN$2"],
+  ["(python3? get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1API_KEY_CUA_BAN$2"],
   ["包含 (\\d+) 个文件：", "Có $1 file: "],
   ["额度：(.*?)，周用量已用 (.*?)%，额外剩 (.*)", "Hạn mức: gói $1, tuần này đã dùng $2%, còn thêm $3"],
   ["额度：(.*?)，周用量已用 (.*?)%", "Hạn mức: gói $1, tuần này đã dùng $2%"],
   ["(\\d+) 个账号已过期", "$1 tài khoản đã hết hạn"],
   ["，另有 (\\d+) 个即将过期（(.*)）。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1 tài khoản khác sắp hết hạn ($2). Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
   ["，(.*)。过期的账号无法生成，请重新登录一次（约 30 秒）。", ": $1. Tài khoản hết hạn không tạo được, hãy đăng nhập lại (khoảng 30 giây)."],
+  ["登录 (\\d+) 个账号", "Đăng nhập $1 tài khoản"],
+  ["已导入 (\\d+) 个，未导入 (\\d+) 个", "Đã nhập $1 tài khoản, $2 chưa được"],
   ["成功导入 (\\d+) 个账号", "Đã nhập $1 tài khoản"],
   ["([✓✗] )(.*?)；额度读取失败：(.*)", "$1$2; không đọc được hạn mức: $3"],
   ["([✓✗] .*?)；额度已刷新：(.*?)%", "$1; tuần này đã dùng $2%"],
@@ -3240,12 +3306,25 @@ const I18N_EN = {
   "推荐": "Recommended",
   "粘贴 Cookie": "Paste a cookie",
   "本机脚本": "Local script",
+  "直接登录": "Sign in here",
+  "代理，每行一个账号": "Proxies, one line per account",
+  "还没打开": "Not opened yet",
+  "等待登录": "Waiting for sign-in",
+  "还差一步": "One more step",
+  "已导入": "Imported",
+  "未成功": "Not imported",
+  "已停止": "Stopped",
+  "停止": "Stop",
+  "正在关闭窗口…": "Closing the windows…",
+  "请在弹出的窗口里登录 muse.ai。看到聊天界面后等几秒，会自动导入并关闭窗口。如果要求安全验证，请先做完。不要点退出登录。": "Sign in to muse.ai in the windows that opened. Once you see the chat, wait a few seconds: the account is imported and the window closes. If a security check comes up, finish it first. Do not sign out.",
   "下载 muse2api-extension.zip": "Download muse2api-extension.zip",
   "导入到": "Import into",
   "新账号": "New account",
   "下载脚本": "Download the script",
   "运行（地址和密钥已帮你填好）": "Run it (address and key are already filled in)",
   "复制命令": "Copy command",
+  "一次导入多个账号": "Several accounts at once",
+  "只导入一个账号": "One account",
   "在弹出的浏览器窗口里登录 muse.ai": "Log in to muse.ai in the window that opens",
   "脚本会自动抓取并上传 cookie，然后关闭窗口。": "The script captures and uploads the cookies, then closes the window.",
   "可选工作区令牌，缺少时不阻止导入": "Optional workspace token; a missing one does not block import",
@@ -3488,6 +3567,8 @@ const I18N_EN = {
   "文件不存在": "File not found",
   "未解析到任何 cookie，请检查格式": "No cookies could be parsed; please check the format",
   "未解析到 cookie": "No cookies could be parsed",
+  "只能在运行 muse2api 的这台电脑上打开登录窗口，并且需要装有 Chrome 或 Edge": "Sign-in windows only open on the computer that runs muse2api, and it needs Chrome or Edge",
+  "登录窗口已经打开，请先完成登录或点「停止」": "Sign-in windows are already open. Finish signing in or press Stop first",
   "账号不存在": "Account not found",
   "该账号没有 cookie": "This account has no cookies",
   "没有可用账号": "No available account",
@@ -3550,7 +3631,10 @@ const I18N_EN_HTML = {
   "manual-copy-hint": "No extension needed: copy the cookie from <b>the request headers in the \"Network\" panel</b>. The Console cannot read httpOnly cookies, so it won't work there.",
   "manual-copy-steps": "<li>Open and log in to <code>https://muse.ai/</code> and stay on the chat screen</li><li>Press <kbd>F12</kbd> to open developer tools and switch to the <b>Network</b> panel</li><li>Press <kbd>F5</kbd> to reload the page so the request list fills up</li><li>Click <b>any muse.ai request</b> in the list (the first one is fine)</li><li>On the right, open <b>Headers</b> and scroll down to <b>Request Headers</b></li><li>Find the line starting with <code>cookie:</code> and <b>copy the whole string after the colon</b> (from <code>hatch_sess=</code> to the end of the line)</li>",
   "manual-copy-warn": "Do not copy <code>set-cookie</code> from the response headers; it only has some of the cookies.",
-  "cli-script-hint": "For people who like the command line or want to log in with a separate browser. The script only uses the Python standard library and <b>needs nothing installed via pip</b>.",
+  "login-proxies-hint": "Each account opens its own window, up to 5 at once. Without proxies, just type the number of accounts, e.g. <code>3</code>. To name an account, write <code>name | host:port:user:pass</code>.",
+  "cli-script-hint": "For adding several accounts at once, or logging in with a separate browser. The script only uses the Python standard library and <b>needs nothing installed via pip</b>.",
+  "cli-folder-hint": "First go to the folder with the script in your terminal, for example <code>cd ~/Downloads</code>.",
+  "cli-many-hint": "After it starts, paste your proxies, one line per account, for example <code>host:port:user:pass</code>. Without proxies, just type the number of accounts. Each account gets its own window, and its proxy is saved with it once you sign in.",
   "models-hint": "muse.ai picks the capability by itself, so <code>model</code> is only there for compatibility. Common names such as <code>gpt-4o</code>, <code>claude-sonnet-4</code>, <code>deepseek-chat</code>, <code>gemini-2.5-pro</code> and <code>dall-e-3</code> map to the matching capability; unknown names are passed through and do not change the result.",
   "auth-hint": "Every endpoint except <code>/healthz</code>, <code>/readyz</code> and <code>/v1/media/*</code> needs <code>Authorization: Bearer &lt;API Key&gt;</code>. <code>$MUSE2API_KEY</code> in the samples below stands for your API Key.",
   "video-status-hint": "Ask every few seconds until <code>status</code> is <code>completed</code> or <code>failed</code>. The reason for a failure is in <code>error</code>.",
@@ -3579,7 +3663,7 @@ const I18N_EN_PATTERNS = ([
   ["(\\d+) 小时前", "$1 h ago"],
   ["(\\d+) 天前", "$1 d ago"],
   ["服务返回了无法解析的响应 \\(HTTP (\\d+)\\)，请稍后重试或查看服务器日志", "The service returned an unparseable response (HTTP $1); try again later or check the server logs"],
-  ["(python get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1YOUR_API_KEY$2"],
+  ["(python3? get_muse_cookie\\.py .*--key )你的API_KEY( .*)", "$1YOUR_API_KEY$2"],
   ["包含 (\\d+) 个文件：", "Contains $1 files: "],
   ["额度：(.*?)，周用量已用 (.*?)%，额外剩 (.*)", "Quota: $1, weekly usage $2% used, extra left $3"],
   ["额度：(.*?)，周用量已用 (.*?)%", "Quota: $1, weekly usage $2% used"],
@@ -3591,6 +3675,8 @@ const I18N_EN_PATTERNS = ([
   ["(\\d+) 个账号已过期", "$1 account(s) expired"],
   ["，另有 (\\d+) 个即将过期（(.*)）。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1 more expiring soon ($2). Expired accounts cannot generate; please log in again (about 30 seconds)."],
   ["，(.*)。过期的账号无法生成，请重新登录一次（约 30 秒）。", ", $1. Expired accounts cannot generate; please log in again (about 30 seconds)."],
+  ["登录 (\\d+) 个账号", "Sign in to $1 account(s)"],
+  ["已导入 (\\d+) 个，未导入 (\\d+) 个", "Imported $1, $2 not imported"],
   ["成功导入 (\\d+) 个账号", "Imported $1 account(s)"],
   ["([✓✗] )(.*?)；额度读取失败：(.*)", "$1$2; quota read failed: $3"],
   ["([✓✗] )(.*?)；额度已刷新：(.*?)%", "$1$2; quota refreshed: $3%"],
@@ -4064,11 +4150,11 @@ async function loadApikey(){
     showBase(d.base_url || (location.origin + '/v1'));
     renderKey();
     fillExtFields(d.base_url);
-    $('cmdText').textContent = buildCmd(d.base_url);
+    fillCmds(d.base_url);
   }catch(e){
     showBase(location.origin + '/v1');
     fillExtFields(location.origin);
-    $('cmdText').textContent = '（先填入 API Key，这里会生成完整命令）';
+    for (const id of ['cmdMany', 'cmdText']) $(id).textContent = '（先填入 API Key，这里会生成完整命令）';
   }
 }
 
@@ -4082,9 +4168,13 @@ function renderKey(){
 }
 function toggleKey(){ keyShown = !keyShown; renderKey(); }
 
-function buildCmd(baseUrl){
+/* 本机脚本的两条命令；macOS / Linux 上通常只有 python3 */
+function fillCmds(baseUrl){
   const root = (baseUrl || location.origin).replace(/\/v1\/?$/, '').replace(/\/+$/, '');
-  return `python get_muse_cookie.py --base ${root} --key ${realKey || '你的API_KEY'} --label muse-01`;
+  const python = /Win/.test(navigator.platform) ? 'python' : 'python3';
+  const cmd = `${python} get_muse_cookie.py --base ${root} --key ${realKey || '你的API_KEY'} --lang ${LANG}`;
+  $('cmdMany').textContent = cmd + ' --many';
+  $('cmdText').textContent = cmd + ' --label muse-01';
 }
 
 async function copyText(v){
@@ -4104,7 +4194,7 @@ async function copyText(v){
 async function copyEl(id){ await copyText($(id).value); }
 async function copyKey(){ await copyText(realKey); }
 async function cp(btn){ await copyText(btn.closest('.code').querySelector('pre').textContent); }
-async function copyCmd(){ await copyText($('cmdText').textContent); }
+async function copyCmd(id){ await copyText($(id).textContent); }
 async function copyExKey(){ await copyText($('exKey').value); }
 
 /* 扩展方案：把 BASE URL / API Key 填进页面上的复制框 */
@@ -4139,7 +4229,7 @@ async function rotateKey(){
     localStorage.setItem(KEY_STORE, KEY);
     $('key').value = KEY;
     keyShown = true; renderKey();
-    $('cmdText').textContent = buildCmd($('inBase').value);
+    fillCmds($('inBase').value);
     toast('已生成新 Key 并立即生效，本页已自动更新', 'ok');
   }catch(e){ toast('生成失败：' + e.message, 'bad'); }
 }
@@ -4440,16 +4530,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRowMenu
 window.addEventListener('scroll', closeRowMenus, true);
 
 /* ================= 添加账号 / 更新 Cookie ================= */
-/* opt 是方式（ext / paste / cli）；给了 id 就是替换该账号的 cookie */
-function openAddAccount(opt = 'ext', id = ''){
+/* opt 是方式（web / ext / paste / cli）；给了 id 就是替换该账号的 cookie */
+function openAddAccount(opt = logins.available ? 'web' : 'ext', id = ''){
   clearAccForm();
+  loadLogins();
   $('accTarget').innerHTML = '<option value="">新账号</option>'
     + accounts.map(a => `<option value="${esc(a.id)}" data-no-i18n>${esc(a.label)}</option>`).join('');
   $('accTarget').value = id;
   $('accTargetBox').hidden = !accounts.length;
   if (realKey){
     fillExtFields($('inBase').value);
-    $('cmdText').textContent = buildCmd($('inBase').value);
+    fillCmds($('inBase').value);
   }
   updateAccTarget();
   setCookieOpt(opt);
@@ -4473,7 +4564,84 @@ function clearAccForm(){
   $('accError').textContent = '';
 }
 /* close 事件可能迟到：窗口已经重新打开时不能清掉新填的内容 */
-$('accDialog').addEventListener('close', () => { if (!$('accDialog').open) clearAccForm(); });
+$('accDialog').addEventListener('close', () => {
+  if ($('accDialog').open) return;
+  clearAccForm();
+  if (!logins.running) loginRecent = false;
+});
+
+/* ================= 直接登录：在这台电脑上开登录窗口 ================= */
+let logins = {available: false, running: false, accounts: []};
+let loginTimer = 0, loginLines = [], loginRecent = false;   // loginRecent：这批的结果还没看过
+const LOGIN_STATES = {queued: '还没打开', open: '等待登录', todo: '还差一步', done: '已导入', failed: '未成功', stopped: '已停止'};
+
+async function loadLogins(){
+  clearTimeout(loginTimer);
+  try{ showLogins(await api('/admin/login-windows')); }catch(e){ /* 下一次再读 */ }
+  if (logins.running) loginTimer = setTimeout(loadLogins, 1500);
+}
+function showLogins(next){
+  const done = s => s.accounts.filter(a => a.state === 'done').length;
+  const before = logins, saved = done(next);
+  logins = next;
+  if (next.running) loginRecent = true;
+  /* 能直接登录时就不需要命令行脚本 */
+  $('coptTabWeb').hidden = !next.available;
+  $('coptTabCli').hidden = next.available;
+  document.querySelector('#coptTabExt small').hidden = next.available;
+  $('loginForm').hidden = next.running;
+  $('loginStop').hidden = !next.running;
+  $('loginStop').disabled = next.stopping;
+  $('loginProgress').hidden = !loginRecent;
+  $('loginNote').textContent = next.stopping ? '正在关闭窗口…'
+    : next.running ? '请在弹出的窗口里登录 muse.ai。看到聊天界面后等几秒，会自动导入并关闭窗口。如果要求安全验证，请先做完。不要点退出登录。'
+    : `已导入 ${saved} 个，未导入 ${next.accounts.length - saved} 个`;
+  $('loginList').innerHTML = next.accounts.map(a => `<li class="is-${a.state}">
+      <b data-no-i18n>${esc(a.label)}</b><span class="mono" data-no-i18n>${esc(a.proxy)}</span>
+      <span class="login-state">${LOGIN_STATES[a.state]}</span>${['todo', 'failed'].includes(a.state) ? `<p>${esc(a.text)}</p>` : ''}</li>`).join('');
+  if (before.running && saved > done(before)) loadPool();
+  if (before.running && !next.running) finishLogins(saved);
+}
+/* 全部成功就回到账号列表；否则只留下没成功的，改好后可以再登录一次 */
+function finishLogins(saved){
+  const left = logins.accounts.map((a, i) => a.state === 'done' ? -1 : i).filter(i => i >= 0);
+  $('loginProxies').value = !left.length ? ''
+    : loginLines.length === logins.accounts.length ? left.map(i => loginLines[i]).join('\n') : String(left.length);
+  countLogins();
+  if (left.length) toast(`已导入 ${saved} 个，未导入 ${left.length} 个`, 'warn');
+  else toast(`成功导入 ${saved} 个账号`, 'ok');
+  if (!left.length && $('accDialog').open && $('coptWeb').classList.contains('active')){
+    $('accDialog').close();
+    accFilter = '';
+    goTab('pool');
+  }
+}
+const readLogins = () => $('loginProxies').value.split('\n').map(line => line.trim()).filter(Boolean);
+function countLogins(){
+  const lines = readLogins();
+  $('loginStart').textContent = `登录 ${lines.length === 1 && /^\d{1,4}$/.test(lines[0]) ? +lines[0] : lines.length || 1} 个账号`;
+}
+$('loginProxies').addEventListener('input', () => { $('loginError').textContent = ''; countLogins(); });
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  loginLines = readLogins();
+  $('loginError').textContent = '';
+  $('loginStart').disabled = true;
+  try{
+    showLogins(await api('/admin/login-windows', {method:'POST', body: JSON.stringify({accounts: loginLines.join('\n'), lang: LANG})}));
+    loadLogins();
+  }catch(err){
+    $('loginError').textContent = err.message;
+  }finally{
+    $('loginStart').disabled = false;
+  }
+});
+async function stopLogins(){
+  $('loginStop').disabled = true;
+  try{ showLogins(await api('/admin/login-windows', {method:'DELETE'})); }
+  catch(e){ toast(e.message, 'bad'); }
+  loadLogins();
+}
 
 async function addAccount(){
   const id = $('accTarget').value, raw = $('newCookie').value.trim();
@@ -6804,7 +6972,7 @@ async function loadStatus(){
 }
 
 function refreshAll(){
-  loadStatus(); loadPool().then(() => { if ($('tab-studio').classList.contains('active')) loadStudio(); }); loadApikey();
+  loadStatus(); loadPool().then(() => { if ($('tab-studio').classList.contains('active')) loadStudio(); }); loadApikey(); loadLogins();
 }
 
 refreshAll();

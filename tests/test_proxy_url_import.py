@@ -19,6 +19,8 @@ with tempfile.TemporaryDirectory() as home:
  ('198.51.100.10:6242:fixture:example-password','http://198.51.100.10:6242','fixture','example-password'),
  (' proxy.example:8080:user:p@ss:w%40rd/#1\n','http://proxy.example:8080','user','p@ss:w%40rd/#1'),
  ('socks5://198.51.100.10:1080:user:pass','socks5://198.51.100.10:1080','user','pass'),
+ ('socks5://198.51.100.10:1080:user:p@ss','socks5://198.51.100.10:1080','user','p@ss'),
+ ('http://user:123:x@proxy.example:8080','http://proxy.example:8080','user','123:x'),
  ('[::1]:8080:user:pass','http://[::1]:8080','user','pass'),
  ('user:123456@proxy.example:8080','http://proxy.example:8080','user','123456')]
  for link,server,user,password in examples:
